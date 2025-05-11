@@ -94,11 +94,11 @@ export const moduleFormSchema = z.object({
         .min(3, "Le nom du module doit comporter au moins 3 caractères")
         .regex(/^[a-zA-Z0-9_]+$/, "Le nom du module ne peut contenir que des lettres, chiffres et underscores"),
     authorName: z.string().min(1, "Le nom de l'auteur est requis"),
-    entities: z.array(entitySchema).default([]),
-    adminControllers: z.array(adminControllerSchema).default([]),
-    frontControllers: z.array(frontControllerSchema).default([]),
-    tables: z.array(tableSchema).default([]),
-    hooks: z.array(hookSchema).default([]),
+    entities: z.array(entitySchema).min(0).default([]),
+    adminControllers: z.array(adminControllerSchema).min(0).default([]),
+    frontControllers: z.array(frontControllerSchema).min(0).default([]),
+    tables: z.array(tableSchema).min(0).default([]),
+    hooks: z.array(hookSchema).min(0).default([]),
 })
 
 // Type pour le formulaire de module
