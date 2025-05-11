@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Repository;
+
+use Doctrine\DBAL\ConnectionException;
+use Doctrine\DBAL\Exception;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\DBAL\Driver\Statement;
+
+class {{ EntityName }}Repository extends EntityRepository
+{
+    public function getFrontData(int $id_lang, int $limit = 6)
+    {
+        $qb = $this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
+            ->setMaxResults($limit);
+
+
+        return $qb->execute()->fetchAllAssociative();
+    }
+
+    public function getFront{{ EntityName }}(int ${{ entity_name }}_id, int $id_lang)
+    {
+        $qb = $this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
+            ->leftJoin(
+                'oa',
+                _DB_PREFIX_ . '{{ entity_name }}_lang',
+                'dcl',
+                'dcl.`id_{{ entity_name }}` = oa.`id` AND dcl.`lang_id` = :lang'
+            )
+
+            ->select('oa.id, oa.active, oa.position, oa.product_id, dcl.title, dcl.resume, dcl.description')
+            ->andWhere('dcl.id_lang = :lang')
+            ->andWhere('oa.id = :id_{{ entity_name }}')
+            ->setParameter('lang', $id_lang)
+            ->setParameter('id_{{ entity_name }}', ${{ entity_name }}_id)
+            ->setMaxResults(1);
+        ${{ entity_name }} = $qb->execute()->fetchAssociative();
+
+        ${{ entity_name }}['link'] = \Context::getContext()->link->getModuleLink("{{ moduleName }}", '{{ entity_name }}', [
+            'id' => ${{ entity_name }}['id']
+        ]);
+        ${{ entity_name }}['product_link'] = \Context::getContext()->link->getProductLink((int)${{ entity_name }}['product_id'], ${{ entity_name }}['link_rewrite']);
+        return ${{ entity_name }};
+    }
+
+    public function countTotal{{ EntityName }}()
+    {
+        return (int)$this->createQueryBuilder('u')
+            ->select('count(u.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function getNexPosition(): int
+    {
+        return $this->countTotal{{ EntityName }}();
+    }
+}

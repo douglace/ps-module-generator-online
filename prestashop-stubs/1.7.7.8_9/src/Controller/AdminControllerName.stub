@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Controller;
+
+use PrestaShopBundle\Component\CsvResponse;
+use PrestaShopBundle\Security\Annotation\AdminSecurity;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
+
+
+class Admin{{ ControllerName }} extends FrameworkBundleAdminController
+{
+    public function indexAction(Request $request) {
+        return "Response from {{ ControllerName }}";
+    }
+}

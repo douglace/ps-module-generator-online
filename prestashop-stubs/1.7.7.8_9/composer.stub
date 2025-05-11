@@ -1,0 +1,15 @@
+{
+    "name": "{{ authorName }}/{{ moduleName }}",
+    "autoload": {
+        "psr-4": {
+            "{{ AuthorName }}\\{{ ModuleName }}\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "{{ authorName }}",
+            "email": "153075751+{{ authorName }}@users.noreply.github.com"
+        }
+    ],
+    "require": {}
+}

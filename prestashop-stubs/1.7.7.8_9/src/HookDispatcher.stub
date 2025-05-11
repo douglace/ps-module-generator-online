@@ -1,0 +1,58 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }};
+
+use {{ AuthorName }}\{{ ModuleName }}\Hook\AbstractHook;
+{{ useHooks }}
+use Module;
+
+class HookDispatcher
+{
+
+    /**
+     * @var AbstractHook[]
+     */
+    public const HOOK_CLASSES = [
+        {{ hooksClasses }}
+    ];
+
+    /**
+     * @var Module
+     */
+    private Module $module;
+
+    public function __construct(Module $module)
+    {
+        $this->module = $module;
+    }
+
+    /**
+     * @param string $hookName
+     * @return bool|string
+     */
+    private function isAvailableHook(string $hookName)
+    {
+        $cls = trim($hookName, 'hook');
+        foreach (self::HOOK_CLASSES as $hook)
+        {
+            if (str_contains($hook, $cls)) {
+                return $hook;
+            }
+        }
+        return false;
+    }
+
+    public function dispatch(string $hookName, array $params = [])
+    {
+        $availableHook = $this->isAvailableHook($hookName);
+        if(!$availableHook) return null;
+
+        /**
+         *@var AbstractHook $hook
+         */
+        $hook = new $availableHook($this->module, $params);
+        return $hook->run();
+    }
+
+
+}
