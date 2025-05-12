@@ -20,6 +20,7 @@ class HomeController extends Controller
     public function generate(PrestashopModuleRequest $request)
     {
         $query = new Query();
+
         $query->fromRequest($request);
 
         $prestashop = new Prestashop($query);
@@ -30,7 +31,7 @@ class HomeController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $query->getModuleName() . '.zip"'
         ];
 
-        $prestashop->clear();
+        //$prestashop->clear();
 
         return response()
             ->download($zipFilePath, $query->getModuleName() . '.zip', $headers)

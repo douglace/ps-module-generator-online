@@ -22,7 +22,46 @@ class PrestashopModuleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'moduleName' => 'required|string',
+            'moduleName' => 'required|string|min:3|regex:/^[a-zA-Z0-9_]+$/',
+            'authorName' => 'required|string|min:1',
+            'entities' => 'present|array',
+            'entities.*.id' => 'required|string',
+            'entities.*.name' => 'required|string|min:1',
+            'entities.*.isMultilang' => 'boolean',
+            'entities.*.fields' => 'array',
+            'entities.*.fields.*.id' => 'required|string',
+            'entities.*.fields.*.name' => 'required|string|min:1',
+            'entities.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,enum,boolean',
+            'entities.*.fields.*.isMultilang' => 'boolean',
+            'entities.*.fields.*.enumValues' => 'nullable|string',
+
+            'adminControllers' => 'present|array',
+            'adminControllers.*.id' => 'required|string',
+            'adminControllers.*.name' => 'required|string|min:1',
+            'adminControllers.*.linkedToEntity' => 'boolean',
+            'adminControllers.*.entityId' => 'nullable|string',
+
+            'frontControllers' => 'present|array',
+            'frontControllers.*.id' => 'required|string',
+            'frontControllers.*.name' => 'required|string|min:1',
+            'frontControllers.*.linkedToEntity' => 'boolean',
+            'frontControllers.*.entityId' => 'nullable|string',
+
+            'tables' => 'present|array',
+            'tables.*.id' => 'required|string',
+            'tables.*.name' => 'required|string|min:1',
+            'tables.*.fields' => 'array',
+            'tables.*.fields.*.id' => 'required|string',
+            'tables.*.fields.*.name' => 'required|string|min:1',
+            'tables.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,enum,boolean',
+            'tables.*.fields.*.enumValues' => 'nullable|string',
+
+            'hooks' => 'present|array',
+            'hooks.*.id' => 'required|string',
+            'hooks.*.name' => 'required|string|min:1',
+            'hooks.*.isCustom' => 'boolean',
+            'hooks.*.displayEntity' => 'boolean',
+            'hooks.*.entityId' => 'nullable|string',
         ];
     }
 }

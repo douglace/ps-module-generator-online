@@ -43,6 +43,30 @@ export const tableSchema = z.object({
     fields: z.array(tableFieldSchema).default([]),
 })
 
+// Types de pages Prestashop pour les features
+export const pageTypes = [
+    "product",
+    "category",
+    "brand",
+    "supplier",
+] as const
+
+// Schéma pour un champ de feature
+export const featureFieldSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom du champ est requis"),
+    type: z.enum(fieldTypes),
+    enumValues: z.string().optional(),
+})
+
+// Schéma pour une feature
+export const featureSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom de la feature est requis"),
+    pageType: z.enum(pageTypes),
+    fields: z.array(featureFieldSchema).default([]),
+})
+
 // Schéma pour un controller admin
 export const adminControllerSchema = z.object({
     id: z.string(),
@@ -99,6 +123,7 @@ export const moduleFormSchema = z.object({
     frontControllers: z.array(frontControllerSchema).min(0).default([]),
     tables: z.array(tableSchema).min(0).default([]),
     hooks: z.array(hookSchema).min(0).default([]),
+    features: z.array(featureSchema).min(0).default([]),
 })
 
 // Type pour le formulaire de module
@@ -109,4 +134,7 @@ export type TableField = z.infer<typeof tableFieldSchema>
 export type Table = z.infer<typeof tableSchema>
 export type AdminController = z.infer<typeof adminControllerSchema>
 export type FrontController = z.infer<typeof frontControllerSchema>
-export type Hook = z.infer<typeof hookSchema> 
+export type Hook = z.infer<typeof hookSchema>
+export type FeatureField = z.infer<typeof featureFieldSchema>
+export type Feature = z.infer<typeof featureSchema>
+export type PageType = typeof pageTypes[number] 

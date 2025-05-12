@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Prestashop\Scaffold\V1778_9;
+
+use App\Prestashop\Query\Query;
+use App\Prestashop\Scaffold\MainScaffoldInterface;
+use App\Prestashop\Scaffold\V1778_9\Module\ModuleName;
+use App\Prestashop\Scaffold\V1778_9\Module\Config\Admin\AdminServices;
+use App\Prestashop\Stub;
+
+class Main implements MainScaffoldInterface
+{
+    private $_scaffold = [
+        ModuleName::class,
+        AdminServices::class,
+    ];
+
+    public function __construct(private Query $query) {}
+
+    /**
+     * @return Stub[]
+     */
+    public function handle(): array
+    {
+        $stubs = [];
+
+        foreach ($this->_scaffold as $scaffold) {
+            $class = new $scaffold($this->query);
+            $stub = $class->getStub();
+            $stubs[] = $stub;
+        }
+
+        return $stubs;
+    }
+}

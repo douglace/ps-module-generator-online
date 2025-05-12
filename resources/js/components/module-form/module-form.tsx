@@ -13,6 +13,7 @@ import { EntitiesTab } from "./tabs/entities-tab"
 import { ControllersTab } from "./tabs/controllers-tab"
 import { TablesTab } from "./tabs/tables-tab"
 import { HooksTab } from "./tabs/hooks-tab"
+import { FeaturesTab } from "./tabs/features-tab"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 import { SavedConfigs } from "./saved-configs"
@@ -35,6 +36,7 @@ export function ModuleForm() {
             frontControllers: [],
             tables: [],
             hooks: [],
+            features: [],
         },
     })
 
@@ -161,12 +163,13 @@ export function ModuleForm() {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-8">
                     <Tabs defaultValue="basic-info" className="w-full">
-                        <TabsList className="grid grid-cols-5 mb-8">
+                        <TabsList className="grid grid-cols-6 mb-8">
                             <TabsTrigger value="basic-info">Informations</TabsTrigger>
                             <TabsTrigger value="entities">Entités</TabsTrigger>
                             <TabsTrigger value="controllers">Controllers</TabsTrigger>
                             <TabsTrigger value="tables">Tables</TabsTrigger>
                             <TabsTrigger value="hooks">Hooks</TabsTrigger>
+                            <TabsTrigger value="features">Features</TabsTrigger>
                         </TabsList>
 
                         <TabsContent value="basic-info" className="space-y-6">
@@ -204,6 +207,14 @@ export function ModuleForm() {
                                 control={form.control}
                                 entities={form.watch("entities")}
                                 hooks={form.watch("hooks")}
+                                setValue={form.setValue}
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="features" className="space-y-6">
+                            <FeaturesTab
+                                control={form.control}
+                                features={form.watch("features")}
                                 setValue={form.setValue}
                             />
                         </TabsContent>
