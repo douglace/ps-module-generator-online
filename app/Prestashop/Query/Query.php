@@ -10,11 +10,12 @@ class Query
     private $moduleName;
     private $authorName;
     private $version = '1.7.7.8_9';
-
+    private $request;
     public function fromRequest(PrestashopModuleRequest $request)
     {
         $this->moduleName = $request->input('moduleName');
         $this->authorName = $request->input('authorName', 'Dilios');
+        $this->request = $request;
     }
 
     public function getModuleName(): string
@@ -41,6 +42,41 @@ class Query
     {
         return base_path() . '/prestashop-stubs/' . $this->getVersion() . '/';
     }
+
+    public function getRequest(): PrestashopModuleRequest
+    {
+        return $this->request;
+    }
+
+    public function hasAdminController(): bool
+    {
+        return $this->request->has('adminControllers')
+            && is_array($this->request->input('adminControllers'))
+            && !empty($this->request->input('adminControllers'));
+    }
+
+    public function getAdminControllers(): array
+    {
+        return $this->request->input('adminControllers');
+    }
+
+    public function hasAdminServices(): bool
+    {
+        return $this->request->has('adminServices');
+    }
+
+    public function getEntityById($entityId): array
+    {
+        $entities = $this->getEntities();
+        $entity = collect($entities)->firstWhere('id', $entityId);
+        return $entity;
+    }
+
+    public function getEntities(): array
+    {
+        return $this->request->input('entities', []);
+    }
+
 
     public function toArray(): array
     {

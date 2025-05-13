@@ -6,211 +6,126 @@ services:
     public: true
 
   # GRID
-esprit.press.grid.definition.factory:
-    public: true
-    class : 'Yateo\EspritPress\Grid\Definition\Factory\EspritPressDefinitionFactory'
-    parent: 'prestashop.core.grid.definition.factory.abstract_grid_definition'
+  yatepress.press.grid.definition.factory:
+      public: true
+      class : 'Yatepress\Press\Grid\Definition\Factory\PressDefinitionFactory'
+      parent: 'prestashop.core.grid.definition.factory.abstract_grid_definition'
 
-esprit.press.grid.query_builder:
-    class: 'Yateo\EspritPress\Grid\Query\EspritPressQueryBuilder'
-    parent: 'prestashop.core.grid.abstract_query_builder'
-    public: true
+  yatepress.press.grid.query_builder:
+      class: 'Yatepress\Press\Grid\Query\PressQueryBuilder'
+      parent: 'prestashop.core.grid.abstract_query_builder'
+      public: true
+      arguments:
+        - '@prestashop.core.query.doctrine_search_criteria_applicator'
+        - "@=service('prestashop.adapter.legacy.context').getContext().language.id"
+        - '@prestashop.core.grid.query.filter.doctrine_filter_applicator'
+
+  yatepress.press.grid.data.factory:
+      class: '%prestashop.core.grid.data.factory.doctrine_grid_data_factory%'
+      arguments:
+        - '@yatepress.press.grid.query_builder'
+        - '@prestashop.core.hook.dispatcher'
+        - '@prestashop.core.grid.query.doctrine_query_parser'
+        - 'Press'
+yatepress.press.grid.data.factory.decorator:
+    class: 'Yatepress\Press\Grid\Data\Factory\PressGridDataFactory'
     arguments:
-    - '@prestashop.core.query.doctrine_search_criteria_applicator'
-    - "@=service('prestashop.adapter.legacy.context').getContext().language.id"
-    - '@prestashop.core.grid.query.filter.doctrine_filter_applicator'
-
-esprit.press.grid.data.factory:
-    class: '%prestashop.core.grid.data.factory.doctrine_grid_data_factory%'
-    arguments:
-    - '@esprit.press.grid.query_builder'
-    - '@prestashop.core.hook.dispatcher'
-    - '@prestashop.core.grid.query.doctrine_query_parser'
-    - 'EspritPress'
-
-esprit.press.grid.data.factory.decorator:
-    class: 'Yateo\EspritPress\Grid\Data\Factory\EspritPressGridDataFactory'
-    arguments:
-    - '@esprit.press.grid.data.factory'
-    - '@esprit.press.adapter.logo_thumbnail_provider'
-
-esprit.press.grid.grid_factory:
+        - '@yatepress.press.grid.data.factory'
+yatepress.press.grid.grid_factory:
     class: 'PrestaShop\PrestaShop\Core\Grid\GridFactory'
     arguments:
-    - '@esprit.press.grid.definition.factory'
-    - '@esprit.press.grid.data.factory.decorator'
-    - '@prestashop.core.grid.filter.form_factory'
-    - '@prestashop.core.hook.dispatcher'
+        - '@yatepress.press.grid.definition.factory'
+        - '@yatepress.press.grid.data.factory.decorator'
+        - '@prestashop.core.grid.filter.form_factory'
+        - '@prestashop.core.hook.dispatcher'
 
-# IMAGE PROVIDER
-
-esprit.press.adapter.logo_thumbnail_provider:
-    class: 'Yateo\EspritPress\Adapter\LogoThumbnailProvider'
-    arguments:
-    - '@prestashop.core.image.parser.image_tag_source_parser'
 
 # FORM TYPE
 
-esprit.press.type.crud:
-    class: 'Yateo\EspritPress\Form\Type\EspritPressType'
+yatepress.press.type.crud:
+    class: 'Yatepress\Press\Form\Type\{Press}Type'
     parent: 'form.type.translatable.aware'
     public: true
     arguments:
-    - '@esprit.press.repository.crud'
-    - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
+        - '@yatepress.press.repository.crud'
+        - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
     tags:
-    - { name: form.type }
+        - { name: form.type }
 
-esprit.press.type.crud.configuration:
-    class: 'Yateo\EspritPress\Form\Type\ConfigurationType'
-    parent: 'form.type.translatable.aware'
-    public: true
-    tags:
-    - { name: form.type }
-
-# FORM
-
-esprit.press.form.identifiable.object.builder:
+yatepress.press.form.identifiable.object.builder:
     class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilder'
     factory: 'prestashop.core.form.builder.form_builder_factory:create'
     arguments:
-    - 'Yateo\EspritPress\Form\Type\EspritPressType'
-    - '@esprit.press.form.identifiable_object.data.provider'
+        - 'Yatepress\Press\Form\Type\{Press}Type'
+        - '@yatepress.press.form.identifiable_object.data.provider'
 
-esprit.press.form.identifiable_object.data.provider:
-    class: 'Yateo\EspritPress\Form\Provider\EspritPressFormDataProvider'
+yatepress.press.form.identifiable_object.data.provider:
+    class: 'Yatepress\Press\Form\Provider\{Press}FormDataProvider'
     arguments:
-    - '@esprit.press.repository.crud'
+        - '@yatepress.press.repository.crud'
 
-# FORM CONFIGURATION
+# FORM
 
-esprit.press.form.configuration_data_handler:
-    class: 'PrestaShop\PrestaShop\Core\Form\Handler'
+yatepress.press.form.identifiable.object.builder:
+    class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilder'
+    factory: 'prestashop.core.form.builder.form_builder_factory:create'
     arguments:
-    - '@form.factory'
-    - '@prestashop.core.hook.dispatcher'
-    - '@esprit.press.form.configuration_data_provider'
-    - 'Yateo\EspritPress\Form\Type\ConfigurationType'
-    - 'Configuration'
+        - 'Yatepress\Press\Form\Type\{Press}Type'
+        - '@yatepress.press.form.identifiable_object.data.provider'
 
-esprit.press.form.configuration_data_provider:
-    class: 'Yateo\EspritPress\Form\Provider\ConfigurationFormDataProvider'
+yatepress.press.form.identifiable_object.data.provider:
+    class: 'Yatepress\Press\Form\Provider\{Press}FormDataProvider'
     arguments:
-    - '@esprit.press.form.configuration'
-
-esprit.press.form.configuration:
-    class: Yateo\EspritPress\Form\Data\ConfigurationFormData
-    arguments: [ '@prestashop.adapter.legacy.configuration' ]
+        - '@yatepress.press.repository.crud'
 
 # COMMAND HANDLER
 
-esprit.press.command.builder.crud:
-    class: 'Yateo\EspritPress\CommandBuilder\EspritPressCommandBuilder'
+yatepress.press.command.builder.crud:
+    class: 'Yatepress\Press\CommandBuilder\{Press}CommandBuilder'
 
-esprit.press.form.identifiable.object.data.handler:
-    class: 'Yateo\EspritPress\Form\DataHandler\EspritPressFormDataHandler'
+yatepress.press.form.identifiable.object.data.handler:
+    class: 'Yatepress\Press\Form\DataHandler\{Press}FormDataHandler'
     arguments:
-    - '@prestashop.core.command_bus'
-    - '@esprit.press.command.builder.crud'
+        - '@prestashop.core.command_bus'
+        - '@yatepress.press.command.builder.crud'
 
-esprit.press.form.identifiable.object.handler:
+yatepress.press.form.identifiable.object.handler:
     class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler'
     factory: 'prestashop.core.form.identifiable_object.handler.form_handler_factory:create'
     arguments:
-    - '@esprit.press.form.identifiable.object.data.handler'
+        - '@yatepress.press.form.identifiable.object.data.handler'
 
-esprit.press.command.handler.add_esprit_press:
-    class: 'Yateo\EspritPress\CommandHandler\AddEspritPressCommandHandler'
+yatepress.press.command.handler.add_press:
+    class: 'Yatepress\Press\CommandHandler\AddPressCommandHandler'
     arguments:
-    - '@prestashop.core.admin.lang.repository'
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
+        - '@prestashop.core.admin.lang.repository'
+        - '@yatepress.press.repository.crud'
+        - '@doctrine.orm.default_entity_manager'
     tags:
-    - { name: 'tactician.handler', command: 'Yateo\EspritPress\Command\AddEspritPressCommand' }
+        - { name: 'tactician.handler', command: 'Yatepress\Press\Command\AddPressCommand' }
 
-esprit.press.command.handler.edit_esprit_press:
-    class: 'Yateo\EspritPress\CommandHandler\EditEspritPressCommandHandler'
+yatepress.press.command.handler.edit_press:
+    class: 'Yatepress\Press\CommandHandler\EditPressCommandHandler'
     arguments:
-    - '@prestashop.core.admin.lang.repository'
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
+        - '@prestashop.core.admin.lang.repository'
+        - '@yatepress.press.repository.crud'
+        - '@doctrine.orm.default_entity_manager'
     tags:
-    - { name: 'tactician.handler', command: 'Yateo\EspritPress\Command\EditEspritPressCommand' }
+        - { name: 'tactician.handler', command: 'Yatepress\Press\Command\EditPressCommand' }
 
-esprit.press.command.handler.delete_esprit_press:
-    class: 'Yateo\EspritPress\CommandHandler\DeleteEspritPressCommandHandler'
+yatepress.press.command.handler.delete_press:
+    class: 'Yatepress\Press\CommandHandler\DeletePressCommandHandler'
     arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
+        - '@yatepress.press.repository.crud'
+        - '@doctrine.orm.default_entity_manager'
     tags:
-    - { name: 'tactician.handler', command: 'Yateo\EspritPress\Command\DeleteEspritPressCommand' }
+        - { name: 'tactician.handler', command: 'Yatepress\Press\Command\DeletePressCommand' }
 
-esprit.press.command_handler.bulk_delete_esprit_press_handler:
-    class: Yateo\EspritPress\CommandHandler\BulkDeleteEspritPressCommandHandler
+yatepress.press.command_handler.bulk_delete_press_handler:
+    class: Yatepress\Press\CommandHandler\BulkDeletePressCommandHandler
     arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
+        - '@yatepress.press.repository.crud'
+        - '@doctrine.orm.default_entity_manager'
     tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Command\BulkDeleteEspritPressCommand
-
-esprit.press.command.handler.toggle_esprit_press:
-    class: 'Yateo\EspritPress\CommandHandler\ToggleEspritPressCommandHandler'
-    arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
-    tags:
-    - { name: 'tactician.handler', command: 'Yateo\EspritPress\Command\ToggleEspritPressCommand' }
-
-esprit.press.command.handler.toggle_show_home_esprit_press:
-    class: 'Yateo\EspritPress\CommandHandler\ToggleShowHomeEspritPressCommandHandler'
-    arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
-    tags:
-    - { name: 'tactician.handler', command: 'Yateo\EspritPress\Command\ToggleShowHomeEspritPressCommand' }
-
-esprit.press.command_handler.bulk_enable_esprit_press_handler:
-    class: Yateo\EspritPress\CommandHandler\BulkEnableEspritPressCommandHandler
-    arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
-    tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Command\BulkEnableEspritPressCommand
-
-esprit.press.command_handler.bulk_disable_esprit_press_handler:
-    class: Yateo\EspritPress\CommandHandler\BulkDisableEspritPressCommandHandler
-    arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
-    tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Command\BulkDisableEspritPressCommand
-
-esprit.press.command_handler.update_esprit_press_position_handler:
-    class: Yateo\EspritPress\CommandHandler\UpdateEspritPressPositionCommandHandler
-    arguments:
-    - '@esprit.press.repository.crud'
-    - '@doctrine.orm.default_entity_manager'
-    tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Command\UpdateEspritPressPositionCommand
-
-# Query handler
-
-esprit.press.query.handler.toggle.esprit_press:
-    class: Yateo\EspritPress\QueryHandler\GetEspritPressStateHandler
-    arguments:
-    - '@esprit.press.repository.crud'
-    tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Query\GetEspritPressState
-
-esprit.press.query.handler.toggle.show_home.esprit_press:
-    class: Yateo\EspritPress\QueryHandler\GetShowHomeEspritPressStateHandler
-    arguments:
-    - '@esprit.press.repository.crud'
-    tags:
-    - name: tactician.handler
-        command: Yateo\EspritPress\Query\GetShowHomeEspritPressState
+        - name: tactician.handler
+          command: Yatepress\Press\Command\BulkDeletePressCommand        
