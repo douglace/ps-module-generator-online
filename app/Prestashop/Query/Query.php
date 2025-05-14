@@ -57,7 +57,12 @@ class Query
 
     public function getAdminControllers(): array
     {
-        return $this->request->input('adminControllers');
+        return $this->request->input('adminControllers', []);
+    }
+
+    public function getFrontControllers(): array
+    {
+        return $this->request->input('frontControllers', []);
     }
 
     public function hasAdminServices(): bool

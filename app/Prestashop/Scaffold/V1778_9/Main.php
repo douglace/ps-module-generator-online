@@ -6,6 +6,8 @@ use App\Prestashop\Query\Query;
 use App\Prestashop\Scaffold\MainScaffoldInterface;
 use App\Prestashop\Scaffold\V1778_9\Module\ModuleName;
 use App\Prestashop\Scaffold\V1778_9\Module\Config\Admin\AdminServices;
+use App\Prestashop\Scaffold\V1778_9\Module\Config\Front\FrontServices;
+use App\Prestashop\Scaffold\V1778_9\Module\Config\Routes;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -13,6 +15,8 @@ class Main implements MainScaffoldInterface
     private $_scaffold = [
         ModuleName::class,
         AdminServices::class,
+        FrontServices::class,
+        Routes::class,
     ];
 
     public function __construct(private Query $query) {}
@@ -26,8 +30,7 @@ class Main implements MainScaffoldInterface
 
         foreach ($this->_scaffold as $scaffold) {
             $class = new $scaffold($this->query);
-            $stub = $class->getStub();
-            $stubs[] = $stub;
+            $stubs = array_merge($stubs, $class->getStubs());
         }
 
         return $stubs;

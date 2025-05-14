@@ -1,0 +1,113 @@
+press_index:
+  path: /
+  methods: [GET, PUT]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::indexAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+
+press_search:
+  path: /
+  methods: POST
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::searchAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+
+press_create:
+  path: /create
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::createAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+
+press_edit:
+  path: /{pressId}/edit
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::editAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+  requirements:
+    pressId: \d+
+
+press_delete:
+  path: /{pressId}/delete
+  methods: POST
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::deleteAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+  requirements:
+    pressId: \d+
+
+press_delete_image:
+  path: /{pressId}/delete/image
+  methods: [POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::deleteImageAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+  requirements:
+    pressId: \d+
+
+press_delete_bulk:
+  path: /delete-bulk
+  methods: POST
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::deleteBulkAction'
+    _legacy_controller: AdminPressController
+    _legacy_link: AdminPressController
+
+press_toggle_status:
+  path: /{pressId}/toggle-status
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::toggleAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+  requirements:
+    pressId: \d+
+
+press_bulk_status_disable:
+  path: /bulk-disable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::bulkStatusDisableAction'
+    _legacy_controller: AdminPressController
+    _legacy_link: AdminPressController
+
+press_bulk_status_enable:
+  path: /bulk-enable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::bulkStatusEnableAction'
+    _legacy_controller: 'AdminPressController'
+    _legacy_link: 'AdminPressController'
+
+
+press_update_positions:
+  path: /update-positions
+  methods: [POST]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::updatePositionsAction'
+    _legacy_controller: AdminPressController
+    _legacy_link: 'AdminPressController'
+
+press_export:
+  path: /export
+  methods: [GET]
+  defaults:
+    _controller: 'Yateo\Yatepress\Controller\AdminPressController::exportAction'
+    _legacy_controller: AdminPressController
+    _legacy_link: AdminPressController
+
+

@@ -2,14 +2,15 @@
 
 namespace App\Prestashop\Scaffold\V1778_9\Module;
 
-use App\Prestashop\Query\Query;
+use App\Prestashop\Scaffold\V1778_9\ModuleTrait;
 use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
 use App\Prestashop\Stub;
 use Illuminate\Support\Str;
 
 class ModuleName implements ModuleSubInterface
 {
-    public function __construct(private Query $query) {}
+    use ModuleTrait;
+
 
     public function getStub(): Stub
     {
@@ -22,6 +23,13 @@ class ModuleName implements ModuleSubInterface
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
         return $stub;
+    }
+
+    public function getStubs(): array
+    {
+        return [
+            $this->getStub(),
+        ];
     }
 
     public function getStubPath(): string

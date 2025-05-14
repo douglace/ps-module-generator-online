@@ -44,7 +44,7 @@ class Builder
     {
 
         try {
-            $directory = dirname($stub->getTo());
+            $directory = $stub->getTo();
 
             if (!is_dir($directory)) {
                 if (!mkdir($directory, 0775, true) && !is_dir($directory)) {
@@ -61,7 +61,7 @@ class Builder
             ;
         } catch (\Exception $e) {
             dump($e->getMessage());
-            dd($stub->getFrom(), $stub->getTo());
+            dd($stub, dirname($stub->getTo()));
         }
         // $path = $this->query->getStubPath() . $path;
 

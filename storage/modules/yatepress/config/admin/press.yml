@@ -1,0 +1,144 @@
+services:
+  _defaults:
+    public: true
+
+  # GRID
+  yatepress.press.grid.definition.factory:
+    public: true
+    class : 'Yatepress\Press\Grid\Definition\Factory\PressDefinitionFactory'
+    parent: 'prestashop.core.grid.definition.factory.abstract_grid_definition'
+
+  yatepress.press.grid.query_builder:
+    class: 'Yatepress\Press\Grid\Query\PressQueryBuilder'
+    parent: 'prestashop.core.grid.abstract_query_builder'
+    public: true
+    arguments:
+      - '@prestashop.core.query.doctrine_search_criteria_applicator'
+      - "@=service('prestashop.adapter.legacy.context').getContext().language.id"
+      - '@prestashop.core.grid.query.filter.doctrine_filter_applicator'
+
+  yatepress.press.grid.data.factory:
+    class: '%prestashop.core.grid.data.factory.doctrine_grid_data_factory%'
+    arguments:
+      - '@yatepress.press.grid.query_builder'
+      - '@prestashop.core.hook.dispatcher'
+      - '@prestashop.core.grid.query.doctrine_query_parser'
+      - 'Press'
+
+  yatepress.press.grid.grid_factory:
+    class: 'PrestaShop\PrestaShop\Core\Grid\GridFactory'
+    arguments:
+      - '@yatepress.press.grid.definition.factory'
+      - '@yatepress.press.grid.data.factory.decorator'
+      - '@prestashop.core.grid.filter.form_factory'
+      - '@prestashop.core.hook.dispatcher'
+
+ # IMAGE PROVIDER
+ # FORM TYPE
+
+  yatepress.press.type.crud:
+    class: 'Yatepress\Press\Form\Type\PressType'
+    parent: 'form.type.translatable.aware'
+    public: true
+    arguments:
+      - '@yatepress.press.repository.crud'
+      - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
+    tags:
+      - { name: form.type }
+
+  yatepress.press.type.crud.configuration:
+    class: 'Yatepress\Press\Form\Type\ConfigurationType'
+    parent: 'form.type.translatable.aware'
+    public: true
+    tags:
+      - { name: form.type }
+
+  # FORM
+
+  yatepress.press.form.identifiable.object.builder:
+    class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilder'
+    factory: 'prestashop.core.form.builder.form_builder_factory:create'
+    arguments:
+      - 'Yatepress\Press\Form\Type\PressType'
+      - '@yatepress.press.form.identifiable_object.data.provider'
+
+  yatepress.press.form.identifiable_object.data.provider:
+    class: 'Yatepress\Press\Form\Provider\PressFormDataProvider'
+    arguments:
+      - '@yatepress.press.repository.crud'
+
+  # FORM CONFIGURATION
+
+  yatepress.press.form.configuration_data_handler:
+    class: 'PrestaShop\PrestaShop\Core\Form\Handler'
+    arguments:
+      - '@form.factory'
+      - '@prestashop.core.hook.dispatcher'
+      - '@yatepress.press.form.configuration_data_provider'
+      - 'Yatepress\Press\Form\Type\ConfigurationType'
+      - 'Configuration'
+
+  yatepress.press.form.configuration_data_provider:
+    class: 'Yatepress\Press\Form\Provider\ConfigurationFormDataProvider'
+    arguments:
+      - '@yatepress.press.form.configuration'
+
+  yatepress.press.form.configuration:
+    class: Yatepress\Press\Form\Data\ConfigurationFormData
+    arguments: [ '@prestashop.adapter.legacy.configuration' ]
+
+  # COMMAND HANDLER
+
+  yatepress.press.command.builder.crud:
+    class: 'Yatepress\Press\CommandBuilder\PressCommandBuilder'
+
+  yatepress.press.form.identifiable.object.data.handler:
+    class: 'Yatepress\Press\Form\DataHandler\PressFormDataHandler'
+    arguments:
+      - '@prestashop.core.command_bus'
+      - '@yatepress.press.command.builder.crud'
+
+  yatepress.press.form.identifiable.object.handler:
+    class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler'
+    factory: 'prestashop.core.form.identifiable_object.handler.form_handler_factory:create'
+    arguments:
+      - '@yatepress.press.form.identifiable.object.data.handler'
+
+  yatepress.press.command.handler.add_press:
+    class: 'Yatepress\Press\CommandHandler\AddPressCommandHandler'
+    arguments:
+      - '@prestashop.core.admin.lang.repository'
+      - '@yatepress.press.repository.crud'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: 'Yatepress\Press\Command\AddPressCommand' }
+
+  yatepress.press.command.handler.edit_press:
+    class: 'Yatepress\Press\CommandHandler\EditPressCommandHandler'
+    arguments:
+      - '@prestashop.core.admin.lang.repository'
+      - '@yatepress.press.repository.crud'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: 'Yatepress\Press\Command\EditPressCommand' }
+
+  yatepress.press.command.handler.delete_press:
+    class: 'Yatepress\Press\CommandHandler\DeletePressCommandHandler'
+    arguments:
+      - '@yatepress.press.repository.crud'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: 'Yatepress\Press\Command\DeletePressCommand' }
+
+  yatepress.press.command_handler.bulk_delete_press_handler:
+    class: Yatepress\Press\CommandHandler\BulkDeletePressCommandHandler
+    arguments:
+      - '@yatepress.press.repository.crud'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: Yatepress\Press\Command\BulkDeletePressCommand
+
+  # Query handler
+
+

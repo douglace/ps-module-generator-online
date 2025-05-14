@@ -3,10 +3,10 @@
   path: /
   methods: [GET, PUT]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::indexAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::indexAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
 {{ endif }}
 
 {{ if hasSearchAction }}
@@ -14,10 +14,10 @@
   path: /
   methods: POST
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::searchAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::searchAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
 {{ endif }}
 
 {{ if hasCreateAction }}
@@ -25,49 +25,49 @@
   path: /create
   methods: [GET, POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::createAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::createAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
 {{ endif }}
 
 {{ if hasEditAction }}
 {{ entity_name }}_edit:
-  path: /{diliosCrudId}/edit
+  path: /{{{ entityNameCamelCase }}Id}/edit
   methods: [GET, POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::editAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::editAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
   requirements:
-    diliosCrudId: \d+
+    {{ entityNameCamelCase }}Id: \d+
 {{ endif }}
 
 {{ if hasDeleteAction }}
 {{ entity_name }}_delete:
-  path: /{diliosCrudId}/delete
+  path: /{{{ entityNameCamelCase }}Id}/delete
   methods: POST
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::deleteAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::deleteAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
   requirements:
-    diliosCrudId: \d+
+    {{ entityNameCamelCase }}Id: \d+
 {{ endif }}
 
 {{ if hasDeleteImageAction }}
 {{ entity_name }}_delete_image:
-  path: /{diliosCrudId}/delete/image
+  path: /{{{ entityNameCamelCase }}Id}/delete/image
   methods: [POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::deleteImageAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::deleteImageAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
   requirements:
-    diliosCrudId: \d+
+    {{ entityNameCamelCase }}Id: \d+
 {{ endif }}
 
 {{ if hasDeleteBulkAction }}
@@ -75,22 +75,22 @@
   path: /delete-bulk
   methods: POST
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::deleteBulkAction'
-    _legacy_controller: Admin{{ ControllerName }}
-    _legacy_link: Admin{{ ControllerName }}
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::deleteBulkAction'
+    _legacy_controller: {{ ControllerName }}
+    _legacy_link: {{ ControllerName }}
 {{ endif }}
 
 {{ if hasToggleAction }}
 {{ entity_name }}_toggle_status:
-  path: /{diliosCrudId}/toggle-status
+  path: /{{{ entityNameCamelCase }}Id}/toggle-status
   methods: [GET, POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::toggleAction'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::toggleAction'
     _disable_module_prefix: true
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
   requirements:
-    diliosCrudId: \d+
+    {{ entityNameCamelCase }}Id: \d+
 {{ endif }}
 
 {{ if hasBulkStatusDisableAction }}
@@ -98,9 +98,9 @@
   path: /bulk-disable-status
   methods: [POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::bulkStatusDisableAction'
-    _legacy_controller: Admin{{ ControllerName }}
-    _legacy_link: Admin{{ ControllerName }}
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::bulkStatusDisableAction'
+    _legacy_controller: {{ ControllerName }}
+    _legacy_link: {{ ControllerName }}
 {{ endif }}
 
 {{ if hasBulkStatusEnableAction }}
@@ -108,9 +108,9 @@
   path: /bulk-enable-status
   methods: [POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::bulkStatusEnableAction'
-    _legacy_controller: 'Admin{{ ControllerName }}'
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::bulkStatusEnableAction'
+    _legacy_controller: '{{ ControllerName }}'
+    _legacy_link: '{{ ControllerName }}'
 {{ endif }}
 
 {{ if hasUpdatePositionsAction }}
@@ -118,17 +118,20 @@
   path: /update-positions
   methods: [POST]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::updatePositionsAction'
-    _legacy_controller: Admin{{ ControllerName }}
-    _legacy_link: 'Admin{{ ControllerName }}'
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::updatePositionsAction'
+    _legacy_controller: {{ ControllerName }}
+    _legacy_link: '{{ ControllerName }}'
 {{ endif }}
 
 {{ if hasExportAction }}
+
 {{ entity_name }}_export:
   path: /export
   methods: [GET]
   defaults:
-    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\Admin{{ ControllerName }}::exportAction'
-    _legacy_controller: Admin{{ ControllerName }}
-    _legacy_link: Admin{{ ControllerName }}
+    _controller: '{{ AuthorName }}\{{ ModuleName }}\Controller\{{ ControllerName }}::exportAction'
+    _legacy_controller: {{ ControllerName }}
+    _legacy_link: {{ ControllerName }}
+
 {{ endif }}
+

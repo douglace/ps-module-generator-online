@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Prestashop\Scaffold\V1778_9\Module\Config\Front;
+
+use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
+use App\Prestashop\Scaffold\V1778_9\ModuleTrait;
+use App\Prestashop\Stub;
+use Illuminate\Support\Str;
+
+class FrontServices implements ModuleSubInterface
+{
+    use ModuleTrait;
+
+    public function getStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($this->getName());
+        $stub->setExt('yml');
+        $stub->setReplaces($this->getReplaces());
+        $stub->setConditions($this->getConditions());
+        $stub->setCanGenerate($this->canGenerate());
+        return $stub;
+    }
+
+    public function getStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/config/common.stub';
+    }
+
+    public function getEntityStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/config/front/entity.stub';
+    }
+
+    public function getModulePath(): string
+    {
+        return storage_path() . '/modules/' . $this->query->getModuleName() . '/config';
+    }
+
+    public function getName(): string
+    {
+        return 'common';
+    }
+
+    public function getEntityStub(
+        string $entityName,
+        array $replaces = [],
+        array $conditions = [],
+        bool $canGenerate = true
+    ): Stub {
+        $stub = new Stub();
+        $stub->setFrom($this->getEntityStubPath());
+        $stub->setTo($this->getModulePath() . '/front');
+        $stub->setName($entityName);
+        $stub->setExt('yml');
+        $stub->setReplaces($replaces);
+        $stub->setConditions($conditions);
+        $stub->setCanGenerate($canGenerate);
+        return $stub;
+    }
+
+    public function getStubs(): array
+    {
+        $stubs = [
+            $this->getStub(),
+        ];
+
+        $controllers = $this->query->getFrontControllers();
+
+        foreach ($controllers as $controller) {
+            if (!isset($controller['entityId'])) {
+                continue;
+            }
+
+            $entity = $this->query->getEntityById($controller['entityId']);
+
+            if (empty($entity) || !isset($entity['name'])) {
+                continue;
+            }
+
+            $moduleName = Str::lower($this->query->getModuleName());
+            $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $entityName = Str::lower($entity['name']);
+            $EntityName = Str::ucfirst($entity['name']);
+
+            $stubs[] = $this->getEntityStub(
+                $entityName,
+                [
+                    'moduleName' => $moduleName,
+                    'ModuleName' => $ModuleName,
+                    'entityName' => $entityName,
+                    'EntityName' => $EntityName,
+                    'frontServices' => ""
+                ],
+                [
+                    'hasImage' => false,
+                    'hasPosition' => false,
+                    'canActive' => false,
+                ],
+                true
+            );
+        }
+
+        return $stubs;
+    }
+
+    public function getReplaces(): array
+    {
+        $repositories = "";
+
+        $entities = $this->query->getEntities();
+        $moduleName = Str::lower($this->query->getModuleName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+
+        foreach ($entities as $entity) {
+            $entityName = Str::lower($entity['name']);
+            $EntityName = Str::ucfirst($entity['name']);
+            $EntityNameRepository = $EntityName . 'Repository';
+
+            $repositories .= <<<EOT
+            $moduleName.$entityName.repository:
+                class: $AuthorName\\$ModuleName\\Repository\\$EntityNameRepository
+                public: true
+                factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+                arguments:
+                - $AuthorName\\$ModuleName\\Entity\\$EntityName
+            EOT;
+        }
+
+        return [
+            'repositories' => $repositories,
+        ];
+    }
+
+    public function getConditions(): array
+    {
+        return [];
+    }
+
+    public function getEntityConditions(): array
+    {
+        return [];
+    }
+
+    public function canGenerate(): bool
+    {
+        return true;
+    }
+}
