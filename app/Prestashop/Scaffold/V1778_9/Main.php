@@ -8,6 +8,9 @@ use App\Prestashop\Scaffold\V1778_9\Module\ModuleName;
 use App\Prestashop\Scaffold\V1778_9\Module\Config\Admin\AdminServices;
 use App\Prestashop\Scaffold\V1778_9\Module\Config\Front\FrontServices;
 use App\Prestashop\Scaffold\V1778_9\Module\Config\Routes;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Adapter\ImageAdapter;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Install\Installer;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -17,6 +20,9 @@ class Main implements MainScaffoldInterface
         AdminServices::class,
         FrontServices::class,
         Routes::class,
+        ImageAdapter::class,
+        Hook::class,
+        Installer::class,
     ];
 
     public function __construct(private Query $query) {}

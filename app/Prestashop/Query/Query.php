@@ -60,6 +60,11 @@ class Query
         return $this->request->input('adminControllers', []);
     }
 
+    public function hasDatabase(): bool
+    {
+        return $this->request->has('tables') || $this->request->has('entities');
+    }
+
     public function getFrontControllers(): array
     {
         return $this->request->input('frontControllers', []);
@@ -80,6 +85,16 @@ class Query
     public function getEntities(): array
     {
         return $this->request->input('entities', []);
+    }
+
+    public function getHooks()
+    {
+        return $this->request->input('hooks', []);
+    }
+
+    public function getTables(): array
+    {
+        return $this->request->input('tables', []);
     }
 
 

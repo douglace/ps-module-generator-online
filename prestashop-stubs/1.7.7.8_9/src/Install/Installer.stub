@@ -17,13 +17,7 @@ class Installer
      * @var array[]
      */
     private $tabs = [
-        [
-            'class_name' => 'Admin{{ ControllerName }}',
-            'parent_class_name' => '{{ ParentControllerClassName }}',
-            'name' => 'Tab {{ ControllerName }}',
-            'wording' => 'Tab {{ ControllerName }}',
-            'wording_domain' => 'Modules.{{ ModuleName }}.Admin',
-        ]
+        {{ tabs }}
     ];
     {{ endif }}
 

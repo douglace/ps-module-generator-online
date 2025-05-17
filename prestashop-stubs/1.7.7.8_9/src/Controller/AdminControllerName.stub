@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 
 
-class Admin{{ ControllerName }} extends FrameworkBundleAdminController
+class {{ ControllerName }} extends FrameworkBundleAdminController
 {
     public function indexAction(Request $request) {
         return "Response from {{ ControllerName }}";
