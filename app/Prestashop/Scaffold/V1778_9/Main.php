@@ -15,6 +15,9 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\AbstractCommand;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\Command;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandBuilder\CommandBuilder;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandHandler\CommandHandler;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Controller\AdminController;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\Entity;
+
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -30,6 +33,8 @@ class Main implements MainScaffoldInterface
         AbstractCommand::class,
         CommandBuilder::class,
         CommandHandler::class,
+        AdminController::class,
+        Entity::class,
         Command::class,
     ];
 

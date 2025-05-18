@@ -25,6 +25,8 @@ class {{ EntityName }}Lang
      */
     private $lang;
 
+    {{ properties }}
+
     /**
      * @return mixed
      */
@@ -54,7 +56,7 @@ class {{ EntityName }}Lang
 
     /**
      * @param mixed $lang
-     * @return YatEspritPressLang
+     * @return {{ EntityName }}Lang
      */
     public function setLang($lang)
     {
@@ -62,5 +64,5 @@ class {{ EntityName }}Lang
         return $this;
     }
 
-    
+    {{ gettersAndSetters }}
 }

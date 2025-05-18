@@ -17,6 +17,7 @@ class Database
     `id_press` INT(11) AUTO_INCREMENT NOT NULL,
     `active` TINYINT(1) NOT NULL,
     `rating` INT(11) NOT NULL,
+    `position` INT(11) NOT NULL,
     `date_add` DATETIME NOT NULL,
     `date_upd` DATETIME NOT NULL,
     PRIMARY KEY (`id_press`)

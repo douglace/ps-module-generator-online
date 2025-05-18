@@ -1,19 +1,460 @@
 <?php
 
-declare(strict_types=1);
-
 namespace {{ AuthorName }}\{{ ModuleName }}\Controller;
 
 use PrestaShopBundle\Component\CsvResponse;
 use PrestaShopBundle\Security\Annotation\AdminSecurity;
+use PrestaShopBundle\Service\Grid\ResponseBuilder;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 
+{{ if isEntity }}
+use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDelete{{ EntityName }}Command;
+use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDisable{{ EntityName }}Command;
+use {{ AuthorName }}\{{ ModuleName }}\Command\BulkEnable{{ EntityName }}Command;
+use {{ AuthorName }}\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotDeleteImage{{ EntityName }}Exception;
+{{ if hasActive }}
+use {{ AuthorName }}\{{ ModuleName }}\Command\Toggle{{ EntityName }}Command;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotToggle{{ EntityName }}Exception;
+{{ endif }}
+{{ if hasPosition }}
+use {{ AuthorName }}\{{ ModuleName }}\Command\Update{{ EntityName }}PositionCommand;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotUpdate{{ EntityName }}PositionException;
+{{ endif }}
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\InvalidBulk{{ EntityName }}Exception;
+use {{ AuthorName }}\{{ ModuleName }}\Grid\Definition\Factory\{{ EntityName }}DefinitionFactory;
+use {{ AuthorName }}\{{ ModuleName }}\Grid\Filters\{{ EntityName }}Filters;
+use {{ AuthorName }}\{{ ModuleName }}\Query\Get{{ EntityName }}State;
+use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+{{ endif }}
 
 class {{ ControllerName }} extends FrameworkBundleAdminController
 {
-    public function indexAction(Request $request) {
-        return "Response from {{ ControllerName }}";
+    {{ if isNotEntity }}
+        public function indexAction(Request $request)
+        {
+            
+            return "Hello world";
+        }
+    {{ endif }}
+
+    {{ if isEntity }}
+    public function indexAction(Request $request, {{ EntityName }}Filters $filters)
+    {
+        $gridFactory = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.grid_factory');
+        $grid = $gridFactory->getGrid($filters);
+
+
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameSnakeCase }}.html.twig', [
+            'enableSidebar' => true,
+            'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
+            'layoutTitle' => $this->trans('Liste des {{ entityNamePlural }}', 'Modules.{{ ModuleName }}.Admin'),
+            '{{ entityName }}Grid' => $this->presentGrid($grid),
+        ]);
     }
+
+    /**
+     * Provides filters functionality.
+     *
+     * @param Request $request
+     *
+     * @return RedirectResponse
+     */
+    public function searchAction(Request $request): RedirectResponse
+    {
+        /** @var ResponseBuilder $responseBuilder */
+        $responseBuilder = $this->get('prestashop.bundle.grid.response_builder');
+
+        return $responseBuilder->buildSearchResponse(
+            $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.definition.factory'),
+            $request,
+            {{ EntityName }}DefinitionFactory::GRID_ID,
+            '{{ entityNameLower }}_index'
+        );
+    }
+
+
+
+    public function getToolbarButtons(): array
+    {
+        return [
+            'add' => [
+                'desc' => $this->trans('Add new item', 'Modules.{{ ModuleName }}.Admin'),
+                'icon' => 'add_circle_outline',
+                'href' => $this->generateUrl('{{ entityNameLower }}_create'),
+            ],
+        ];
+    }
+
+    public function createAction(Request $request)
+    {
+        $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
+        $form = $formBuilder->getForm();
+        $form->handleRequest($request);
+
+        $formHandler = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler');
+        $result = $formHandler->handle($form);
+
+        if (null !== $result->getIdentifiableObjectId()) {
+            $this->addFlash(
+                'success',
+                $this->trans('Successful creation.', 'Admin.Notifications.Success')
+            );
+
+            return $this->redirectToRoute('{{ entityNameLower }}_index');
+        }
+
+
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/create.html.twig', [
+            '{{ entityName }}Form' => $form->createView()
+        ]);
+    }
+
+    public function editAction(${{ entityName }}Id, Request $request)
+    {
+        $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
+        $form = $formBuilder->getFormFor(${{ entityName }}Id, [
+            '{{ entityName }}Id' => ${{ entityName }}Id
+        ]);
+        $form->handleRequest($request);
+
+        $formHandler = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler');
+        $result = $formHandler->handleFor(${{ entityName }}Id, $form);
+
+        if (null !== $result->getIdentifiableObjectId()) {
+            $this->addFlash(
+                'success',
+                $this->trans('Successful creation.', 'Admin.Notifications.Success')
+            );
+
+            return $this->redirectToRoute('{{ entityNameLower }}_index');
+        }
+
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/create.html.twig', [
+            '{{ entityName }}Form' => $form->createView()
+        ]);
+    }
+
+    /**
+     * @param Request $request
+     * @return RedirectResponse
+     * @throws CannotDeleteImage{{ EntityName }}Exception
+     * @throws InvalidBulk{{ EntityName }}Exception
+     */
+    public function deleteBulkAction(Request $request)
+    {
+        ${{ entityNamePlural }}ToDelete = $request->request->get('{{ moduleNameLower }}_{{ entityNameLower }}_{{ entityNameLower }}_id');
+
+        try {
+            if (!empty(${{ entityNamePlural }}ToDelete)) {
+                ${{ entityNamePlural }}ToDelete = array_map(function ($item) {
+                    return (int) $item;
+                }, ${{ entityNamePlural }}ToDelete);
+
+                $this->getCommandBus()->handle(
+                    new BulkDelete{{ EntityName }}Command(${{ entityNamePlural }}ToDelete)
+                );
+
+                {{ if hasImage }}
+                foreach (${{ entityNamePlural }}ToDelete as $id) {
+                    $this->deleteUploadedImage($id);
+                }
+                {{ endif }}
+
+                $this->addFlash(
+                    'success',
+                    $this->trans('The items has been successfully delete.', 'Admin.Notifications.Success')
+                );
+            }
+        } catch (Invalid{{ EntityName }}IdException $exception) {
+            $this->addFlash(
+                'error',
+                $this->getErrorMessageForException($exception, $this->getErrorMessages())
+            );
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_index');
+    }
+
+    /**
+     * @param ${{ entityName }}Id
+     * @param Request $request
+     * @return RedirectResponse
+     {{ if hasImage }}
+     * @throws CannotDeleteImage{{ EntityName }}Exception|Invalid{{ EntityName }}IdException
+     {{ endif }}
+     * @throws Invalid{{ EntityName }}IdException
+     */
+    public function deleteAction(${{ entityName }}Id, Request $request): RedirectResponse
+    {
+        $res = $this->getCommandBus()->handle(new Delete{{ EntityName }}Command((int) ${{ entityName }}Id));
+
+        if ($res) {
+            {{ if hasImage }}
+            $this->deleteUploadedImage(${{ entityName }}Id);
+            {{ endif }}
+            $this->addFlash(
+                'success',
+                $this->trans('Successful deletion.', 'Admin.Notifications.Success')
+            );
+        } else {
+            $this->addFlash(
+                'error',
+                $this->trans('Something wen wrong.', 'Admin.Notifications.Success')
+            );
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_index');
+    }
+
+    {{ if hasImage }}
+    /**
+     * @param int ${{ entityName }}Id
+     * @return RedirectResponse
+     */
+    public function deleteImageAction(int ${{ entityName }}Id): RedirectResponse
+    {
+        try {
+            $this->deleteUploadedImage(${{ entityName }}Id);
+
+            $this->addFlash(
+                'success',
+                $this->trans('The image was successfully deleted.', 'Admin.Notifications.Success')
+            );
+        } catch (CannotDeleteImage{{ EntityName }}Exception $e) {
+            $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_edit', [
+            '{{ entityName }}Id' => ${{ entityName }}Id
+        ]);
+    }
+    {{ endif }}
+
+    /**
+     * Changes multiple {{ entityName }} statuses to enabled.
+     *
+     *
+     * @param Request $request
+     *
+     * @return RedirectResponse
+     */
+    public function bulkStatusEnableAction(Request $request): RedirectResponse
+    {
+        ${{ entityNamePlural }}ToEnable = $request->request->get('{{ moduleNameLower }}_{{ entityNameLower }}_{{ entityNameLower }}_id');
+
+        try {
+            ${{ entityNamePlural }}ToEnable = array_map(function ($item) {
+                return (int) $item;
+            }, ${{ entityNamePlural }}ToEnable);
+
+            $this->getCommandBus()->handle(
+                new BulkEnable{{ EntityName }}Command(${{ entityNamePlural }}ToEnable)
+            );
+
+            $this->addFlash(
+                'success',
+                $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')
+            );
+        } catch (Invalid{{ EntityName }}IdException | InvalidBulk{{ EntityName }}Exception $e) {
+            $this->addFlash(
+                'error',
+                $this->getErrorMessageForException($e, $this->getErrorMessages())
+            );
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_index');
+    }
+
+    /**
+     * Changes multiple {{ entityName }} statuses to disable.
+     *
+     *
+     * @param Request $request
+     *
+     * @return RedirectResponse
+     */
+    public function bulkStatusDisableAction(Request $request): RedirectResponse
+    {
+        ${{ entityNamePlural }}ToDisable = $request->request->get('{{ moduleNameLower }}_{{ entityNameLower }}_{{ entityNameLower }}_id');
+
+        try {
+            ${{ entityNamePlural }}ToDisable = array_map(function ($item) {
+                return (int) $item;
+            }, ${{ entityNamePlural }}ToDisable);
+
+            $this->getCommandBus()->handle(
+                new BulkDisable{{ EntityName }}Command(${{ entityNamePlural }}ToDisable)
+            );
+
+            $this->addFlash(
+                'success',
+                $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')
+            );
+        } catch (Invalid{{ EntityName }}IdException | InvalidBulk{{ EntityName }}Exception $e) {
+            $this->addFlash(
+                'error',
+                $this->getErrorMessageForException($e, $this->getErrorMessages())
+            );
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_index');
+    }
+
+    {{ if hasActive }}
+
+    /**
+     * Toggle category status.
+     *
+     * @AdminSecurity(
+     *     "is_granted(['update'], request.get('_legacy_controller'))",
+     *     message="You do not have permission to update this."
+     * )
+     *
+     * @param int ${{ entityName }}Id
+     *
+     * @return JsonResponse
+     */
+    public function toggleAction(int ${{ entityName }}Id): JsonResponse
+    {
+
+        try {
+            $isEnabled = $this->getQueryBus()->handle(new Get{{ EntityName }}State((int) ${{ entityName }}Id));
+
+            $this->getCommandBus()->handle(
+                new Toggle{{ EntityName }}Command((int) ${{ entityName }}Id, !$isEnabled)
+            );
+
+            $response = [
+                'status' => true,
+                'message' => $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success'),
+            ];
+        } catch (CannotToggle{{ EntityName }}Exception | Invalid{{ EntityName }}IdException $e) {
+            $response = [
+                'status' => false,
+                'message' => $this->getErrorMessageForException($e, $this->getErrorMessages()),
+            ];
+        }
+
+        return $this->json($response);
+    }
+    {{ endif }}
+
+
+    public function exportAction({{ EntityName }}Filters $filters): CsvResponse
+    {
+        $filters = new {{ EntityName }}Filters(['limit' => null] + $filters->all());
+        ${{ entityName }}GridFactory = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.grid_factory');
+        ${{ entityName }}Grid = ${{ entityName }}GridFactory->getGrid($filters);
+
+        $headers = [
+            '{{ entityName }}Id' => $this->trans('ID', 'Admin.Global'),
+            {{ if hasLang }}
+            'langId' => $this->trans('Langue', 'Admin.Global'),
+            {{ endif }}
+            {{ exportFields }}
+        ];
+
+        $data = [];
+
+        foreach (${{ entityName }}Grid->getData()->getRecords()->all() as $record) {
+            $data[] = [
+                '{{ entityName }}Id' => $record['{{ entityNameSnakeCase }}_id'],
+                {{ if hasLang }}
+                'langId' => $record['id_lang'],
+                {{ endif }}
+                {{ exportFieldsContent }}
+            ];
+        }
+
+        return (new CsvResponse())
+            ->setData($data)
+            ->setHeadersData($headers)
+            ->setFileName('{{ entityNameSnakeCase }}_' . date('Y-m-d_His') . '.csv');
+    }
+
+    /**
+     * Get translated error messages for category exceptions
+     *
+     * @return array
+     */
+    private function getErrorMessages(): array
+    {
+        return [
+            {{ if hasImage }}
+            CannotDeleteImage{{ EntityName }}Exception::class => $this->trans('Unable to delete image.', 'Admin.Notifications.Error'),
+            {{ endif }}
+            {{ if hasActive }}
+            CannotToggle{{ EntityName }}Exception::class => $this->trans('Unable to toggle {{ EntityName }} status.', 'Admin.Notifications.Error'),
+            {{ endif }}
+            {{ if hasPosition }}
+            CannotUpdate{{ EntityName }}PositionException::class => $this->trans('Unable to update {{ EntityName }} position.', 'Admin.Notifications.Error'),
+            {{ endif }}
+        ];
+    }
+
+    {{ if hasPosition }}
+    /**
+     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))", message="Access denied.")
+     *
+     * @param Request $request
+     *
+     * @throws \Exception
+     *
+     * @return RedirectResponse
+     */
+    public function updatePositionsAction(Request $request)
+    {
+        $positionsData = [
+            'positions' => $request->request->get('positions', null),
+        ];
+
+
+        try {
+            $this->getCommandBus()->handle(
+                new Update{{ EntityName }}PositionCommand($positionsData)
+            );
+
+            $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+        } catch (CannotUpdate{{ EntityName }}PositionException $e) {
+            $this->addFlash(
+                'error',
+                $this->getErrorMessageForException($e, $this->getErrorMessages())
+            );
+        }
+
+        return $this->redirectToRoute('{{ entityNameLower }}_index');
+    }
+    {{ endif }}
+
+    {{ if hasImage }}
+    /**
+     * @param int ${{ entityName }}Id
+     *
+     * @return void
+     * @throws CannotDeleteImage{{ EntityName }}Exception
+     */
+    private function deleteUploadedImage(int ${{ entityName }}Id): void
+    {
+        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . ${{ entityName }}Id . '.jpg';
+
+        if (!file_exists($imgPath)) {
+            return;
+        }
+
+        if (unlink($imgPath)) {
+            return;
+        }
+
+        throw new CannotDeleteImage{{ EntityName }}Exception(sprintf(
+            'Cannot delete image with id "%s"',
+            ${{ entityName }}Id . '.jpg'
+        ));
+    }
+    {{ endif }}
+    {{ endif }}
 }

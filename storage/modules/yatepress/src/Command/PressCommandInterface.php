@@ -48,5 +48,16 @@ interface PressCommandInterface
      */
     public function setRating($rating): PressCommandInterface;
 
+    /**
+     * @return int
+     */
+    public function getPosition();
+
+    /**
+     * @param int $position
+     * @return PressCommandInterface
+     */
+    public function setPosition($position): PressCommandInterface;
+
 
 }

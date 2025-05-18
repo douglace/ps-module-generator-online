@@ -70,6 +70,7 @@ final class AddPressCommandHandler implements AddPressCommandHandlerInterface
         try {
             $press->setActive($command->getActive());
             $press->setRating($command->getRating());
+            $press->setPosition($command->getPosition());
 
             $languages = $this->langRepository->findAll();
 

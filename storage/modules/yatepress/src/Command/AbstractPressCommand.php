@@ -27,6 +27,11 @@ abstract class AbstractPressCommand implements PressCommandInterface
      */
     private $rating;
 
+    /**
+     * @var int
+     */
+    private $position;
+
 
 
         /**
@@ -59,6 +64,14 @@ abstract class AbstractPressCommand implements PressCommandInterface
     public function getRating()
     {
         return $this->rating;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPosition()
+    {
+        return $this->position;
     }
 
 
@@ -96,6 +109,15 @@ abstract class AbstractPressCommand implements PressCommandInterface
     public function setRating($rating): PressCommandInterface
     {
         $this->rating = $rating;
+        return $this;
+    }
+
+    /**
+     * @param int $position
+     */
+    public function setPosition($position): PressCommandInterface
+    {
+        $this->position = $position;
         return $this;
     }
 

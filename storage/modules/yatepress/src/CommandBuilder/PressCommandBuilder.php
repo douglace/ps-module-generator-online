@@ -45,5 +45,9 @@ if (isset($data['active'])) {
 if (isset($data['rating'])) {
             $command->setRating((int) $data['rating']);
         }
+
+if (isset($data['position'])) {
+            $command->setPosition((int) $data['position']);
+        }
     }
 }

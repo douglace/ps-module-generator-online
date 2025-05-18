@@ -29,6 +29,9 @@ class {{ EntityName }}
      */
     private ${{ entityName }}Langs;
     {{ endif }}
+
+    {{ properties }}
+
     /**
      * Constructor.
      */
@@ -37,6 +40,9 @@ class {{ EntityName }}
         {{ if hasLang }}
         $this->{{ entityName }}Langs = new ArrayCollection();
         {{ endif }}
+    }
+
+    
 
     public function getId(): int
     {
@@ -63,4 +69,6 @@ class {{ EntityName }}
         return $this;
     }
     {{ endif }}
+
+    {{ gettersAndSetters }}
 }
