@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+
+abstract class Abstract{{ EntityName }}Command implements {{ EntityName }}CommandInterface
+{
+   
+    {{ properties }}
+
+    {{ getters }}
+
+    {{ setters }}
+
+}

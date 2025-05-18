@@ -1,0 +1,33 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+
+trait {{ EntityName }}IdentifierCommandTrait
+{
+    /**
+     * @var {{ EntityName }}Id
+     */
+    private ${{ entityName }}Id;
+
+    /**
+     * @param {{ EntityName }}Id ${{ entityName }}Id
+     * @throws Invalid{{ EntityName }}IdException
+     */
+    public function __construct(${{ entityName }}Id)
+    {
+        if(is_int(${{ entityName }}Id)) {
+            ${{ entityName }}Id = new {{ EntityName }}Id(${{ entityName }}Id);
+        } elseif (!(${{ entityName }}Id instanceof {{ EntityName }}Id)) {
+            throw new Invalid{{ EntityName }}IdException("The {{ entityName }} Id is invalid");
+        }
+        $this->espritPressId = $espritPressId;
+    }
+
+    public function get{{ EntityName }}Id(): {{ EntityName }}Id
+    {
+        return $this->{{ entityName }}Id;
+    }
+}

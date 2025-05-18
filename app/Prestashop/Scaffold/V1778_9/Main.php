@@ -11,6 +11,8 @@ use App\Prestashop\Scaffold\V1778_9\Module\Config\Routes;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Adapter\ImageAdapter;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Install\Installer;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\AbstractCommand;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\Command;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -23,6 +25,8 @@ class Main implements MainScaffoldInterface
         ImageAdapter::class,
         Hook::class,
         Installer::class,
+        AbstractCommand::class,
+        Command::class,
     ];
 
     public function __construct(private Query $query) {}

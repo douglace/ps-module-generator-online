@@ -1,0 +1,66 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# CONTEXTE
+- Projet: Module Generator pour Prestashop 1.7.7.8-9
+- But: Générer automatiquement la structure de fichiers d'un module à partir d'une requête
+- Interface principale: ModuleSubInterface avec méthode getStubs()
+- Trait commun: ModuleTrait pour accéder à l'objet Query
+
+# FICHIERS DE RÉFÉRENCE
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Command/AbstractCommand.php (générateur de commandes)
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Hook.php (exemple pour les hooks)
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Install/Installer.php (exemple pour installation)
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Adapter/ImageAdapter.php (exemple pour adaptateurs)
+
+# STUBS DE RÉFÉRENCE
+- prestashop-stubs/1.7.7.8_9/src/Command/AbstractCommand.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/CommandInterface.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/AbstractBulkCommand.stub
+
+# STRUCTURE POUR NOUVEAUX GÉNÉRATEURS
+1. Créer classe qui implémente ModuleSubInterface dans app/Prestashop/Scaffold/V1778_9/Module/Src
+2. Utiliser ModuleTrait pour accéder à la requête et aux méthodes communes
+3. Implémenter getStubs() retournant un tableau de tous les Stub à générer
+4. Pour chaque type de fichier, créer une méthode getXxxStub() retournant un objet Stub configuré
+
+# CONFIGURATION DES STUBS
+- setFrom(): chemin complet vers le fichier stub source
+  → Exemple: base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Command/AbstractCommand.stub'
+- setTo(): chemin de destination pour le fichier généré
+  → Exemple: storage_path() . '/modules/' . $this->query->getModuleName() . '/src/Command'
+- setName(): nom du fichier généré (sans extension)
+  → Exemple: 'Abstract' . Str::ucfirst($entity['name']) . 'Command'
+- setExt(): extension du fichier (généralement 'php')
+- setReplaces(): tableau associatif des remplacements dynamiques
+- setConditions(): tableau de conditions pour la génération conditionnelle
+- setCanGenerate(): activer/désactiver la génération
+
+# CONVENTIONS DE REMPLACEMENT
+- 'AuthorName': Str::ucfirst($this->query->getAuthorName())
+- 'ModuleName': Str::ucfirst($this->query->getModuleName())
+- 'EntityName': Str::ucfirst($entity['name'])
+- 'entityName': Str::camel($entity['name'])
+
+# GÉNÉRATION DE CODE DYNAMIQUE
+- Méthodes generateXxx() pour les sections de code (properties, getters, setters, etc.)
+- Parcourir $entity['fields'] pour générer les propriétés et méthodes
+- Exemple PressCommandInterface.php:
+  → Getters pour chaque propriété avec documentation PHPDoc
+  → Format: public function getXxx();
+
+# MAPPAGE DE TYPES
+- 'integer' → 'int' (PHP)
+- 'decimal' → 'float' (PHP)
+- 'text/string/enum' → 'string' (PHP)
+- 'date' → '\DateTime' (PHP)
+- 'boolean' → 'bool' (PHP)
+- Pour SQL: voir Installer.php getDatabaseFieldType()
+
+# BONNES PRATIQUES
+- Ajouter la documentation PHPDoc à toutes les méthodes générées
+- Respecter les conventions de nommage de Prestashop (PascalCase pour classes)
+- Utiliser des conditions pour gérer les cas particuliers (isMultilang, etc.)
+- Vérifier les entités existantes avant génération (canGenerate())
