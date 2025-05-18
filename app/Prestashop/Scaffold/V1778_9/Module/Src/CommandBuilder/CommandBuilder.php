@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Prestashop\Scaffold\V1778_9\Module\Src\CommandBuilder;
+
+use App\Prestashop\Scaffold\V1778_9\ModuleTrait;
+use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
+use App\Prestashop\Stub;
+use Illuminate\Support\Str;
+
+class CommandBuilder implements ModuleSubInterface
+{
+    use ModuleTrait;
+
+    public function getStubs(): array
+    {
+        $stubs = [];
+        $entities = $this->query->getEntities();
+
+        if (empty($entities)) {
+            return $stubs;
+        }
+
+        foreach ($entities as $entity) {
+            $stubs[] = $this->getCommandBuilderStub($entity);
+            $stubs[] = $this->getCommandBuilderInterfaceStub($entity);
+        }
+
+        return $stubs;
+    }
+
+    private function getCommandBuilderStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('CommandBuilder.stub'));
+        $stub->setTo($this->getModulePath() . '/CommandBuilder');
+        $stub->setName(Str::ucfirst($entity['name']) . 'CommandBuilder');
+        $stub->setExt('php');
+
+        $replaces = $this->getBasicReplaces($entity);
+        $replaces['build'] = $this->generateBuildMethod($entity);
+
+        $stub->setReplaces($replaces);
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+
+        return $stub;
+    }
+
+    private function getCommandBuilderInterfaceStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('CommandBuilderInterface.stub'));
+        $stub->setTo($this->getModulePath() . '/CommandBuilder');
+        $stub->setName(Str::ucfirst($entity['name']) . 'CommandBuilderInterface');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getBasicReplaces($entity));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+
+        return $stub;
+    }
+
+    private function generateBuildMethod(array $entity): string
+    {
+        $output = '';
+
+        foreach ($entity['fields'] as $field) {
+            $fieldName = $field['name'];
+            $camelCaseName = Str::camel($fieldName);
+
+            $output .= "if (isset(\$data['{$fieldName}'])) {\n";
+
+            if ($field['type'] === 'boolean') {
+                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((bool) \$data['{$fieldName}']);\n";
+            } elseif ($field['type'] === 'integer') {
+                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((int) \$data['{$fieldName}']);\n";
+            } elseif ($field['type'] === 'decimal') {
+                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((float) \$data['{$fieldName}']);\n";
+            } elseif ($field['type'] === 'date') {
+                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "(new \\DateTime(\$data['{$fieldName}']));\n";
+            } else {
+                // Pour string, text, enum ou autres types
+                if (isset($field['isMultilang']) && $field['isMultilang']) {
+                    $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "(\$data['{$fieldName}']);\n";
+                } else {
+                    $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((string) \$data['{$fieldName}']);\n";
+                }
+            }
+
+            $output .= "        }\n\n";
+        }
+
+        // Supprimer le dernier saut de ligne
+        if (!empty($output)) {
+            $output = rtrim($output, "\n");
+        }
+
+        return $output;
+    }
+
+    private function getStubPath(string $stubName): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/CommandBuilder/' . $stubName;
+    }
+
+    private function getModulePath(): string
+    {
+        return storage_path() . '/modules/' . $this->query->getModuleName() . '/src';
+    }
+
+    private function getBasicReplaces(array $entity): array
+    {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $EntityName = Str::ucfirst($entity['name']);
+        $entityName = Str::camel($entity['name']);
+
+        return [
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'EntityName' => $EntityName,
+            'entityName' => $entityName
+        ];
+    }
+
+    public function canGenerate(): bool
+    {
+        return !empty($this->query->getEntities());
+    }
+}

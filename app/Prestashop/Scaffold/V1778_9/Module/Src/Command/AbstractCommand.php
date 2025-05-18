@@ -151,9 +151,14 @@ class AbstractCommand implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
+            $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $properties .= "    /**\n";
-            $properties .= "     * @var {$type}\n";
+            if ($isMultilang) {
+                $properties .= "     * @var {$type}[]\n";
+            } else {
+                $properties .= "     * @var {$type}\n";
+            }
             $properties .= "     */\n";
             $properties .= "    private \${$name};\n\n";
         }
@@ -163,17 +168,27 @@ class AbstractCommand implements ModuleSubInterface
 
     private function generateGetters(array $entity): string
     {
+        $EntityName = Str::ucfirst($entity['name']);
         $getters = '';
 
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
             $methodName = 'get' . Str::ucfirst($name);
+            $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $getters .= "    /**\n";
-            $getters .= "     * @return {$type}\n";
+            if ($isMultilang) {
+                $getters .= "     * @return {$type}[]\n";
+            } else {
+                $getters .= "     * @return {$type}\n";
+            }
             $getters .= "     */\n";
-            $getters .= "    public function {$methodName}()\n";
+            if ($isMultilang) {
+                $getters .= "    public function {$methodName}(): array\n";
+            } else {
+                $getters .= "    public function {$methodName}()\n";
+            }
             $getters .= "    {\n";
             $getters .= "        return \$this->{$name};\n";
             $getters .= "    }\n\n";
@@ -184,19 +199,30 @@ class AbstractCommand implements ModuleSubInterface
 
     private function generateSetters(array $entity): string
     {
+        $EntityName = Str::ucfirst($entity['name']);
         $setters = '';
 
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
             $methodName = 'set' . Str::ucfirst($name);
+            $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $setters .= "    /**\n";
-            $setters .= "     * @param {$type} \${$name}\n";
+            if ($isMultilang) {
+                $setters .= "     * @param {$type}[] \${$name}\n";
+            } else {
+                $setters .= "     * @param {$type} \${$name}\n";
+            }
             $setters .= "     */\n";
-            $setters .= "    public function {$methodName}(\${$name})\n";
+            if ($isMultilang) {
+                $setters .= "    public function {$methodName}(array \${$name}): {$EntityName}CommandInterface\n";
+            } else {
+                $setters .= "    public function {$methodName}(\${$name}): {$EntityName}CommandInterface\n";
+            }
             $setters .= "    {\n";
             $setters .= "        \$this->{$name} = \${$name};\n";
+            $setters .= "        return \$this;\n";
             $setters .= "    }\n\n";
         }
 
@@ -206,16 +232,43 @@ class AbstractCommand implements ModuleSubInterface
     private function generateInterfaceMethods(array $entity): string
     {
         $methods = '';
+        $EntityName = Str::ucfirst($entity['name']);
 
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
             $getMethodName = 'get' . Str::ucfirst($name);
+            $setMethodName = 'set' . Str::ucfirst($name);
+            $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
+            // Getter
             $methods .= "    /**\n";
-            $methods .= "     * @return {$type}\n";
+            if ($isMultilang) {
+                $methods .= "     * @return {$type}[]\n";
+            } else {
+                $methods .= "     * @return {$type}\n";
+            }
             $methods .= "     */\n";
-            $methods .= "    public function {$getMethodName}();\n\n";
+            if ($isMultilang) {
+                $methods .= "    public function {$getMethodName}(): array;\n\n";
+            } else {
+                $methods .= "    public function {$getMethodName}();\n\n";
+            }
+
+            // Setter
+            $methods .= "    /**\n";
+            if ($isMultilang) {
+                $methods .= "     * @param {$type}[] \${$name}\n";
+            } else {
+                $methods .= "     * @param {$type} \${$name}\n";
+            }
+            $methods .= "     * @return {$EntityName}CommandInterface\n";
+            $methods .= "     */\n";
+            if ($isMultilang) {
+                $methods .= "    public function {$setMethodName}(array \${$name}): {$EntityName}CommandInterface;\n\n";
+            } else {
+                $methods .= "    public function {$setMethodName}(\${$name}): {$EntityName}CommandInterface;\n\n";
+            }
         }
 
         return $methods;

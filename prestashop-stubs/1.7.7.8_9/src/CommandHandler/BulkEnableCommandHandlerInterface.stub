@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+
+use {{ AuthorName }}\{{ ModuleName }}\Command\BulkEnable{{ EntityName }}Command;
+
+interface BulkEnable{{ EntityName }}CommandHandlerInterface
+{
+    /**
+     * @param BulkEnable{{ EntityName }}Command $command
+     */
+    public function handle(BulkEnable{{ EntityName }}Command $command);
+}

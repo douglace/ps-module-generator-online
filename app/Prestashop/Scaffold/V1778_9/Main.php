@@ -13,6 +13,8 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Install\Installer;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\AbstractCommand;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Command\Command;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandBuilder\CommandBuilder;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandHandler\CommandHandler;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -26,6 +28,8 @@ class Main implements MainScaffoldInterface
         Hook::class,
         Installer::class,
         AbstractCommand::class,
+        CommandBuilder::class,
+        CommandHandler::class,
         Command::class,
     ];
 

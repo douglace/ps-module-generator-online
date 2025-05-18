@@ -11,6 +11,7 @@ alwaysApply: false
 
 # FICHIERS DE RÉFÉRENCE
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Command/AbstractCommand.php (générateur de commandes)
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Command/Command.php (générateur des commandes spécifiques)
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Hook.php (exemple pour les hooks)
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Install/Installer.php (exemple pour installation)
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Adapter/ImageAdapter.php (exemple pour adaptateurs)
@@ -19,6 +20,12 @@ alwaysApply: false
 - prestashop-stubs/1.7.7.8_9/src/Command/AbstractCommand.stub
 - prestashop-stubs/1.7.7.8_9/src/Command/CommandInterface.stub
 - prestashop-stubs/1.7.7.8_9/src/Command/AbstractBulkCommand.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/AddCommand.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/EditCommand.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/DeleteCommand.stub
+- prestashop-stubs/1.7.7.8_9/src/Command/ToggleCommand.stub (généré si l'entité a un champ 'active')
+- prestashop-stubs/1.7.7.8_9/src/Command/BulkEnableCommand.stub (généré si l'entité a un champ 'active')
+- prestashop-stubs/1.7.7.8_9/src/Command/BulkDisableCommand.stub (généré si l'entité a un champ 'active')
 
 # STRUCTURE POUR NOUVEAUX GÉNÉRATEURS
 1. Créer classe qui implémente ModuleSubInterface dans app/Prestashop/Scaffold/V1778_9/Module/Src
@@ -47,9 +54,24 @@ alwaysApply: false
 # GÉNÉRATION DE CODE DYNAMIQUE
 - Méthodes generateXxx() pour les sections de code (properties, getters, setters, etc.)
 - Parcourir $entity['fields'] pour générer les propriétés et méthodes
-- Exemple PressCommandInterface.php:
-  → Getters pour chaque propriété avec documentation PHPDoc
-  → Format: public function getXxx();
+
+## Gestion des propriétés
+- Normales: `@var type` et `private $name;`
+- Multilingues: `@var type[]` et `private $name;`
+
+## Getters
+- Normaux: `@return type` et `public function getXxx()`
+- Multilingues: `@return type[]` et `public function getXxx(): array`
+
+## Setters
+- Tous retournent l'interface de commande: `public function setXxx($xxx): EntityCommandInterface`
+- Tous retournent `$this` pour permettre le chaînage: `return $this;`
+- Multilingues: `@param type[] $xxx` et `public function setXxx(array $xxx): EntityCommandInterface`
+- Normaux: `@param type $xxx` et `public function setXxx($xxx): EntityCommandInterface`
+
+## Interface
+- Normaux: `@return type` et `public function getXxx();`
+- Multilingues: `@return type[]` et `public function getXxx(): array;`
 
 # MAPPAGE DE TYPES
 - 'integer' → 'int' (PHP)
@@ -58,6 +80,10 @@ alwaysApply: false
 - 'date' → '\DateTime' (PHP)
 - 'boolean' → 'bool' (PHP)
 - Pour SQL: voir Installer.php getDatabaseFieldType()
+
+# CONDITIONS SPÉCIALES
+- Les commandes Toggle, BulkEnable et BulkDisable sont générées uniquement si l'entité a un champ nommé 'active'
+- Les champs multilingues (isMultilang=true) sont traités comme des tableaux dans tout le code généré
 
 # BONNES PRATIQUES
 - Ajouter la documentation PHPDoc à toutes les méthodes générées

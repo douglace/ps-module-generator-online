@@ -5,14 +5,26 @@ namespace Yateo\Yatepress\Command;
 interface PressCommandInterface
 {
         /**
-     * @return string
+     * @return string[]
      */
-    public function getTitle();
+    public function getTitle(): array;
 
     /**
-     * @return string
+     * @param string[] $title
+     * @return PressCommandInterface
      */
-    public function getDescription();
+    public function setTitle(array $title): PressCommandInterface;
+
+    /**
+     * @return string[]
+     */
+    public function getDescription(): array;
+
+    /**
+     * @param string[] $description
+     * @return PressCommandInterface
+     */
+    public function setDescription(array $description): PressCommandInterface;
 
     /**
      * @return bool
@@ -20,9 +32,21 @@ interface PressCommandInterface
     public function getActive();
 
     /**
+     * @param bool $active
+     * @return PressCommandInterface
+     */
+    public function setActive($active): PressCommandInterface;
+
+    /**
      * @return int
      */
     public function getRating();
+
+    /**
+     * @param int $rating
+     * @return PressCommandInterface
+     */
+    public function setRating($rating): PressCommandInterface;
 
 
 }

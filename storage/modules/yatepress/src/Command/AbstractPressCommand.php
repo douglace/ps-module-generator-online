@@ -8,12 +8,12 @@ abstract class AbstractPressCommand implements PressCommandInterface
 {
    
         /**
-     * @var string
+     * @var string[]
      */
     private $title;
 
     /**
-     * @var string
+     * @var string[]
      */
     private $description;
 
@@ -30,17 +30,17 @@ abstract class AbstractPressCommand implements PressCommandInterface
 
 
         /**
-     * @return string
+     * @return string[]
      */
-    public function getTitle()
+    public function getTitle(): array
     {
         return $this->title;
     }
 
     /**
-     * @return string
+     * @return string[]
      */
-    public function getDescription()
+    public function getDescription(): array
     {
         return $this->description;
     }
@@ -64,35 +64,39 @@ abstract class AbstractPressCommand implements PressCommandInterface
 
 
         /**
-     * @param string $title
+     * @param string[] $title
      */
-    public function setTitle($title)
+    public function setTitle(array $title): PressCommandInterface
     {
         $this->title = $title;
+        return $this;
     }
 
     /**
-     * @param string $description
+     * @param string[] $description
      */
-    public function setDescription($description)
+    public function setDescription(array $description): PressCommandInterface
     {
         $this->description = $description;
+        return $this;
     }
 
     /**
      * @param bool $active
      */
-    public function setActive($active)
+    public function setActive($active): PressCommandInterface
     {
         $this->active = $active;
+        return $this;
     }
 
     /**
      * @param int $rating
      */
-    public function setRating($rating)
+    public function setRating($rating): PressCommandInterface
     {
         $this->rating = $rating;
+        return $this;
     }
 
 
