@@ -170,9 +170,8 @@ class AdminPressController extends FrameworkBundleAdminController
      * @param Request $request
      * @return RedirectResponse
      * @throws CannotDeleteImagePressException|InvalidPressIdException
-     {{ else }}
-     * @throws InvalidPressIdException
 
+     * @throws InvalidPressIdException
      */
     public function deleteAction($pressId, Request $request): RedirectResponse
     {
@@ -433,4 +432,6 @@ class AdminPressController extends FrameworkBundleAdminController
             $pressId . '.jpg'
         ));
     }
+
+
 }

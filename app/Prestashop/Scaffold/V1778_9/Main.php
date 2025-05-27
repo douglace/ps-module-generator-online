@@ -17,7 +17,10 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandBuilder\CommandBuilder;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\CommandHandler\CommandHandler;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Controller\AdminController;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\Entity;
-
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Exception\Exception;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\FormType;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Provider\FormDataProvider;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\DataHandler\FormDataHandler;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -36,6 +39,10 @@ class Main implements MainScaffoldInterface
         AdminController::class,
         Entity::class,
         Command::class,
+        Exception::class,
+        FormType::class,
+        FormDataProvider::class,
+        FormDataHandler::class,
     ];
 
     public function __construct(private Query $query) {}

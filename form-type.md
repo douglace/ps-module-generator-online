@@ -1,0 +1,3 @@
+GUIDE DES TYPES POUR LE FORMULAIRE
+
+- Champ de type date

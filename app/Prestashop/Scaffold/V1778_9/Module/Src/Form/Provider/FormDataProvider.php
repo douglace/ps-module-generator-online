@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Provider;
+
+use App\Prestashop\Scaffold\V1778_9\ModuleTrait;
+use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
+use App\Prestashop\Stub;
+use Illuminate\Support\Str;
+
+class FormDataProvider implements ModuleSubInterface
+{
+    use ModuleTrait;
+
+    public function getStubs(): array
+    {
+        $stubs = [];
+        $entities = $this->query->getEntities();
+
+        if (empty($entities)) {
+            return $stubs;
+        }
+
+        foreach ($entities as $entity) {
+            $stubs[] = $this->getFormDataProviderStub($entity);
+        }
+
+        return $stubs;
+    }
+
+    public function getFormDataProviderStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName(Str::ucfirst($entity['name']) . 'FormDataProvider');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getFormDataProviderReplaces($entity));
+        $stub->setConditions($this->getFormDataProviderConditions($entity));
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
+    private function getStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Provider/FormDataProvider.stub';
+    }
+
+    public function getModulePath(): string
+    {
+        return storage_path() . '/modules/' . $this->query->getModuleName() . '/src/Form/Provider';
+    }
+
+    private function getFormDataProviderReplaces(array $entity): array
+    {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $EntityName = Str::ucfirst($entity['name']);
+        $entityName = Str::camel($entity['name']);
+
+        $assignFields = $this->generateAssignFields($entity);
+        $assignFieldsLang = $this->generateAssignFieldsLang($entity);
+
+        return [
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'EntityName' => $EntityName,
+            'entityName' => $entityName,
+            'assignFields' => $assignFields,
+            'assignFieldsLang' => $assignFieldsLang
+        ];
+    }
+
+    private function getFormDataProviderConditions(array $entity): array
+    {
+        $hasMultilang = false;
+
+        // Vérifier s'il y a des champs multilingues
+        foreach ($entity['fields'] as $field) {
+            if ($field['isMultilang'] ?? false) {
+                $hasMultilang = true;
+                break;
+            }
+        }
+
+        return [
+            'hasMultilang' => $hasMultilang
+        ];
+    }
+
+    private function generateAssignFields(array $entity): string
+    {
+        $assignments = [];
+        $entityName = Str::camel($entity['name']);
+
+        foreach ($entity['fields'] as $field) {
+            $isMultilang = $field['isMultilang'] ?? false;
+
+            // Générer seulement les champs non-multilingues
+            if (!$isMultilang) {
+                $fieldName = $field['name'];
+                $getterName = 'get' . Str::ucfirst(Str::camel($fieldName));
+
+                $assignments[] = "\$data['{$fieldName}'] = \${$entityName}->{$getterName}();";
+            }
+        }
+
+        return implode("\n        ", $assignments);
+    }
+
+    private function generateAssignFieldsLang(array $entity): string
+    {
+        $assignments = [];
+        $entityName = Str::camel($entity['name']);
+        $entityNameLang = $entityName . 'Lang';
+
+        foreach ($entity['fields'] as $field) {
+            $isMultilang = $field['isMultilang'] ?? false;
+
+            // Générer seulement les champs multilingues
+            if ($isMultilang) {
+                $fieldName = $field['name'];
+                $getterName = 'get' . Str::ucfirst(Str::camel($fieldName));
+
+                $assignments[] = "\$data['{$fieldName}'][\${$entityNameLang}->getLang()->getId()] = \${$entityNameLang}->{$getterName}();";
+            }
+        }
+
+        return implode("\n            ", $assignments);
+    }
+}
