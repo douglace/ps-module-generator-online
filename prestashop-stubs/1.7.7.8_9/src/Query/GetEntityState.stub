@@ -1,0 +1,31 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Query;
+
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+
+class Get{{ EntityName }}State
+{
+    /**
+     * @var {{ EntityName }}Id
+     */
+    private ${{ entityName }}Id;
+
+    /**
+     * @param int ${{ entityName }}Id
+     * @throws Invalid{{ EntityName }}IdException
+     */
+    public function __construct(${{ entityName }}Id)
+    {
+        $this->{{ entityName }}Id = new {{ EntityName }}Id(${{ entityName }}Id);
+    }
+
+    /**
+     * @return {{ EntityName }}Id
+     */
+    public function get{{ EntityName }}Id(): {{ EntityName }}Id
+    {
+        return $this->{{ entityName }}Id;
+    }
+}

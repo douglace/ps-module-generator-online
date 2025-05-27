@@ -1,0 +1,15 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\QueryHandler;
+
+use {{ AuthorName }}\{{ ModuleName }}\Query\Get{{ EntityName }}State;
+
+interface Get{{ EntityName }}StateHandlerInterface
+{
+    /**
+     * @param Get{{ EntityName }}State $query
+     *
+     * @return bool
+     */
+    public function handle(Get{{ EntityName }}State $query);
+}

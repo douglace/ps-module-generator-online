@@ -1,0 +1,48 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\ValueObject;
+
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+
+final class EntityId
+{
+    /**
+     * @var int
+     */
+    private ${{ entityName }}Id;
+
+    /**
+     * @param int ${{ entityName }}Id
+     * @throws Invalid{{ EntityName }}IdException
+     */
+    public function __construct(int ${{ entityName }}Id)
+    {
+        $this->assertIsGreaterThanZero(${{ entityName }}Id);
+        $this->{{ entityName }}Id = ${{ entityName }}Id;
+    }
+
+    /**
+     * @return int
+     */
+    public function getValue(): int
+    {
+        return $this->{{ entityName }}Id;
+    }
+
+    /**
+     * @param int ${{ entityName }}Id
+     * @return void
+     * @throws Invalid{{ EntityName }}IdException
+     */
+    private function assertIsGreaterThanZero(int ${{ entityName }}Id): void
+    {
+        if (0 >= ${{ entityName }}Id) {
+            throw new Invalid{{ EntityName }}IdException(
+                sprintf(
+                    '{{ EntityName }} id %s is invalid. {{ EntityName }} id must be number that is greater than zero.',
+                    var_export(${{ entityName }}Id, true)
+                )
+            );
+        }
+    }
+}
