@@ -4,7 +4,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\ValueObject;
 
 use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 
-final class EntityId
+final class {{ EntityName }}Id
 {
     /**
      * @var int

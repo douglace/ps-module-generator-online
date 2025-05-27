@@ -16,7 +16,7 @@ use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}Lang;
 {{ endif }}
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotUpdate{{ EntityName }}Exception;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdIdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 

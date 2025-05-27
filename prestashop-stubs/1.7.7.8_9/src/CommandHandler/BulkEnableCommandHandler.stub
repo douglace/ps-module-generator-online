@@ -5,7 +5,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Command\BulkEnable{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdIdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 
 final class BulkEnable{{ EntityName }}CommandHandler implements BulkEnable{{ EntityName }}CommandHandlerInterface
@@ -31,7 +31,7 @@ final class BulkEnable{{ EntityName }}CommandHandler implements BulkEnable{{ Ent
 
 
     /**
-     * @throws Invalid{{ EntityName }}IdIdException
+     * @throws Invalid{{ EntityName }}IdException
      */
     public function handle(BulkEnable{{ EntityName }}Command $command)
     {
@@ -43,7 +43,7 @@ final class BulkEnable{{ EntityName }}CommandHandler implements BulkEnable{{ Ent
                 ]);
 
                 if (!$entity) {
-                    throw new Invalid{{ EntityName }}IdIdException(sprintf('{{ entityName }} object with id "%s" has not been found for enabling status.', ${{ entityName }}Id->getValue()));
+                    throw new Invalid{{ EntityName }}IdException(sprintf('{{ entityName }} object with id "%s" has not been found for enabling status.', ${{ entityName }}Id->getValue()));
                 }
 
                 $entity->setActive(true);
@@ -51,7 +51,7 @@ final class BulkEnable{{ EntityName }}CommandHandler implements BulkEnable{{ Ent
                 $this->entityManager->flush();
             }
         } catch (Exception $e) {
-            throw new Invalid{{ EntityName }}IdIdException('Unexpected error occurred when handling bulk enabling {{ entityName }}', 0, $e);
+            throw new Invalid{{ EntityName }}IdException('Unexpected error occurred when handling bulk enabling {{ entityName }}', 0, $e);
         }
     }
 }

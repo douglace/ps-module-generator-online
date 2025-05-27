@@ -11,52 +11,89 @@ use Doctrine\DBAL\Driver\Statement;
 
 class {{ EntityName }}Repository extends EntityRepository
 {
-    public function getFrontData(int $id_lang, int $limit = 6)
+    /**
+     * Get front data for {{ EntityName }}
+     *
+     * @param int $id_lang
+     * @param int $limit
+     * @return array
+     */
+    public function getFrontData(int $id_lang, int $limit = 6): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
             ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
+            ->select('{{ selectFields }}{{ selectFieldsLang }}')
             ->setMaxResults($limit);
 
+        {{ if hasMultilang }}
+        $qb->leftJoin(
+            'oa',
+            _DB_PREFIX_ . '{{ entity_name }}_lang',
+            'dcl',
+            'dcl.id_{{ entity_name }} = oa.id AND dcl.id_lang = :id_lang'
+        )->setParameter('id_lang', $id_lang);
+        {{ endif }}
+
+        {{ if hasActive }}
+        $qb->andWhere('oa.active = 1');
+        {{ endif }}
+
+        {{ if hasPosition }}
+        $qb->orderBy('oa.position', 'ASC');
+        {{ else }}
+        $qb->orderBy('oa.id', 'DESC');
+        {{ endif }}
 
         return $qb->execute()->fetchAllAssociative();
     }
 
+    /**
+     * Get front {{ EntityName }} by ID
+     *
+     * @param int ${{ entity_name }}_id
+     * @param int $id_lang
+     * @return array|false
+     */
     public function getFront{{ EntityName }}(int ${{ entity_name }}_id, int $id_lang)
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
             ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
-            ->leftJoin(
-                'oa',
-                _DB_PREFIX_ . '{{ entity_name }}_lang',
-                'dcl',
-                'dcl.`id_{{ entity_name }}` = oa.`id` AND dcl.`lang_id` = :lang'
-            )
-
-            ->select('oa.id, oa.active, oa.position, oa.product_id, dcl.title, dcl.resume, dcl.description')
-            ->andWhere('dcl.id_lang = :lang')
+            ->select('{{ selectFields }}{{ selectFieldsLang }}')
             ->andWhere('oa.id = :id_{{ entity_name }}')
-            ->setParameter('lang', $id_lang)
             ->setParameter('id_{{ entity_name }}', ${{ entity_name }}_id)
             ->setMaxResults(1);
+
+        {{ if hasMultilang }}
+        $qb->leftJoin(
+            'oa',
+            _DB_PREFIX_ . '{{ entity_name }}_lang',
+            'dcl',
+            'dcl.id_{{ entity_name }} = oa.id AND dcl.id_lang = :id_lang'
+        )->setParameter('id_lang', $id_lang);
+        {{ endif }}
+
         ${{ entity_name }} = $qb->execute()->fetchAssociative();
 
-        ${{ entity_name }}['link'] = \Context::getContext()->link->getModuleLink("{{ moduleName }}", '{{ entity_name }}', [
-            'id' => ${{ entity_name }}['id']
-        ]);
-        ${{ entity_name }}['product_link'] = \Context::getContext()->link->getProductLink((int)${{ entity_name }}['product_id'], ${{ entity_name }}['link_rewrite']);
+        if (${{ entity_name }}) {
+            ${{ entity_name }}['link'] = \Context::getContext()->link->getModuleLink("{{ moduleName }}", '{{ entity_name }}', [
+                'id' => ${{ entity_name }}['id']
+            ]);
+        }
+
         return ${{ entity_name }};
     }
 
-    public function countTotal{{ EntityName }}()
-    {
-        return (int)$this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
+    {{ customMethods }}
 
-    public function getNexPosition(): int
-    {
-        return $this->countTotal{{ EntityName }}();
-    }
+    {{ findByMethods }}
+
+    {{ if hasSearch }}
+    {{ searchMethods }}
+    {{ endif }}
+
+    {{ aggregateMethods }}
+
+    {{ if hasRelations }}
+    {{ relationMethods }}
+    {{ endif }}
 }

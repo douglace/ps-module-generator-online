@@ -5,7 +5,7 @@ namespace Yateo\Yatepress\CommandHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
 use Yateo\Yatepress\Command\BulkDisablePressCommand;
-use Yateo\Yatepress\Exception\InvalidPressIdIdException;
+use Yateo\Yatepress\Exception\InvalidPressIdException;
 use Yateo\Yatepress\Repository\PressRepository;
 
 final class BulkDisablePressCommandHandler implements BulkDisablePressCommandHandlerInterface
@@ -31,7 +31,7 @@ final class BulkDisablePressCommandHandler implements BulkDisablePressCommandHan
 
 
     /**
-     * @throws InvalidPressIdIdException
+     * @throws InvalidPressIdException
      */
     public function handle(BulkDisablePressCommand $command)
     {
@@ -43,7 +43,7 @@ final class BulkDisablePressCommandHandler implements BulkDisablePressCommandHan
                 ]);
 
                 if (!$entity) {
-                    throw new InvalidPressIdIdException(sprintf('press object with id "%s" has not been found for Disabling status.', $pressId->getValue()));
+                    throw new InvalidPressIdException(sprintf('press object with id "%s" has not been found for Disabling status.', $pressId->getValue()));
                 }
 
                 $entity->setActive(false);
@@ -51,7 +51,7 @@ final class BulkDisablePressCommandHandler implements BulkDisablePressCommandHan
                 $this->entityManager->flush();
             }
         } catch (Exception $e) {
-            throw new InvalidPressIdIdException('Unexpected error occurred when handling bulk Disable press', 0, $e);
+            throw new InvalidPressIdException('Unexpected error occurred when handling bulk Disable press', 0, $e);
         }
     }
 }

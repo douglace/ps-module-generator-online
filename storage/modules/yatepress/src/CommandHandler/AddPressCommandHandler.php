@@ -11,7 +11,7 @@ use PrestaShopBundle\Entity\Repository\LangRepository;
 
 use Yateo\Yatepress\Entity\PressLang;
 use Yateo\Yatepress\Exception\CannotAddPressException;
-use Yateo\Yatepress\Exception\InvalidPressIdIdException;
+use Yateo\Yatepress\Exception\InvalidPressIdException;
 use Yateo\Yatepress\Repository\PressRepository;
 use Yateo\Yatepress\ValueObject\PressId;
 
@@ -51,7 +51,7 @@ final class AddPressCommandHandler implements AddPressCommandHandlerInterface
     }
 
     /**
-     * @throws InvalidPressIdIdException
+     * @throws InvalidPressIdException
      */
     public function handle(AddPressCommand $command): PressId
     {

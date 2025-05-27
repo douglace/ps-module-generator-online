@@ -5,7 +5,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDelete{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdIdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 
 final class BulkDelete{{ EntityName }}CommandHandler implements BulkDelete{{ EntityName }}CommandHandlerInterface
@@ -31,7 +31,7 @@ final class BulkDelete{{ EntityName }}CommandHandler implements BulkDelete{{ Ent
 
 
     /**
-     * @throws Invalid{{ EntityName }}IdIdException
+     * @throws Invalid{{ EntityName }}IdException
      */
     public function handle(BulkDelete{{ EntityName }}Command $command)
     {
@@ -43,14 +43,14 @@ final class BulkDelete{{ EntityName }}CommandHandler implements BulkDelete{{ Ent
                 ]);
 
                 if (!$entity) {
-                    throw new Invalid{{ EntityName }}IdIdException(sprintf('{{ entityName }} object with id "%s" has not been found for delete.', ${{ entityName }}Id->getValue()));
+                    throw new Invalid{{ EntityName }}IdException(sprintf('{{ entityName }} object with id "%s" has not been found for delete.', ${{ entityName }}Id->getValue()));
                 }
 
                 $this->entityManager->remove($entity);
                 $this->entityManager->flush();
             }
         } catch (Exception $e) {
-            throw new Invalid{{ EntityName }}IdIdException('Unexpected error occurred when handling bulk Delete {{ entityName }}', 0, $e);
+            throw new Invalid{{ EntityName }}IdException('Unexpected error occurred when handling bulk Delete {{ entityName }}', 0, $e);
         }
     }
 }

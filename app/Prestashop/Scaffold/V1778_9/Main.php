@@ -21,6 +21,15 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Exception\Exception;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\FormType;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Provider\FormDataProvider;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\DataHandler\FormDataHandler;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\ValueObject\EntityId;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Uploader\CustomImageUploader;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Query\GetEntityState;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\QueryHandler\GetEntityStateHandler;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Data\Factory\GridDataFactory;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Definition\DefinitionFactory;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Filters\Filters;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Query\QueryBuilder;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Repository\EntityRepository;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -43,6 +52,15 @@ class Main implements MainScaffoldInterface
         FormType::class,
         FormDataProvider::class,
         FormDataHandler::class,
+        EntityId::class,
+        CustomImageUploader::class,
+        GetEntityState::class,
+        GetEntityStateHandler::class,
+        GridDataFactory::class,
+        DefinitionFactory::class,
+        Filters::class,
+        QueryBuilder::class,
+        EntityRepository::class,
     ];
 
     public function __construct(private Query $query) {}

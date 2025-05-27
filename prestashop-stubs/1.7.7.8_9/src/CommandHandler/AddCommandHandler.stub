@@ -12,7 +12,7 @@ use PrestaShopBundle\Entity\Repository\LangRepository;
 {{ endif }}
 use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}Lang;
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdIdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
@@ -58,7 +58,7 @@ final class Add{{ EntityName }}CommandHandler implements Add{{ EntityName }}Comm
     }
 
     /**
-     * @throws Invalid{{ EntityName }}IdIdException
+     * @throws Invalid{{ EntityName }}IdException
      */
     public function handle(Add{{ EntityName }}Command $command): {{ EntityName }}Id
     {

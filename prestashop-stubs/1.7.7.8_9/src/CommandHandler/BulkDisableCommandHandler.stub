@@ -5,7 +5,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDisable{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdIdException;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 
 final class BulkDisable{{ EntityName }}CommandHandler implements BulkDisable{{ EntityName }}CommandHandlerInterface
@@ -31,7 +31,7 @@ final class BulkDisable{{ EntityName }}CommandHandler implements BulkDisable{{ E
 
 
     /**
-     * @throws Invalid{{ EntityName }}IdIdException
+     * @throws Invalid{{ EntityName }}IdException
      */
     public function handle(BulkDisable{{ EntityName }}Command $command)
     {
@@ -43,7 +43,7 @@ final class BulkDisable{{ EntityName }}CommandHandler implements BulkDisable{{ E
                 ]);
 
                 if (!$entity) {
-                    throw new Invalid{{ EntityName }}IdIdException(sprintf('{{ entityName }} object with id "%s" has not been found for Disabling status.', ${{ entityName }}Id->getValue()));
+                    throw new Invalid{{ EntityName }}IdException(sprintf('{{ entityName }} object with id "%s" has not been found for Disabling status.', ${{ entityName }}Id->getValue()));
                 }
 
                 $entity->setActive(false);
@@ -51,7 +51,7 @@ final class BulkDisable{{ EntityName }}CommandHandler implements BulkDisable{{ E
                 $this->entityManager->flush();
             }
         } catch (Exception $e) {
-            throw new Invalid{{ EntityName }}IdIdException('Unexpected error occurred when handling bulk Disable {{ entityName }}', 0, $e);
+            throw new Invalid{{ EntityName }}IdException('Unexpected error occurred when handling bulk Disable {{ entityName }}', 0, $e);
         }
     }
 }

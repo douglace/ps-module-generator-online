@@ -31,11 +31,15 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
      * @param ImageProviderInterface $menLogoThumbnailProvider
      */
     public function __construct(
-        GridDataFactoryInterface $gridDataFactory,
+        GridDataFactoryInterface $gridDataFactory
+        {{ hasImage }},
         ImageProviderInterface ${{ entityName }}LogoThumbnailProvider
+        {{ endif }}
     ) {
         $this->gridDataFactory = $gridDataFactory;
+        {{ hasImage }}
         $this->{{ entityName }}LogoThumbnailProvider = ${{ entityName }}LogoThumbnailProvider;
+        {{ endif }}
     }
 
     /**
@@ -43,16 +47,18 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
      */
     public function getData(SearchCriteriaInterface $searchCriteria)
     {
-        $menData = $this->gridDataFactory->getData($searchCriteria);
+        $data = $this->gridDataFactory->getData($searchCriteria);
 
+        {{ hasImage }}
         $modifiedRecords = $this->applyModification(
-            $menData->getRecords()->all()
+            $data->getRecords()->all()
         );
+        {{ endif }}
 
         return new GridData(
             new RecordCollection($modifiedRecords),
-            $menData->getRecordsTotal(),
-            $menData->getQuery()
+            $data->getRecordsTotal(),
+            $data->getQuery()
         );
     }
 
@@ -64,9 +70,11 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
     private function applyModification(array $rows)
     {
         foreach ($rows as &$row) {
+            {{ hasImage }}
             $row['logo'] = $this->{{ entityName }}LogoThumbnailProvider->getPath(
                 $row['{{ entityName }}_id']
             );
+            {{ endif }}
         }
 
         return $rows;

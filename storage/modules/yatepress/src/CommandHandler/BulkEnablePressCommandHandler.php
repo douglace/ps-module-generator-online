@@ -5,7 +5,7 @@ namespace Yateo\Yatepress\CommandHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
 use Yateo\Yatepress\Command\BulkEnablePressCommand;
-use Yateo\Yatepress\Exception\InvalidPressIdIdException;
+use Yateo\Yatepress\Exception\InvalidPressIdException;
 use Yateo\Yatepress\Repository\PressRepository;
 
 final class BulkEnablePressCommandHandler implements BulkEnablePressCommandHandlerInterface
@@ -31,7 +31,7 @@ final class BulkEnablePressCommandHandler implements BulkEnablePressCommandHandl
 
 
     /**
-     * @throws InvalidPressIdIdException
+     * @throws InvalidPressIdException
      */
     public function handle(BulkEnablePressCommand $command)
     {
@@ -43,7 +43,7 @@ final class BulkEnablePressCommandHandler implements BulkEnablePressCommandHandl
                 ]);
 
                 if (!$entity) {
-                    throw new InvalidPressIdIdException(sprintf('press object with id "%s" has not been found for enabling status.', $pressId->getValue()));
+                    throw new InvalidPressIdException(sprintf('press object with id "%s" has not been found for enabling status.', $pressId->getValue()));
                 }
 
                 $entity->setActive(true);
@@ -51,7 +51,7 @@ final class BulkEnablePressCommandHandler implements BulkEnablePressCommandHandl
                 $this->entityManager->flush();
             }
         } catch (Exception $e) {
-            throw new InvalidPressIdIdException('Unexpected error occurred when handling bulk enabling press', 0, $e);
+            throw new InvalidPressIdException('Unexpected error occurred when handling bulk enabling press', 0, $e);
         }
     }
 }
