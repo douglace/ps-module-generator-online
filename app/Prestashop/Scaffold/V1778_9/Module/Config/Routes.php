@@ -160,22 +160,31 @@ class Routes implements ModuleSubInterface
             return "";
         }
 
-        $entities = <<<EOT
-        EOT;
-
+        $entities = "";
         $controllers = $this->query->getAdminControllers();
 
         foreach ($controllers as $controller) {
+            if (!isset($controller['entityId'])) {
+                continue;
+            }
+
             $entity = $this->query->getEntityById($controller['entityId']);
+
+            if (empty($entity) || !isset($entity['name'])) {
+                continue;
+            }
+
             $entityName = Str::lower($entity['name']);
             $moduleName = Str::lower($this->query->getModuleName());
 
-            $entities .= <<<EOT
-            $entityName:
-                resource: "routes/$entityName.yml"
-                prefix: "/$moduleName/$entityName"
+            // Ajouter un saut de ligne si ce n'est pas le premier route
+            if (!empty($entities)) {
+                $entities .= "\n";
+            }
 
-            EOT;
+            $entities .= "$entityName:\n";
+            $entities .= "  resource: \"routes/$entityName.yml\"\n";
+            $entities .= "  prefix: \"/$moduleName/$entityName\"";
         }
 
         return $entities;

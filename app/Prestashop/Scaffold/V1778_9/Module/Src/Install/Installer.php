@@ -111,11 +111,13 @@ class Installer implements ModuleSubInterface
     {
         $queries = '';
         $entities = $this->query->getEntities();
+        $moduleName = Str::snake($this->query->getModuleName());
 
         if (!empty($entities)) {
             foreach ($entities as $entity) {
-                $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$entity['name']}` (\n";
-                $queries .= "    `id_" . $entity['name'] . "` INT(11) AUTO_INCREMENT NOT NULL,\n";
+                $tableName = $moduleName . '_' . $entity['name'];
+                $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}` (\n";
+                $queries .= "    `id_" . $tableName . "` INT(11) AUTO_INCREMENT NOT NULL,\n";
 
                 foreach ($entity['fields'] as $field) {
                     if (isset($field['isMultilang']) && $field['isMultilang']) {
@@ -127,13 +129,13 @@ class Installer implements ModuleSubInterface
 
                 $queries .= "    `date_add` DATETIME NOT NULL,\n";
                 $queries .= "    `date_upd` DATETIME NOT NULL,\n";
-                $queries .= "    PRIMARY KEY (`id_" . $entity['name'] . "`)\n";
+                $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)\n";
                 $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
 
                 if ($entity['isMultilang']) {
-                    $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$entity['name']}_lang` (\n";
+                    $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}_lang` (\n";
                     $queries .= "    `id_lang` INT(11) NOT NULL,\n";
-                    $queries .= "    `id_" . $entity['name'] . "` INT(11) NOT NULL,\n";
+                    $queries .= "    `id_" . $tableName . "` INT(11) NOT NULL,\n";
                     foreach ($entity['fields'] as $field) {
                         if (!isset($field['isMultilang']) || !$field['isMultilang']) {
                             continue;
@@ -141,7 +143,7 @@ class Installer implements ModuleSubInterface
                         $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
                         $queries .= "    `{$field['name']}` {$type} NOT NULL,\n";
                     }
-                    $queries .= "    PRIMARY KEY (`id_" . $entity['name'] . "`, `id_lang`)\n";
+                    $queries .= "    PRIMARY KEY (`id_" . $tableName . "`, `id_lang`)\n";
                     $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
                 }
             }
@@ -151,7 +153,8 @@ class Installer implements ModuleSubInterface
 
         if (!empty($tables)) {
             foreach ($tables as $table) {
-                $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$table['name']}` (\n";
+                $tableName = $moduleName . '_' . $table['name'];
+                $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}` (\n";
 
                 foreach ($table['fields'] as $field) {
                     $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
@@ -193,10 +196,11 @@ class Installer implements ModuleSubInterface
     {
         $queries = '';
         $entities = $this->query->getEntities();
+        $moduleName = Str::snake($this->query->getModuleName());
 
         if (!empty($entities)) {
             foreach ($entities as $entity) {
-                $tableName = $entity['name'];
+                $tableName = $moduleName . '_' . $entity['name'];
                 if ($entity['isMultilang']) {
                     $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$tableName}_lang`\";\n";
                 }
@@ -208,7 +212,7 @@ class Installer implements ModuleSubInterface
 
         if (!empty($tables)) {
             foreach ($tables as $table) {
-                $tableName = $table['name'];
+                $tableName = $moduleName . '_' . $table['name'];
                 $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$tableName}`\";\n";
             }
         }

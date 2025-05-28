@@ -24,21 +24,23 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
     /**
      * @var ImageProviderInterface
      */
-    private ${{ entityName }}LogoThumbnailProvider;
+    private $imageThumbnailProvider;
 
     /**
      * @param GridDataFactoryInterface $gridDataFactory
-     * @param ImageProviderInterface $menLogoThumbnailProvider
+     {{ if hasImage }}
+     * @param ImageProviderInterface $imageThumbnailProvider
+     {{ endif }}
      */
     public function __construct(
         GridDataFactoryInterface $gridDataFactory
-        {{ hasImage }},
-        ImageProviderInterface ${{ entityName }}LogoThumbnailProvider
+        {{ if hasImage }}
+        ,ImageProviderInterface $imageThumbnailProvider
         {{ endif }}
     ) {
         $this->gridDataFactory = $gridDataFactory;
-        {{ hasImage }}
-        $this->{{ entityName }}LogoThumbnailProvider = ${{ entityName }}LogoThumbnailProvider;
+        {{ if hasImage }}
+        $this->imageThumbnailProvider = $imageThumbnailProvider;
         {{ endif }}
     }
 
@@ -49,7 +51,7 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
     {
         $data = $this->gridDataFactory->getData($searchCriteria);
 
-        {{ hasImage }}
+        {{ if hasImage }}
         $modifiedRecords = $this->applyModification(
             $data->getRecords()->all()
         );
@@ -70,9 +72,11 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
     private function applyModification(array $rows)
     {
         foreach ($rows as &$row) {
-            {{ hasImage }}
-            $row['logo'] = $this->{{ entityName }}LogoThumbnailProvider->getPath(
-                $row['{{ entityName }}_id']
+            {{ if hasImage }}
+            $row['logo'] = $this->imageThumbnailProvider->getPath2(
+                '{{ entityName }}',
+                $row['{{ entityName }}_id'],
+                '{{ entityName }}',
             );
             {{ endif }}
         }

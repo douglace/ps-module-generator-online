@@ -95,13 +95,16 @@ class Entity implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
         $entityNameSnakeCase = Str::snake($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
+        $tableNameWithPrefix = $moduleName . '_' . $entity['name'];
 
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
-            'entityNameSnakeCase' => $entityNameSnakeCase
+            'entityNameSnakeCase' => $entityNameSnakeCase,
+            'tableNameWithPrefix' => $tableNameWithPrefix
         ];
     }
 

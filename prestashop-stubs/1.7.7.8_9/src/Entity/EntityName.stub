@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 
 /**
- * @ORM\Table()
+ * @ORM\Table(name="{{ tableNameWithPrefix }}")
  * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
 class {{ EntityName }}

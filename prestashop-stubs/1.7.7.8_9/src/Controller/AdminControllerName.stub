@@ -73,7 +73,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.definition.factory'),
             $request,
             {{ EntityName }}DefinitionFactory::GRID_ID,
-            '{{ entityNameLower }}_index'
+            '{{ moduleName }}_{{ entityNameLower }}_index'
         );
     }
 
@@ -85,7 +85,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             'add' => [
                 'desc' => $this->trans('Add new item', 'Modules.{{ ModuleName }}.Admin'),
                 'icon' => 'add_circle_outline',
-                'href' => $this->generateUrl('{{ entityNameLower }}_create'),
+                'href' => $this->generateUrl('{{ moduleName }}_{{ entityNameLower }}_create'),
             ],
         ];
     }
@@ -105,7 +105,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
                 $this->trans('Successful creation.', 'Admin.Notifications.Success')
             );
 
-            return $this->redirectToRoute('{{ entityNameLower }}_index');
+            return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
         }
 
 
@@ -131,7 +131,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
                 $this->trans('Successful creation.', 'Admin.Notifications.Success')
             );
 
-            return $this->redirectToRoute('{{ entityNameLower }}_index');
+            return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
         }
 
         return $this->render('@Modules/{{ moduleName }}/views/templates/admin/create.html.twig', [
@@ -177,7 +177,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             );
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_index');
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
     }
 
     /**
@@ -208,7 +208,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             );
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_index');
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
     }
 
     {{ if hasImage }}
@@ -229,7 +229,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_edit', [
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_edit', [
             '{{ entityName }}Id' => ${{ entityName }}Id
         ]);
     }
@@ -267,7 +267,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             );
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_index');
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
     }
 
     /**
@@ -302,7 +302,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             );
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_index');
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
     }
 
     {{ if hasActive }}
@@ -427,7 +427,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             );
         }
 
-        return $this->redirectToRoute('{{ entityNameLower }}_index');
+        return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
     }
     {{ endif }}
 

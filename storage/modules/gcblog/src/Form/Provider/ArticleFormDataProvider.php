@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dilios\Gcblog\Form\Provider;
+
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
+use Dilios\Gcblog\Repository\ArticleRepository;
+
+class ArticleFormDataProvider implements FormDataProviderInterface
+{
+    /**
+     * @var ArticleRepository
+     */
+    private $repository;
+
+    /**
+     * @param ArticleRepository $repository
+     */
+    public function __construct(ArticleRepository $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    /**
+     * @param int $articleId
+     * @return array
+     */
+    public function getData($articleId): array
+    {
+        /**
+         * @var Article $article
+         */
+        $article = $this->repository->find($articleId);
+
+        $data = [];
+
+
+        foreach ($article->getArticleLangs() as $articleLang) {
+            $data['title'][$articleLang->getLang()->getId()] = $articleLang->getTitle();
+        }
+
+        return $data;
+    }
+
+    public function getDefaultData(): array
+    {
+        return [
+            'active' => true
+        ];
+    }
+}

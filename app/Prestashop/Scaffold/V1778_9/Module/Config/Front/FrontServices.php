@@ -120,14 +120,18 @@ class FrontServices implements ModuleSubInterface
             $EntityName = Str::ucfirst($entity['name']);
             $EntityNameRepository = $EntityName . 'Repository';
 
+            if (!empty($repositories)) {
+                $repositories .= "\n  ";
+            }
+
             $repositories .= <<<EOT
-            $moduleName.$entityName.repository:
-                class: $AuthorName\\$ModuleName\\Repository\\$EntityNameRepository
-                public: true
-                factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
-                arguments:
-                - $AuthorName\\$ModuleName\\Entity\\$EntityName
-            EOT;
+$moduleName.$entityName.repository:
+    class: $AuthorName\\$ModuleName\\Repository\\$EntityNameRepository
+    public: true
+    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+    arguments:
+      - $AuthorName\\$ModuleName\\Entity\\$EntityName
+EOT;
         }
 
         return [

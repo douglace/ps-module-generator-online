@@ -1,0 +1,113 @@
+gcblog_category_index:
+  path: /
+  methods: [GET, PUT]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::indexAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+
+gcblog_category_search:
+  path: /
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::searchAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+
+gcblog_category_create:
+  path: /create
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::createAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+
+gcblog_category_edit:
+  path: /{categoryId}/edit
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::editAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+  requirements:
+    categoryId: \d+
+
+gcblog_category_delete:
+  path: /{categoryId}/delete
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::deleteAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+  requirements:
+    categoryId: \d+
+
+gcblog_category_delete_image:
+  path: /{categoryId}/delete/image
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::deleteImageAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+  requirements:
+    categoryId: \d+
+
+gcblog_category_delete_bulk:
+  path: /delete-bulk
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::deleteBulkAction'
+    _legacy_controller: AdminCategoryController
+    _legacy_link: AdminCategoryController
+
+gcblog_category_toggle_status:
+  path: /{categoryId}/toggle-status
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::toggleAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+  requirements:
+    categoryId: \d+
+
+gcblog_category_bulk_status_disable:
+  path: /bulk-disable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::bulkStatusDisableAction'
+    _legacy_controller: AdminCategoryController
+    _legacy_link: AdminCategoryController
+
+gcblog_category_bulk_status_enable:
+  path: /bulk-enable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::bulkStatusEnableAction'
+    _legacy_controller: 'AdminCategoryController'
+    _legacy_link: 'AdminCategoryController'
+
+
+gcblog_category_update_positions:
+  path: /update-positions
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::updatePositionsAction'
+    _legacy_controller: AdminCategoryController
+    _legacy_link: 'AdminCategoryController'
+
+gcblog_category_export:
+  path: /export
+  methods: [GET]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminCategoryController::exportAction'
+    _legacy_controller: AdminCategoryController
+    _legacy_link: AdminCategoryController
+
+

@@ -1,0 +1,113 @@
+gcblog_article_index:
+  path: /
+  methods: [GET, PUT]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::indexAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+
+gcblog_article_search:
+  path: /
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::searchAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+
+gcblog_article_create:
+  path: /create
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::createAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+
+gcblog_article_edit:
+  path: /{articleId}/edit
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::editAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+  requirements:
+    articleId: \d+
+
+gcblog_article_delete:
+  path: /{articleId}/delete
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::deleteAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+  requirements:
+    articleId: \d+
+
+gcblog_article_delete_image:
+  path: /{articleId}/delete/image
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::deleteImageAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+  requirements:
+    articleId: \d+
+
+gcblog_article_delete_bulk:
+  path: /delete-bulk
+  methods: POST
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::deleteBulkAction'
+    _legacy_controller: AdminArticleController
+    _legacy_link: AdminArticleController
+
+gcblog_article_toggle_status:
+  path: /{articleId}/toggle-status
+  methods: [GET, POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::toggleAction'
+    _disable_module_prefix: true
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+  requirements:
+    articleId: \d+
+
+gcblog_article_bulk_status_disable:
+  path: /bulk-disable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::bulkStatusDisableAction'
+    _legacy_controller: AdminArticleController
+    _legacy_link: AdminArticleController
+
+gcblog_article_bulk_status_enable:
+  path: /bulk-enable-status
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::bulkStatusEnableAction'
+    _legacy_controller: 'AdminArticleController'
+    _legacy_link: 'AdminArticleController'
+
+
+gcblog_article_update_positions:
+  path: /update-positions
+  methods: [POST]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::updatePositionsAction'
+    _legacy_controller: AdminArticleController
+    _legacy_link: 'AdminArticleController'
+
+gcblog_article_export:
+  path: /export
+  methods: [GET]
+  defaults:
+    _controller: 'Dilios\Gcblog\Controller\AdminArticleController::exportAction'
+    _legacy_controller: AdminArticleController
+    _legacy_link: AdminArticleController
+
+

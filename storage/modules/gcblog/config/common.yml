@@ -1,0 +1,14 @@
+services:
+  # REPOSITORY
+  gcblog.category.repository:
+    class: Dilios\Gcblog\Repository\CategoryRepository
+    public: true
+    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+    arguments:
+      - Dilios\Gcblog\Entity\Category
+  gcblog.article.repository:
+    class: Dilios\Gcblog\Repository\ArticleRepository
+    public: true
+    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+    arguments:
+      - Dilios\Gcblog\Entity\Article

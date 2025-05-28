@@ -5,7 +5,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Table()
+ * @ORM\Table(name="{{ tableNameWithPrefix }}_lang")
  * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
 class {{ EntityName }}Lang
@@ -14,7 +14,7 @@ class {{ EntityName }}Lang
     /**
      * @ORM\Id
      * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}", inversedBy="{{ EntityName }}Langs")
-     * @ORM\JoinColumn(name="id_{{ entityNameSnakeCase }}", referencedColumnName="id", nullable=false)
+     * @ORM\JoinColumn(name="id_{{ tableNameWithPrefix }}", referencedColumnName="id", nullable=false)
      */
     private ${{ entityName }};
 

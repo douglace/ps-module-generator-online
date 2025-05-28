@@ -89,7 +89,7 @@ class CustomImageUploader implements ModuleSubInterface
             }
         }
 
-        return false;
+        return true;
     }
 
     private function getFirstEntityWithImage(): ?array

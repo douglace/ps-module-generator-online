@@ -1,0 +1,6 @@
+category:
+  resource: "routes/category.yml"
+  prefix: "/gcblog/category"
+article:
+  resource: "routes/article.yml"
+  prefix: "/gcblog/article"

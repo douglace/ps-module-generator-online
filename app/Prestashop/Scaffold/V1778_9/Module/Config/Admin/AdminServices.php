@@ -66,6 +66,12 @@ class AdminServices implements ModuleSubInterface
             $ModuleName = Str::ucfirst($this->query->getModuleName());
             $entityName = Str::lower($entity['name']);
             $EntityName = Str::ucfirst($entity['name']);
+            $authorName = $this->query->getAuthorName();
+            $AuthorName = Str::ucfirst($authorName);
+
+            // Déterminer les conditions en fonction des champs de l'entité
+            $hasPosition = $this->entityHasField($entity, 'position');
+            $canActive = $this->entityHasField($entity, 'active');
 
             $stubs[] = $this->getEntityStub(
                 $entityName,
@@ -74,11 +80,12 @@ class AdminServices implements ModuleSubInterface
                     'ModuleName' => $ModuleName,
                     'entityName' => $entityName,
                     'EntityName' => $EntityName,
+                    'AuthorName' => $AuthorName,
                 ],
                 [
-                    'hasImage' => false,
-                    'hasPosition' => false,
-                    'canActive' => false,
+                    'hasImage' => true,
+                    'hasPosition' => $hasPosition,
+                    'canActive' => $canActive,
                 ],
                 true
             );
@@ -140,20 +147,53 @@ class AdminServices implements ModuleSubInterface
             return "";
         }
 
-        $entities = <<<EOT
-        EOT;
-
+        $entities = "";
         $controllers = $this->query->getAdminControllers();
 
         foreach ($controllers as $controller) {
+            if (!isset($controller['entityId'])) {
+                continue;
+            }
+
             $entity = $this->query->getEntityById($controller['entityId']);
+
+            if (empty($entity) || !isset($entity['name'])) {
+                continue;
+            }
+
             $entityName = Str::lower($entity['name']);
 
-            $entities .= <<<EOT
-            - { resource: ./$entityName.yml}
-            EOT;
+            // Ajouter un saut de ligne si ce n'est pas le premier import
+            if (!empty($entities)) {
+                $entities .= "\n";
+                $entities .= "  - { resource: ./$entityName.yml }";
+            } else {
+                $entities .= "- { resource: ./" . $entityName . ".yml}";
+            }
         }
 
         return $entities;
+    }
+
+    /**
+     * Vérifie si une entité contient un champ spécifique
+     *
+     * @param array $entity
+     * @param string $fieldName
+     * @return bool
+     */
+    private function entityHasField(array $entity, string $fieldName): bool
+    {
+        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+            return false;
+        }
+
+        foreach ($entity['fields'] as $field) {
+            if (isset($field['name']) && $field['name'] === $fieldName) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

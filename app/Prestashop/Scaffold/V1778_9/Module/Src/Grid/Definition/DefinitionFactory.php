@@ -279,7 +279,7 @@ class DefinitionFactory implements ModuleSubInterface
                 return true;
             }
         }
-        return false;
+        return true;
     }
 
     private function hasActiveField(array $entity): bool
