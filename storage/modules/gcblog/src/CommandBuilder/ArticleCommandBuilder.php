@@ -33,5 +33,17 @@ class ArticleCommandBuilder implements ArticleCommandBuilderInterface
         if (isset($data['title'])) {
             $command->setTitle($data['title']);
         }
+
+if (isset($data['description'])) {
+            $command->setDescription($data['description']);
+        }
+
+if (isset($data['description_short'])) {
+            $command->setDescriptionShort($data['description_short']);
+        }
+
+if (isset($data['active'])) {
+            $command->setActive((bool) $data['active']);
+        }
     }
 }

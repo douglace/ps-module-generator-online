@@ -33,6 +33,20 @@ class ArticleLang
     private $title;
 
     /**
+     * @var string
+     *
+     * @ORM\Column(name="description", type="text")
+     */
+    private $description;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="description_short", type="text")
+     */
+    private $description_short;
+
+    /**
      * @return mixed
      */
     public function getArticle()
@@ -84,6 +98,42 @@ class ArticleLang
     public function setTitle($title)
     {
         $this->title = $title;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getDescription()
+    {
+        return $this->description;
+    }
+
+    /**
+     * @param string $description
+     * @return ArticleLang
+     */
+    public function setDescription($description)
+    {
+        $this->description = $description;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getDescription_short()
+    {
+        return $this->description_short;
+    }
+
+    /**
+     * @param string $description_short
+     * @return ArticleLang
+     */
+    public function setDescription_short($description_short)
+    {
+        $this->description_short = $description_short;
         return $this;
     }
 }

@@ -32,7 +32,7 @@ class FormType implements ModuleSubInterface
         $stub = new Stub();
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'FormType');
+        $stub->setName(Str::ucfirst($entity['name']) . 'Type');
         $stub->setExt('php');
         $stub->setReplaces($this->getFormTypeReplaces($entity));
         $stub->setConditions($this->getFormTypeConditions($entity));
@@ -72,7 +72,7 @@ class FormType implements ModuleSubInterface
 
     private function getFormTypeConditions(array $entity): array
     {
-        $hasImage = false;
+        $hasImage = true;
 
         // Vérifier s'il y a des champs d'image
         foreach ($entity['fields'] as $field) {
@@ -111,12 +111,32 @@ class FormType implements ModuleSubInterface
         $fieldName = $field['name'];
         $fieldType = $field['type'];
         $isMultilang = $field['isMultilang'] ?? false;
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
 
-        // Déterminer le type de champ PrestaShop approprié
+        // Cas spécial pour les champs de type "text"
+        if ($fieldType === 'text') {
+            $code = "\$builder->add('{$fieldName}', TranslateType::class, [";
+            $code .= "\n            'type' => FormattedTextareaType::class,";
+            $code .= "\n            'locales' => \$this->locales,";
+            $code .= "\n            'hideTabs' => false,";
+            $code .= "\n            'required' => false,";
+            $code .= "\n            'options' => [";
+            $code .= "\n                'constraints' => [";
+            $code .= "\n                    new CleanHtml([";
+            $code .= "\n                        'message' => \$this->trans('This field is invalid', 'Admin.Notifications.Error'),";
+            $code .= "\n                    ]),";
+            $code .= "\n                ],";
+            $code .= "\n            ],";
+            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin')";
+            $code .= "\n        ]);";
+            return $code;
+        }
+
+        // Traitement normal pour les autres types
         $formTypeClass = $this->getPrestaShopFormType($fieldType, $isMultilang);
         $constraints = $this->getFieldConstraints($field);
         $options = $this->getFieldOptions($field);
-        $ModuleName = Str::ucfirst($this->query->getModuleName());
+
         // Générer le code du champ
         $code = "\$builder->add('{$fieldName}', {$formTypeClass}::class, [";
         $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin'),";
@@ -144,7 +164,7 @@ class FormType implements ModuleSubInterface
     {
         if ($isMultilang) {
             return match ($type) {
-                'text' => 'TranslatableType',
+                'text' => 'TranslateType',
                 'string' => 'TranslatableType',
                 default => 'TranslatableType'
             };
@@ -170,14 +190,13 @@ class FormType implements ModuleSubInterface
         // Contraintes de base selon le type
         switch ($type) {
             case 'integer':
-                $constraints[] = 'new Type("integer")';
-                $constraints[] = 'new PositiveOrZero()';
+                //$constraints[] = 'new Type("integer")';
+                //$constraints[] = 'new PositiveOrZero()';
                 break;
             case 'decimal':
                 $constraints[] = 'new Type("numeric")';
                 $constraints[] = 'new PositiveOrZero()';
                 break;
-            case 'string':
             case 'text':
                 $constraints[] = 'new CleanHtml()';
                 break;
@@ -188,7 +207,7 @@ class FormType implements ModuleSubInterface
 
         // Contrainte NotBlank pour les champs requis (exemple basique)
         if (!in_array($field['name'], ['active', 'position'])) {
-            $constraints[] = 'new NotBlank()';
+            //$constraints[] = 'new NotBlank()';
         }
 
         return $constraints;
@@ -244,7 +263,7 @@ class FormType implements ModuleSubInterface
         // Options pour les champs multilingues
         if ($isMultilang) {
             $options['locales'] = '$this->locales';
-            $options['hideTabs'] = 'false';
+            //$options['hideTabs'] = 'false';
         }
 
         return $options;
@@ -255,7 +274,7 @@ class FormType implements ModuleSubInterface
         $imports = [];
         $usedTypes = [];
         $hasMultilang = false;
-        $hasImage = false;
+        $hasImage = true;
 
         // Analyser les types utilisés dans l'entité
         foreach ($entity['fields'] as $field) {
@@ -316,6 +335,7 @@ class FormType implements ModuleSubInterface
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextType;';
                     break;
                 case 'text':
+                    $imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslateType;';
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;';
                     break;
                 case 'integer':

@@ -1,7 +1,7 @@
 {% extends '@PrestaShop/Admin/layout.html.twig' %}
 
 {% block content %}
-    {% block {{entity_name}}_panel %}
+    {% block {{ entity_name }}_panel %}
         <div class="row">
             <div class="col">
                 {% include '@PrestaShop/Admin/Common/Grid/grid_panel.html.twig' with {'grid': {{ entityName }}Grid} %}

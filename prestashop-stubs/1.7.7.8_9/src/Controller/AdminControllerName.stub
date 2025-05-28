@@ -49,7 +49,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         $grid = $gridFactory->getGrid($filters);
 
 
-        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameSnakeCase }}.html.twig', [
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameSnakeCase }}.grid.html.twig', [
             'enableSidebar' => true,
             'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
             'layoutTitle' => $this->trans('Liste des {{ entityNamePlural }}', 'Modules.{{ ModuleName }}.Admin'),
@@ -109,7 +109,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         }
 
 
-        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameLower }}_create.html.twig', [
             '{{ entityName }}Form' => $form->createView()
         ]);
     }
@@ -134,7 +134,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
         }
 
-        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameLower }}_create.html.twig', [
             '{{ entityName }}Form' => $form->createView()
         ]);
     }
@@ -363,7 +363,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
 
         foreach (${{ entityName }}Grid->getData()->getRecords()->all() as $record) {
             $data[] = [
-                '{{ entityName }}Id' => $record['{{ entityNameSnakeCase }}_id'],
+                '{{ entityName }}Id' => $record['{{ moduleName }}_{{ entityNameSnakeCase }}_id'],
                 {{ if hasLang }}
                 'langId' => $record['id_lang'],
                 {{ endif }}

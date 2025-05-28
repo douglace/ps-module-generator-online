@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dilios\Gcblog\Grid\Definition\Factory;
 
+use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Action\Bulk\BulkActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\GridActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\RowActionCollection;
@@ -24,9 +25,14 @@ use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollection;
 use PrestaShopBundle\Form\Admin\Type\SearchAndResetType;
 use PrestaShopBundle\Form\Admin\Type\YesAndNoChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\BulkDeleteActionTrait;
+use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\DeleteActionTrait;
 
 final class ArticleDefinitionFactory extends AbstractGridDefinitionFactory
 {
+    use BulkDeleteActionTrait;
+    use DeleteActionTrait;
+
     const GRID_ID = 'gcblog_article';
 
     /**
@@ -67,10 +73,33 @@ final class ArticleDefinitionFactory extends AbstractGridDefinitionFactory
                 ])
             )
 
+            ->add(
+                (new ToggleColumn('active'))
+                    ->setName($this->trans('Displayed', [], 'Admin.Global'))
+                    ->setOptions([
+                        'field' => 'active',
+                        'primary_field' => 'article_id',
+                        'route' => 'gcblog_article_toggle_status',
+                        'route_param_name' => 'articleId',
+                    ])
+            )
+
             ->add((new DataColumn('title'))
                 ->setName($this->trans('Title', [], 'Admin.Global'))
                 ->setOptions([
                     'field' => 'title',
+                ])
+            )
+            ->add((new DataColumn('description'))
+                ->setName($this->trans('Description', [], 'Admin.Global'))
+                ->setOptions([
+                    'field' => 'description',
+                ])
+            )
+            ->add((new DataColumn('description_short'))
+                ->setName($this->trans('Description Short', [], 'Admin.Global'))
+                ->setOptions([
+                    'field' => 'description_short',
                 ])
             )
 
@@ -167,6 +196,31 @@ final class ArticleDefinitionFactory extends AbstractGridDefinitionFactory
                         ],
                     ])
                     ->setAssociatedColumn('title')
+            )
+            ->add(
+                (new Filter('description', TextType::class))
+                    ->setTypeOptions([
+                        'required' => false,
+                        'attr' => [
+                            'placeholder' => $this->trans('Description', [], 'Admin.Global'),
+                        ],
+                    ])
+                    ->setAssociatedColumn('description')
+            )
+            ->add(
+                (new Filter('description_short', TextType::class))
+                    ->setTypeOptions([
+                        'required' => false,
+                        'attr' => [
+                            'placeholder' => $this->trans('Description Short', [], 'Admin.Global'),
+                        ],
+                    ])
+                    ->setAssociatedColumn('description_short')
+            )
+
+            ->add(
+                (new Filter('active', YesAndNoChoiceType::class))
+                    ->setAssociatedColumn('active')
             )
 
             ->add(

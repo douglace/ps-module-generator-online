@@ -75,7 +75,7 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
             {{ if hasImage }}
             $row['logo'] = $this->imageThumbnailProvider->getPath2(
                 '{{ entityName }}',
-                $row['{{ entityName }}_id'],
+                $row['{{ moduleName }}_{{ entityName }}_id'],
                 '{{ entityName }}',
             );
             {{ endif }}

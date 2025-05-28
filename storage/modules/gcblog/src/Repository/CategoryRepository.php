@@ -89,7 +89,7 @@ class CategoryRepository extends EntityRepository
     public function getActiveCategorys(int $id_lang, int $limit = 10): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . 'category', 'oa')
+            ->from(_DB_PREFIX_ . 'gcblog_category', 'oa')
             ->select('oa.id, oa.active, oa.position, dcl.name, dcl.description')
             ->andWhere('oa.active = 1')
             ->setMaxResults($limit);
@@ -97,9 +97,9 @@ class CategoryRepository extends EntityRepository
 
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . 'category_lang',
+            _DB_PREFIX_ . 'gcblog_category_lang',
             'dcl',
-            'dcl.id_category = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_gcblog_category = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', $id_lang);
 
         $qb->orderBy('oa.position', 'ASC');
@@ -117,7 +117,7 @@ class CategoryRepository extends EntityRepository
     public function getCategorysByPosition(int $id_lang, int $limit = 10): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . 'category', 'oa')
+            ->from(_DB_PREFIX_ . 'gcblog_category', 'oa')
             ->select('oa.id, oa.active, oa.position, dcl.name, dcl.description')
             ->orderBy('oa.position', 'ASC')
             ->setMaxResults($limit);
@@ -125,9 +125,9 @@ class CategoryRepository extends EntityRepository
 
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . 'category_lang',
+            _DB_PREFIX_ . 'gcblog_category_lang',
             'dcl',
-            'dcl.id_category = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_gcblog_category = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', $id_lang);
 
         return $qb->execute()->fetchAllAssociative();
@@ -143,7 +143,7 @@ class CategoryRepository extends EntityRepository
     public function findByActive(bool $active): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . 'category', 'oa')
+            ->from(_DB_PREFIX_ . 'gcblog_category', 'oa')
             ->select('oa.id, oa.active, oa.position, dcl.name, dcl.description')
             ->andWhere('oa.active = :active')
             ->setParameter('active', $active);
@@ -151,9 +151,9 @@ class CategoryRepository extends EntityRepository
 
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . 'category_lang',
+            _DB_PREFIX_ . 'gcblog_category_lang',
             'dcl',
-            'dcl.id_category = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_gcblog_category = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \Context::getContext()->language->id);
 
         return $qb->execute()->fetchAllAssociative();
@@ -168,7 +168,7 @@ class CategoryRepository extends EntityRepository
     public function findByPosition(int $position): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . 'category', 'oa')
+            ->from(_DB_PREFIX_ . 'gcblog_category', 'oa')
             ->select('oa.id, oa.active, oa.position, dcl.name, dcl.description')
             ->andWhere('oa.position = :position')
             ->setParameter('position', $position);
@@ -176,9 +176,9 @@ class CategoryRepository extends EntityRepository
 
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . 'category_lang',
+            _DB_PREFIX_ . 'gcblog_category_lang',
             'dcl',
-            'dcl.id_category = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_gcblog_category = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \Context::getContext()->language->id);
 
         return $qb->execute()->fetchAllAssociative();
@@ -195,16 +195,16 @@ class CategoryRepository extends EntityRepository
     public function searchCategorys(string $searchTerm, int $id_lang, int $limit = 10): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . 'category', 'oa')
+            ->from(_DB_PREFIX_ . 'gcblog_category', 'oa')
             ->select('oa.id, oa.active, oa.position, dcl.name, dcl.description')
             ->setMaxResults($limit);
 
 
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . 'category_lang',
+            _DB_PREFIX_ . 'gcblog_category_lang',
             'dcl',
-            'dcl.id_category = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_gcblog_category = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', $id_lang);
 
         $qb->andWhere('(dcl.name LIKE :search OR dcl.description LIKE :search)')

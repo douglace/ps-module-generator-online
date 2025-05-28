@@ -26,12 +26,13 @@ $queries[] = "CREATE TABLE IF NOT EXISTS `" . _DB_PREFIX_ . "gcblog_category_lan
     `id_lang` INT(11) NOT NULL,
     `id_gcblog_category` INT(11) NOT NULL,
     `name` VARCHAR(255) NOT NULL,
-    `description` VARCHAR(255) NOT NULL,
+    `description` TEXT NOT NULL,
     PRIMARY KEY (`id_gcblog_category`, `id_lang`)
 ) ENGINE="._MYSQL_ENGINE_." DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 
 $queries[] = "CREATE TABLE IF NOT EXISTS `" . _DB_PREFIX_ . "gcblog_article` (
     `id_gcblog_article` INT(11) AUTO_INCREMENT NOT NULL,
+    `active` TINYINT(1) NOT NULL,
     `date_add` DATETIME NOT NULL,
     `date_upd` DATETIME NOT NULL,
     PRIMARY KEY (`id_gcblog_article`)
@@ -41,6 +42,8 @@ $queries[] = "CREATE TABLE IF NOT EXISTS `" . _DB_PREFIX_ . "gcblog_article_lang
     `id_lang` INT(11) NOT NULL,
     `id_gcblog_article` INT(11) NOT NULL,
     `title` VARCHAR(255) NOT NULL,
+    `description` TEXT NOT NULL,
+    `description_short` TEXT NOT NULL,
     PRIMARY KEY (`id_gcblog_article`, `id_lang`)
 ) ENGINE="._MYSQL_ENGINE_." DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 

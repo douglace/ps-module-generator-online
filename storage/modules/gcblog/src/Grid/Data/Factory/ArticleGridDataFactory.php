@@ -67,9 +67,9 @@ final class ArticleGridDataFactory implements GridDataFactoryInterface
     private function applyModification(array $rows)
     {
         foreach ($rows as &$row) {
-            $row['logo'] = $this->imageThumbnailProvider->getPath(
+            $row['logo'] = $this->imageThumbnailProvider->getPath2(
                 'article',
-                $row['article_id'],
+                $row['gcblog_article_id'],
                 'article',
             );
 

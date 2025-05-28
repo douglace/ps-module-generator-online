@@ -54,12 +54,14 @@ class QueryBuilder implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::snake($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
 
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'filters' => $this->generateFilters($entity)
@@ -69,7 +71,8 @@ class QueryBuilder implements ModuleSubInterface
     private function getQueryBuilderConditions(array $entity): array
     {
         return [
-            'hasMultilang' => $this->hasMultilangFields($entity)
+            'hasMultilang' => $this->hasMultilangFields($entity),
+            'hasLang' => $this->hasMultilangFields($entity)
         ];
     }
 
@@ -98,6 +101,7 @@ class QueryBuilder implements ModuleSubInterface
     {
         $fieldName = $field['name'];
         $entityName = Str::camel($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
 
         // Déterminer si c'est un champ multilingue
         $isMultilang = $field['isMultilang'] ?? false;
@@ -108,7 +112,7 @@ class QueryBuilder implements ModuleSubInterface
                 case 'string':
                 case 'text':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}Lang.`{$fieldName}` LIKE :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}_lang.`{$fieldName}` LIKE :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', '%' . \$filter . '%');
                 continue;
             }";
@@ -116,14 +120,14 @@ class QueryBuilder implements ModuleSubInterface
                 case 'integer':
                 case 'decimal':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}Lang.`{$fieldName}` = :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}_lang.`{$fieldName}` = :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', \$filter);
                 continue;
             }";
 
                 default:
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}Lang.`{$fieldName}` LIKE :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}_lang.`{$fieldName}` LIKE :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', '%' . \$filter . '%');
                 continue;
             }";
@@ -135,7 +139,7 @@ class QueryBuilder implements ModuleSubInterface
                 case 'text':
                 case 'enum':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', '%' . \$filter . '%');
                 continue;
             }";
@@ -143,7 +147,7 @@ class QueryBuilder implements ModuleSubInterface
                 case 'integer':
                 case 'decimal':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}.`{$fieldName}` = :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}.`{$fieldName}` = :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', \$filter);
                 continue;
             }";
@@ -151,21 +155,21 @@ class QueryBuilder implements ModuleSubInterface
                 case 'date':
                 case 'datetime':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', \$filter . '%');
                 continue;
             }";
 
                 case 'boolean':
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}.`{$fieldName}` = :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}.`{$fieldName}` = :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', (int) \$filter);
                 continue;
             }";
 
                 default:
                     return "if ('{$fieldName}' === \$filterName) {
-                \$qb->andWhere('{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
+                \$qb->andWhere('{$moduleName}_{$entityName}.`{$fieldName}` LIKE :{$fieldName}');
                 \$qb->setParameter('{$fieldName}', '%' . \$filter . '%');
                 continue;
             }";

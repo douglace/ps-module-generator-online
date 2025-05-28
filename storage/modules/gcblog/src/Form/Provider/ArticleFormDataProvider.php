@@ -34,10 +34,12 @@ class ArticleFormDataProvider implements FormDataProviderInterface
         $article = $this->repository->find($articleId);
 
         $data = [];
-
+        $data['active'] = $article->getActive();
 
         foreach ($article->getArticleLangs() as $articleLang) {
             $data['title'][$articleLang->getLang()->getId()] = $articleLang->getTitle();
+            $data['description'][$articleLang->getLang()->getId()] = $articleLang->getDescription();
+            $data['description_short'][$articleLang->getLang()->getId()] = $articleLang->getDescriptionShort();
         }
 
         return $data;

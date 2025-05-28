@@ -53,8 +53,15 @@ class {{ EntityName }}QueryBuilder extends AbstractDoctrineQueryBuilder
     {
         $qb = $this->getQueryBuilder($searchCriteria->getFilters());
         $qb
-            ->select('{{ entityName }}.`id` {{ entityName }}_id, {{ entityName }}.`position`, {{ entityName }}.`active`, 1 logo')
-            ->addSelect('dcl.`id_lang`, dcl.`title`, dcl.`description`, dcl.`resume`')
+            ->select('{{ moduleName }}_{{ entityName }}.`id_{{ moduleName }}_{{ entityName }}` {{ entityName }}_id 
+               , {{ moduleName }}_{{ entityName }}.* 
+               {{ if hasImage }}
+               , 1 logo
+               {{ endif }}
+            ')
+            {{ if hasLang }}
+            ->addSelect('{{ moduleName }}_{{ entityName }}_lang.*')
+            {{ endif }}
         ;
 
         $this->searchCriteriaApplicator
@@ -71,7 +78,7 @@ class {{ EntityName }}QueryBuilder extends AbstractDoctrineQueryBuilder
     public function getCountQueryBuilder(SearchCriteriaInterface $searchCriteria): QueryBuilder
     {
         $qb = $this->getQueryBuilder($searchCriteria->getFilters());
-        $qb->select('COUNT({{ entityName }}.`id`)');
+        $qb->select('COUNT({{ moduleName }}_{{ entityName }}.`id_{{ moduleName }}_{{ entityName }}`)');
 
         return $qb;
     }
@@ -87,20 +94,22 @@ class {{ EntityName }}QueryBuilder extends AbstractDoctrineQueryBuilder
     {
         $qb = $this->connection
             ->createQueryBuilder()
-            ->from($this->dbPrefix . '{{ entityName }}', '{{ entityName }}')
+            ->from($this->dbPrefix . '{{ moduleName }}_{{ entityName }}', '{{ moduleName }}_{{ entityName }}')
+            {{ if hasLang }}
             ->leftJoin(
-                '{{ entityName }}',
-                $this->dbPrefix . '{{ entityName }}_lang',
-                '{{ entityName }}Lang',
-                '{{ entityName }}Lang.`id_{{ entityName }}` = {{ entityName }}.`id` AND {{ entityName }}Lang.`id_lang` = :id_lang'
+                '{{ moduleName }}_{{ entityName }}',
+                $this->dbPrefix . '{{ moduleName }}_{{ entityName }}_lang',
+                '{{ moduleName }}_{{ entityName }}_lang',
+                '{{ moduleName }}_{{ entityName }}_lang.`id_{{ moduleName }}_{{ entityName }}` = {{ moduleName }}_{{ entityName }}.`id_{{ moduleName }}_{{ entityName }}` AND {{ moduleName }}_{{ entityName }}_lang.`id_lang` = :id_lang'
             )
+            {{ endif }}
         ;
 
         $sqlFilters = new SqlFilters();
         $sqlFilters
             ->addFilter(
                 'id',
-                '{{ entityName }}.`id`',
+                '{{ moduleName }}_{{ entityName }}.`id_{{ moduleName }}_{{ entityName }}`',
                 SqlFilters::WHERE_STRICT
             );
         

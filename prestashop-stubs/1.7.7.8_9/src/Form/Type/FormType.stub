@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
 
-class {{ EntityName }}FormationType extends TranslatorAwareType
+class {{ EntityName }}Type extends TranslatorAwareType
 {
 
     /**

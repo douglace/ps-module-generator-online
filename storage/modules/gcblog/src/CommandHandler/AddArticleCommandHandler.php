@@ -68,7 +68,7 @@ final class AddArticleCommandHandler implements AddArticleCommandHandlerInterfac
     protected function createArticleFromCommand(Article $article, AddArticleCommand $command)
     {
         try {
-
+            $article->setActive($command->getActive());
 
             $languages = $this->langRepository->findAll();
 
@@ -88,6 +88,12 @@ final class AddArticleCommandHandler implements AddArticleCommandHandlerInterfac
 
                 if (isset($command->getTitle()[$language->getId()])) {
                     $articleLang->setTitle($command->getTitle()[$language->getId()]);
+                }
+                if (isset($command->getDescription()[$language->getId()])) {
+                    $articleLang->setDescription($command->getDescription()[$language->getId()]);
+                }
+                if (isset($command->getDescription_short()[$language->getId()])) {
+                    $articleLang->setDescription_short($command->getDescription_short()[$language->getId()]);
                 }
 
                 $article->addArticleLang($articleLang);

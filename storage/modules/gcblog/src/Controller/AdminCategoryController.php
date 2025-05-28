@@ -36,7 +36,7 @@ class AdminCategoryController extends FrameworkBundleAdminController
         $grid = $gridFactory->getGrid($filters);
 
 
-        return $this->render('@Modules/gcblog/views/templates/admin/category.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/category.grid.html.twig', [
             'enableSidebar' => true,
             'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
             'layoutTitle' => $this->trans('Liste des categories', 'Modules.Gcblog.Admin'),
@@ -96,7 +96,7 @@ class AdminCategoryController extends FrameworkBundleAdminController
         }
 
 
-        return $this->render('@Modules/gcblog/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/category_create.html.twig', [
             'categoryForm' => $form->createView()
         ]);
     }
@@ -121,7 +121,7 @@ class AdminCategoryController extends FrameworkBundleAdminController
             return $this->redirectToRoute('gcblog_category_index');
         }
 
-        return $this->render('@Modules/gcblog/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/category_create.html.twig', [
             'categoryForm' => $form->createView()
         ]);
     }
@@ -342,7 +342,7 @@ class AdminCategoryController extends FrameworkBundleAdminController
 
         foreach ($categoryGrid->getData()->getRecords()->all() as $record) {
             $data[] = [
-                'categoryId' => $record['category_id'],
+                'categoryId' => $record['gcblog_category_id'],
                 'langId' => $record['id_lang'],
 
                 'name' => $record['name'],

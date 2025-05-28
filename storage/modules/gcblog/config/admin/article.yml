@@ -150,6 +150,41 @@ services:
       - name: tactician.handler
         command: Dilios\Gcblog\Command\BulkDeleteArticleCommand
 
+  gcblog.article.command.handler.toggle_article:
+    class: 'Dilios\Gcblog\CommandHandler\ToggleArticleCommandHandler'
+    arguments:
+      - '@gcblog.article.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: 'Dilios\Gcblog\Command\ToggleArticleCommand' }
+
+
+  gcblog.article.command_handler.bulk_enable_article_handler:
+    class: Dilios\Gcblog\CommandHandler\BulkEnableArticleCommandHandler
+    arguments:
+      - '@gcblog.article.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: Dilios\Gcblog\Command\BulkEnableArticleCommand
+
+  gcblog.article.command_handler.bulk_disable_article_handler:
+    class: Dilios\Gcblog\CommandHandler\BulkDisableArticleCommandHandler
+    arguments:
+      - '@gcblog.article.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: Dilios\Gcblog\Command\BulkDisableArticleCommand
+
   # Query handler
+
+  gcblog.article.query.handler.toggle.article:
+    class: Dilios\Gcblog\QueryHandler\GetArticleStateHandler
+    arguments:
+      - '@gcblog.article.repository'
+    tags:
+      - name: tactician.handler
+        command: Dilios\Gcblog\Query\GetArticleState
 
 

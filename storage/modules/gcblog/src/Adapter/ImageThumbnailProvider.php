@@ -26,7 +26,7 @@ class ImageThumbnailProvider implements ImageProviderInterface
     /**
      * {@inheritdoc}
      */
-    public function getPath($path, $objectId, $entityName = "")
+    public function getPath2($path, $objectId, $entityName = "")
     {
         $pathToImage = _PS_MODULE_DIR_ . $path;
 
@@ -37,5 +37,13 @@ class ImageThumbnailProvider implements ImageProviderInterface
         );
 
         return $this->imageTagSourceParser->parse($imageTag);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getPath($objetId)
+    {
+        return "";
     }
 }

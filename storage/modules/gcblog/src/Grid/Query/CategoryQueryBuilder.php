@@ -53,8 +53,14 @@ class CategoryQueryBuilder extends AbstractDoctrineQueryBuilder
     {
         $qb = $this->getQueryBuilder($searchCriteria->getFilters());
         $qb
-            ->select('category.`id` category_id, category.`position`, category.`active`, 1 logo')
-            ->addSelect('dcl.`id_lang`, dcl.`title`, dcl.`description`, dcl.`resume`')
+            ->select('gcblog_category.`id_gcblog_category` category_id 
+               , gcblog_category.* 
+
+               , 1 logo
+
+            ')
+            ->addSelect('gcblog_category_lang.*')
+
         ;
 
         $this->searchCriteriaApplicator
@@ -71,7 +77,7 @@ class CategoryQueryBuilder extends AbstractDoctrineQueryBuilder
     public function getCountQueryBuilder(SearchCriteriaInterface $searchCriteria): QueryBuilder
     {
         $qb = $this->getQueryBuilder($searchCriteria->getFilters());
-        $qb->select('COUNT(category.`id`)');
+        $qb->select('COUNT(gcblog_category.`id_gcblog_category`)');
 
         return $qb;
     }
@@ -87,20 +93,21 @@ class CategoryQueryBuilder extends AbstractDoctrineQueryBuilder
     {
         $qb = $this->connection
             ->createQueryBuilder()
-            ->from($this->dbPrefix . 'category', 'category')
+            ->from($this->dbPrefix . 'gcblog_category', 'gcblog_category')
             ->leftJoin(
-                'category',
-                $this->dbPrefix . 'category_lang',
-                'categoryLang',
-                'categoryLang.`id_category` = category.`id` AND categoryLang.`id_lang` = :id_lang'
+                'gcblog_category',
+                $this->dbPrefix . 'gcblog_category_lang',
+                'gcblog_category_lang',
+                'gcblog_category_lang.`id_gcblog_category` = gcblog_category.`id_gcblog_category` AND gcblog_category_lang.`id_lang` = :id_lang'
             )
+
         ;
 
         $sqlFilters = new SqlFilters();
         $sqlFilters
             ->addFilter(
                 'id',
-                'category.`id`',
+                'gcblog_category.`id_gcblog_category`',
                 SqlFilters::WHERE_STRICT
             );
 
@@ -111,13 +118,13 @@ class CategoryQueryBuilder extends AbstractDoctrineQueryBuilder
 
         foreach ($filterValues as $filterName => $filter) {
             if ('name' === $filterName) {
-                $qb->andWhere('categoryLang.`name` LIKE :name');
+                $qb->andWhere('gcblog_category_lang.`name` LIKE :name');
                 $qb->setParameter('name', '%' . $filter . '%');
                 continue;
             }
 
             if ('description' === $filterName) {
-                $qb->andWhere('categoryLang.`description` LIKE :description');
+                $qb->andWhere('gcblog_category_lang.`description` LIKE :description');
                 $qb->setParameter('description', '%' . $filter . '%');
                 continue;
             }

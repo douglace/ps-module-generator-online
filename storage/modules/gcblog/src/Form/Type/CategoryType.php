@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Dilios\Gcblog\Form\Type;
 
+use PrestaShopBundle\Form\Admin\Type\CustomContentType;
+use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatableType;
+use PrestaShopBundle\Form\Admin\Type\TranslateType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use PrestaShop\PrestaShop\Core\ConstraintValidator\Constraints\CleanHtml;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -18,7 +22,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Dilios\Gcblog\Repository\CategoryRepository;
 use Dilios\Gcblog\Uploader\CustomImageUploader;
 
-class CategoryFormationType extends TranslatorAwareType
+class CategoryType extends TranslatorAwareType
 {
 
     /**
@@ -61,23 +65,25 @@ class CategoryFormationType extends TranslatorAwareType
             'required' => false,
             'type' => TextType::class,
             'locales' => $this->locales,
-            'hideTabs' => false,
             'constraints' => [
                 new CleanHtml(),
                 new NotBlank(),
             ],
         ]);
 
-        $builder->add('description', TranslatableType::class, [
-            'label' => $this->trans('Description', 'Modules.Gcblog.Admin'),
-            'required' => false,
-            'type' => TextType::class,
+        $builder->add('description', TranslateType::class, [
+            'type' => FormattedTextareaType::class,
             'locales' => $this->locales,
             'hideTabs' => false,
-            'constraints' => [
-                new CleanHtml(),
-                new NotBlank(),
+            'required' => false,
+            'options' => [
+                'constraints' => [
+                    new CleanHtml([
+                        'message' => $this->trans('This field is invalid', 'Admin.Notifications.Error'),
+                    ]),
+                ],
             ],
+            'label' => $this->trans('Description', 'Modules.Gcblog.Admin')
         ]);
 
         $builder->add('active', SwitchType::class, [
@@ -100,6 +106,26 @@ class CategoryFormationType extends TranslatorAwareType
                 new PositiveOrZero(),
             ],
         ]);
+
+        $builder->add('cover_image', FileType::class, [
+            'label'    => $this->trans('Image',  'Modules.Gcblog.Admin'),
+            'required' => false,
+        ]);
+
+
+        $id = $options['attr']['categoryId'] ?? null;
+
+        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg')) {
+            $builder
+                ->add('image_file', CustomContentType::class, [
+                    'required' => false,
+                    'template' => '@Modules/Gcblog/views/templates/admin/upload_image.html.twig',
+                    'data' => [
+                        'categoryId' => $id,
+                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg?time=' . time(),
+                    ],
+                ]);
+        }
 
     }
 }

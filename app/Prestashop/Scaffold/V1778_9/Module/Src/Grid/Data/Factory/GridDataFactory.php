@@ -56,8 +56,10 @@ class GridDataFactory implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
 
         return [
+            'moduleName' => $moduleName,
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,

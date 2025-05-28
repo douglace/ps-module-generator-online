@@ -15,6 +15,9 @@ use Dilios\Gcblog\Command\BulkDisableArticleCommand;
 use Dilios\Gcblog\Command\BulkEnableArticleCommand;
 use Dilios\Gcblog\Command\DeleteArticleCommand;
 use Dilios\Gcblog\Exception\CannotDeleteImageArticleException;
+use Dilios\Gcblog\Command\ToggleArticleCommand;
+use Dilios\Gcblog\Exception\CannotToggleArticleException;
+
 use Dilios\Gcblog\Exception\InvalidArticleIdException;
 use Dilios\Gcblog\Exception\InvalidBulkArticleException;
 use Dilios\Gcblog\Grid\Definition\Factory\ArticleDefinitionFactory;
@@ -30,7 +33,7 @@ class AdminArticleController extends FrameworkBundleAdminController
         $grid = $gridFactory->getGrid($filters);
 
 
-        return $this->render('@Modules/gcblog/views/templates/admin/article.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/article.grid.html.twig', [
             'enableSidebar' => true,
             'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
             'layoutTitle' => $this->trans('Liste des articles', 'Modules.Gcblog.Admin'),
@@ -90,7 +93,7 @@ class AdminArticleController extends FrameworkBundleAdminController
         }
 
 
-        return $this->render('@Modules/gcblog/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/article_create.html.twig', [
             'articleForm' => $form->createView()
         ]);
     }
@@ -115,7 +118,7 @@ class AdminArticleController extends FrameworkBundleAdminController
             return $this->redirectToRoute('gcblog_article_index');
         }
 
-        return $this->render('@Modules/gcblog/views/templates/admin/create.html.twig', [
+        return $this->render('@Modules/gcblog/views/templates/admin/article_create.html.twig', [
             'articleForm' => $form->createView()
         ]);
     }
@@ -280,6 +283,42 @@ class AdminArticleController extends FrameworkBundleAdminController
         return $this->redirectToRoute('gcblog_article_index');
     }
 
+    /**
+     * Toggle category status.
+     *
+     * @AdminSecurity(
+     *     "is_granted(['update'], request.get('_legacy_controller'))",
+     *     message="You do not have permission to update this."
+     * )
+     *
+     * @param int $articleId
+     *
+     * @return JsonResponse
+     */
+    public function toggleAction(int $articleId): JsonResponse
+    {
+
+        try {
+            $isEnabled = $this->getQueryBus()->handle(new GetArticleState((int) $articleId));
+
+            $this->getCommandBus()->handle(
+                new ToggleArticleCommand((int) $articleId, !$isEnabled)
+            );
+
+            $response = [
+                'status' => true,
+                'message' => $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success'),
+            ];
+        } catch (CannotToggleArticleException | InvalidArticleIdException $e) {
+            $response = [
+                'status' => false,
+                'message' => $this->getErrorMessageForException($e, $this->getErrorMessages()),
+            ];
+        }
+
+        return $this->json($response);
+    }
+
     public function exportAction(ArticleFilters $filters): CsvResponse
     {
         $filters = new ArticleFilters(['limit' => null] + $filters->all());
@@ -291,16 +330,22 @@ class AdminArticleController extends FrameworkBundleAdminController
             'langId' => $this->trans('Langue', 'Admin.Global'),
 
             'title' => $this->trans('Title', 'Admin.Global'),
+            'description' => $this->trans('Description', 'Admin.Global'),
+            'description_short' => $this->trans('Description_short', 'Admin.Global'),
+            'active' => $this->trans('Active', 'Admin.Global'),
         ];
 
         $data = [];
 
         foreach ($articleGrid->getData()->getRecords()->all() as $record) {
             $data[] = [
-                'articleId' => $record['article_id'],
+                'articleId' => $record['gcblog_article_id'],
                 'langId' => $record['id_lang'],
 
                 'title' => $record['title'],
+                'description' => $record['description'],
+                'description_short' => $record['description_short'],
+                'active' => $record['active'],
             ];
         }
 
@@ -319,6 +364,8 @@ class AdminArticleController extends FrameworkBundleAdminController
     {
         return [
             CannotDeleteImageArticleException::class => $this->trans('Unable to delete image.', 'Admin.Notifications.Error'),
+
+            CannotToggleArticleException::class => $this->trans('Unable to toggle Article status.', 'Admin.Notifications.Error'),
 
         ];
     }

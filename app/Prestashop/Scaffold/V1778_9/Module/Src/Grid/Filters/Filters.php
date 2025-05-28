@@ -56,12 +56,13 @@ class Filters implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
-
+        $moduleName = Str::snake($this->query->getModuleName());
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
+            'moduleName' => $moduleName
         ];
     }
 

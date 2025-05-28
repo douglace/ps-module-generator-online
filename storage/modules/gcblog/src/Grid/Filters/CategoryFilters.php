@@ -19,7 +19,7 @@ class CategoryFilters extends Filters
         return [
             'limit' => 10,
             'offset' => 0,
-            'orderBy' => 'category_id',
+            'orderBy' => 'gcblog_category_id',
             'sortOrder' => 'asc',
             'filters' => [],
         ];

@@ -19,7 +19,7 @@ class {{ EntityName }}Filters extends Filters
         return [
             'limit' => 10,
             'offset' => 0,
-            'orderBy' => '{{ entityName }}_id',
+            'orderBy' => '{{ moduleName }}_{{ entityName }}_id',
             'sortOrder' => 'asc',
             'filters' => [],
         ];

@@ -78,7 +78,7 @@ final class EditArticleCommandHandler implements EditArticleCommandHandlerInterf
     protected function updateArticleFromCommand(Article $entity, EditArticleCommand $command)
     {
         try {
-
+            $article->setActive($command->getActive());
 
             $languages = $this->langRepository->findAll();
 
@@ -98,6 +98,12 @@ final class EditArticleCommandHandler implements EditArticleCommandHandlerInterf
 
                 if (isset($command->getTitle()[$language->getId()])) {
                     $articleLang->setTitle($command->getTitle()[$language->getId()]);
+                }
+                if (isset($command->getDescription()[$language->getId()])) {
+                    $articleLang->setDescription($command->getDescription()[$language->getId()]);
+                }
+                if (isset($command->getDescription_short()[$language->getId()])) {
+                    $articleLang->setDescription_short($command->getDescription_short()[$language->getId()]);
                 }
 
                 $entity->addArticleLang($entityLang);

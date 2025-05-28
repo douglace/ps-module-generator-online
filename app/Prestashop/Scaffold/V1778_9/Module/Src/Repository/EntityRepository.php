@@ -120,6 +120,7 @@ class EntityRepository implements ModuleSubInterface
         $methods = [];
         $entityName = Str::ucfirst($entity['name']);
         $entity_name = Str::snake($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
 
         foreach ($entity['fields'] as $field) {
             if ($field['name'] === 'id' || $field['isMultilang']) {
@@ -140,7 +141,7 @@ class EntityRepository implements ModuleSubInterface
     public function findBy{$fieldName}({$phpType} \${$fieldNameCamel}): array
     {
         \$qb = \$this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{$entity_name}', 'oa')
+            ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
             ->select('{$this->generateSelectFields($entity)}{$this->generateSelectFieldsLang($entity)}')
             ->andWhere('oa.{$field['name']} = :{$fieldNameCamel}')
             ->setParameter('{$fieldNameCamel}', \${$fieldNameCamel});
@@ -148,9 +149,9 @@ class EntityRepository implements ModuleSubInterface
         " . ($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{$entity_name}_lang',
+            _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \\Context::getContext()->language->id);" : "") . "
         
         return \$qb->execute()->fetchAllAssociative();
@@ -165,6 +166,7 @@ class EntityRepository implements ModuleSubInterface
         $methods = [];
         $entityName = Str::ucfirst($entity['name']);
         $entity_name = Str::snake($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
 
         // Méthode pour récupérer les actifs
         if ($this->hasActiveField($entity)) {
@@ -179,7 +181,7 @@ class EntityRepository implements ModuleSubInterface
     public function getActive{$entityName}s(int \$id_lang, int \$limit = 10): array
     {
         \$qb = \$this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{$entity_name}', 'oa')
+            ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
             ->select('{$this->generateSelectFields($entity)}{$this->generateSelectFieldsLang($entity)}')
             ->andWhere('oa.active = 1')
             ->setMaxResults(\$limit);
@@ -187,9 +189,9 @@ class EntityRepository implements ModuleSubInterface
         " . ($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{$entity_name}_lang',
+            _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
         " . ($this->hasPositionField($entity) ? "\$qb->orderBy('oa.position', 'ASC');" : "\$qb->orderBy('oa.id', 'DESC');") . "
@@ -211,7 +213,7 @@ class EntityRepository implements ModuleSubInterface
     public function get{$entityName}sByPosition(int \$id_lang, int \$limit = 10): array
     {
         \$qb = \$this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{$entity_name}', 'oa')
+            ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
             ->select('{$this->generateSelectFields($entity)}{$this->generateSelectFieldsLang($entity)}')
             ->orderBy('oa.position', 'ASC')
             ->setMaxResults(\$limit);
@@ -219,9 +221,9 @@ class EntityRepository implements ModuleSubInterface
         " . ($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{$entity_name}_lang',
+            _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
         return \$qb->execute()->fetchAllAssociative();
@@ -239,6 +241,7 @@ class EntityRepository implements ModuleSubInterface
 
         $entityName = Str::ucfirst($entity['name']);
         $entity_name = Str::snake($entity['name']);
+        $moduleName = Str::snake($this->query->getModuleName());
         $searchableFields = $this->getSearchableFields($entity);
 
         $searchConditions = [];
@@ -262,16 +265,16 @@ class EntityRepository implements ModuleSubInterface
     public function search{$entityName}s(string \$searchTerm, int \$id_lang, int \$limit = 10): array
     {
         \$qb = \$this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{$entity_name}', 'oa')
+            ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
             ->select('{$this->generateSelectFields($entity)}{$this->generateSelectFieldsLang($entity)}')
             ->setMaxResults(\$limit);
             
         " . ($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{$entity_name}_lang',
+            _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
         \$qb->andWhere('(" . implode(' OR ', $searchConditions) . ")')

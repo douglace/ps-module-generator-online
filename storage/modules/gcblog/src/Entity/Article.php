@@ -29,6 +29,13 @@ class Article
     private $articleLangs;
 
     /**
+     * @var bool
+     *
+     * @ORM\Column(name="active", type="boolean")
+     */
+    private $active;
+
+    /**
      * Constructor.
      */
     public function __construct()
@@ -63,4 +70,21 @@ class Article
         return $this;
     }
 
+    /**
+     * @return bool
+     */
+    public function getActive()
+    {
+        return $this->active;
+    }
+
+    /**
+     * @param bool $active
+     * @return Article
+     */
+    public function setActive($active)
+    {
+        $this->active = $active;
+        return $this;
+    }
 }
