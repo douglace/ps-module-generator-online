@@ -32,6 +32,7 @@ class Builder
         }
 
         $stubs = $instance->handle();
+        //dd($stubs);
         foreach ($stubs as $stub) {
             if ($stub->canGenerate()) {
                 $this->buildFile($stub);

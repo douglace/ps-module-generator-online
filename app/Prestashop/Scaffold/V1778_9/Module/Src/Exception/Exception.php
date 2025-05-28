@@ -120,7 +120,7 @@ class Exception implements ModuleSubInterface
 
     public function getInvalidIdExceptionStub(array $entity): Stub
     {
-        return $this->createExceptionStub($entity, 'Invalid', 'Exception');
+        return $this->createExceptionStub($entity, 'InvalidId', 'Exception');
     }
 
     public function getInvalidBulkIdExceptionStub(array $entity): Stub

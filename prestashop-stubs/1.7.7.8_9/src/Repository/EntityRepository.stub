@@ -39,9 +39,15 @@ class {{ EntityName }}Repository extends EntityRepository
         {{ endif }}
 
         {{ if hasPosition }}
+
         $qb->orderBy('oa.position', 'ASC');
-        {{ else }}
+
+        {{ endif }}
+
+        {{ if hasPosition === false }}
+
         $qb->orderBy('oa.id', 'DESC');
+
         {{ endif }}
 
         return $qb->execute()->fetchAllAssociative();

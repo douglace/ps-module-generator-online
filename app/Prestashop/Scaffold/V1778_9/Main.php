@@ -30,6 +30,11 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Definition\DefinitionFactory
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Filters\Filters;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Grid\Query\QueryBuilder;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Repository\EntityRepository;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Assets;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Create;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Grid;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Front\Front;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Hook as TemplateHook;
 use App\Prestashop\Stub;
 
 class Main implements MainScaffoldInterface
@@ -61,6 +66,11 @@ class Main implements MainScaffoldInterface
         Filters::class,
         QueryBuilder::class,
         EntityRepository::class,
+        Assets::class,
+        Create::class,
+        Grid::class,
+        Front::class,
+        TemplateHook::class,
     ];
 
     public function __construct(private Query $query) {}
