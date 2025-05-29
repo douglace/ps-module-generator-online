@@ -73,7 +73,7 @@ class Installer implements ModuleSubInterface
 
             $tabsReplaces .= "    [\n";
             $tabsReplaces .= "        'class_name' => '{$name}',\n";
-            $tabsReplaces .= "        'parent_class_name' => '',\n";
+            $tabsReplaces .= "        'parent_class_name' => 'CONFIGURE',\n";
             $tabsReplaces .= "        'name' => 'Tab {$name}',\n";
             $tabsReplaces .= "        'wording' => 'Tab {$name}',\n";
             $tabsReplaces .= "        'wording_domain' => 'Modules.{$ModuleName}.Admin',\n";

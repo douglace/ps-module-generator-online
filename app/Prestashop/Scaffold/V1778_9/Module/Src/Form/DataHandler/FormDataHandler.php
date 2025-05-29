@@ -67,7 +67,7 @@ class FormDataHandler implements ModuleSubInterface
 
     private function getFormDataHandlerConditions(array $entity): array
     {
-        $hasImage = false;
+        $hasImage = true;
 
         // Vérifier s'il y a des champs d'image
         foreach ($entity['fields'] as $field) {

@@ -114,16 +114,16 @@ class ArticleType extends TranslatorAwareType
         ]);
 
 
-        $id = $options['attr']['articleId'] ?? null;
+        $id = $options['data']['articleId'] ?? null;
 
-        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg')) {
+        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."article/". $id . '.jpg')) {
             $builder
                 ->add('image_file', CustomContentType::class, [
                     'required' => false,
-                    'template' => '@Modules/Gcblog/views/templates/admin/upload_image.html.twig',
+                    'template' => '@Modules/gcblog/views/templates/admin/article_upload_image.html.twig',
                     'data' => [
                         'articleId' => $id,
-                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg?time=' . time(),
+                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."article/". $id . '.jpg?time=' . time(),
                     ],
                 ]);
         }

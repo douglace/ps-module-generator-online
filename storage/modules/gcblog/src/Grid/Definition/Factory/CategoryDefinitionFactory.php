@@ -33,7 +33,7 @@ final class CategoryDefinitionFactory extends AbstractGridDefinitionFactory
     use BulkDeleteActionTrait;
     use DeleteActionTrait;
 
-    const GRID_ID = 'gcblog_article';
+    const GRID_ID = 'gcblog_category';
 
     /**
      * {@inheritdoc}

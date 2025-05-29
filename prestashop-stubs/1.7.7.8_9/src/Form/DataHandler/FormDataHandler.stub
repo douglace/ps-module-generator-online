@@ -82,6 +82,7 @@ class {{ EntityName }}FormDataHandler implements FormDataHandlerInterface
         }
 
         $uploader = new CustomImageUploader();
+        $uploader->setGroup('{{ entityName }}');
         $uploader->upload(${{ entityName }}Id->getValue(), $image);
     }
     {{ endif }}

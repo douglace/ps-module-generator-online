@@ -105,16 +105,16 @@ class CategoryType extends TranslatorAwareType
         ]);
 
 
-        $id = $options['attr']['categoryId'] ?? null;
+        $id = $options['data']['categoryId'] ?? null;
 
-        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg')) {
+        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."category/". $id . '.jpg')) {
             $builder
                 ->add('image_file', CustomContentType::class, [
                     'required' => false,
-                    'template' => '@Modules/Gcblog/views/templates/admin/upload_image.html.twig',
+                    'template' => '@Modules/gcblog/views/templates/admin/category_upload_image.html.twig',
                     'data' => [
                         'categoryId' => $id,
-                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg?time=' . time(),
+                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."category/". $id . '.jpg?time=' . time(),
                     ],
                 ]);
         }

@@ -1,7 +1,7 @@
 const { $ } = window;
 
 $(() => {
-    const grid = new window.prestashop.component.Grid('article');
+    const grid = new window.prestashop.component.Grid('gcblog_article');
     grid.addExtension(new window.prestashop.component.GridExtensions.SubmitRowActionExtension());
 
     grid.addExtension(new window.prestashop.component.GridExtensions.BulkActionCheckboxExtension());

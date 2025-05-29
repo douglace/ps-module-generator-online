@@ -54,6 +54,7 @@ class FormType implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::lower($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
 
@@ -63,6 +64,7 @@ class FormType implements ModuleSubInterface
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'fields' => $fields,

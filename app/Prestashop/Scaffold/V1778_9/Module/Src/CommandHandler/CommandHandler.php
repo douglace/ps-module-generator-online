@@ -47,6 +47,20 @@ class CommandHandler implements ModuleSubInterface
                 $stubs[] = $this->getBulkDisableCommandHandlerInterfaceStub($entity);
             }
 
+            // Conditionally add Update Position command handlers if 'position' field exists
+            $hasPositionField = false;
+            foreach ($entity['fields'] as $field) {
+                if ($field['name'] === 'position') {
+                    $hasPositionField = true;
+                    break;
+                }
+            }
+
+            if ($hasPositionField) {
+                $stubs[] = $this->getUpdatePositionCommandHandlerStub($entity);
+                $stubs[] = $this->getUpdatePositionCommandHandlerInterfaceStub($entity);
+            }
+
             // Bulk delete command handlers
             $stubs[] = $this->getBulkDeleteCommandHandlerStub($entity);
             $stubs[] = $this->getBulkDeleteCommandHandlerInterfaceStub($entity);
@@ -255,6 +269,34 @@ class CommandHandler implements ModuleSubInterface
         return $stub;
     }
 
+    // Update Position Command Handler (conditionally generated if entity has 'position' field)
+
+    public function getUpdatePositionCommandHandlerStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('UpdatePositionCommandHandler.stub'));
+        $stub->setTo($this->getModulePath());
+        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommandHandler');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getUpdatePositionCommandHandlerReplaces($entity));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
+    public function getUpdatePositionCommandHandlerInterfaceStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('UpdatePositionCommandHandlerInterface.stub'));
+        $stub->setTo($this->getModulePath());
+        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommandHandlerInterface');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'UpdatePosition'));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
     // Helper methods
 
     private function getStubPath(string $filename): string
@@ -362,6 +404,21 @@ class CommandHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName
+        ];
+    }
+
+    private function getUpdatePositionCommandHandlerReplaces(array $entity): array
+    {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $EntityName = Str::ucfirst($entity['name']);
+        $entityName = Str::camel($entity['name']);
+
+        return [
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'EntityName' => $EntityName,
+            'entityName' => $entityName
         ];
     }
 

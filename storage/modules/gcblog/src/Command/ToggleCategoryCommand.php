@@ -2,10 +2,10 @@
 
 namespace Dilios\Gcblog\Command;
 
-use Dilios\Gcblog\Command\EspritPressIdentifierCommandInterface;
-use Dilios\Gcblog\Exception\CannotToggleEspritPressException;
-use Dilios\Gcblog\Exception\InvalidEspritPressIdException;
-use Dilios\Gcblog\ValueObject\EspritPressId;
+use Dilios\Gcblog\Command\CategoryIdentifierCommandInterface;
+use Dilios\Gcblog\Exception\CannotToggleCategoryException;
+use Dilios\Gcblog\Exception\InvalidCategoryIdException;
+use Dilios\Gcblog\ValueObject\CategoryId;
 
 final class ToggleCategoryCommand implements CategoryIdentifierCommandInterface
 {

@@ -134,13 +134,6 @@ class ArticleQueryBuilder extends AbstractDoctrineQueryBuilder
                 $qb->setParameter('description_short', '%' . $filter . '%');
                 continue;
             }
-
-            // if ('title' === $filterName) {
-            //     $qb->andWhere('articleLang.`title` LIKE :title');
-            //     $qb->setParameter('title', '%' . $filter . '%');
-            //     continue;
-            // }
-
         }
 
         return $qb;

@@ -78,6 +78,36 @@ class CategoryRepository extends EntityRepository
         return $category;
     }
 
+    /**
+     * @param array $positionsData
+     * @return void
+     * @throws ConnectionException
+     */
+    public function updatePositions(array $positionsData = []): void
+    {
+        try {
+            $this->_em->getConnection()->beginTransaction();
+
+            $i = 0;
+            foreach ($positionsData['positions'] as $position) {
+                $qb = $this->_em->getConnection()->createQueryBuilder();
+                $qb
+                    ->update(_DB_PREFIX_ . 'gcblog_category')
+                    ->set('position', ':position')
+                    ->andWhere('id_gcblog_category = :categoryId')
+                    ->setParameter('categoryId', $position['rowId'])
+                    ->setParameter('position', $i);
+
+                ++$i;
+
+                $qb->execute();
+            }
+            $this->_em->getConnection()->commit();
+        } catch (Exception $e) {
+            $this->_em->getConnection()->rollBack();
+        }
+    }
+
 
     /**
      * Get active Categorys

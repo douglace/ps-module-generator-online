@@ -75,7 +75,6 @@ class ArticleRepository extends EntityRepository
         return $article;
     }
 
-
     /**
      * Get active Articles
      *

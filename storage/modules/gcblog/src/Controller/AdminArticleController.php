@@ -378,7 +378,7 @@ class AdminArticleController extends FrameworkBundleAdminController
      */
     private function deleteUploadedImage(int $articleId): void
     {
-        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $articleId . '.jpg';
+        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."article/". $articleId . '.jpg';
 
         if (!file_exists($imgPath)) {
             return;

@@ -440,7 +440,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
      */
     private function deleteUploadedImage(int ${{ entityName }}Id): void
     {
-        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . ${{ entityName }}Id . '.jpg';
+        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."{{ entityName }}/". ${{ entityName }}Id . '.jpg';
 
         if (!file_exists($imgPath)) {
             return;

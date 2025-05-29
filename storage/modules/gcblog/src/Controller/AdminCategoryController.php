@@ -415,7 +415,7 @@ class AdminCategoryController extends FrameworkBundleAdminController
      */
     private function deleteUploadedImage(int $categoryId): void
     {
-        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $categoryId . '.jpg';
+        $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."category/". $categoryId . '.jpg';
 
         if (!file_exists($imgPath)) {
             return;

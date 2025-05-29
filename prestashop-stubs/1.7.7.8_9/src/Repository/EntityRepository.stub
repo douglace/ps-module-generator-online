@@ -89,6 +89,39 @@ class {{ EntityName }}Repository extends EntityRepository
         return ${{ entity_name }};
     }
 
+    {{ if hasPosition }}
+    /**
+     * @param array $positionsData
+     * @return void
+     * @throws ConnectionException
+     */
+    public function updatePositions(array $positionsData = []): void
+    {
+        try {
+            $this->_em->getConnection()->beginTransaction();
+
+            $i = 0;
+            foreach ($positionsData['positions'] as $position) {
+                $qb = $this->_em->getConnection()->createQueryBuilder();
+                $qb
+                    ->update(_DB_PREFIX_ . '{{ moduleName }}_{{ entityName }}')
+                    ->set('position', ':position')
+                    ->andWhere('id_{{ moduleName }}_{{ entityName }} = :{{ entityName }}Id')
+                    ->setParameter('{{ entityName }}Id', $position['rowId'])
+                    ->setParameter('position', $i);
+
+                ++$i;
+
+                $qb->execute();
+            }
+            $this->_em->getConnection()->commit();
+        } catch (Exception $e) {
+            $this->_em->getConnection()->rollBack();
+        }
+    }
+
+    {{ endif }}
+
     {{ customMethods }}
 
     {{ findByMethods }}

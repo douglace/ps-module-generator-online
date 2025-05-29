@@ -128,13 +128,6 @@ class CategoryQueryBuilder extends AbstractDoctrineQueryBuilder
                 $qb->setParameter('description', '%' . $filter . '%');
                 continue;
             }
-
-            // if ('title' === $filterName) {
-            //     $qb->andWhere('categoryLang.`title` LIKE :title');
-            //     $qb->setParameter('title', '%' . $filter . '%');
-            //     continue;
-            // }
-
         }
 
         return $qb;

@@ -14,6 +14,13 @@ final class CustomImageUploader implements ImageUploaderInterface
 {
     public const IMAGE_PATH = 'gcblog/views/images/';
 
+    protected string $group = "";
+
+    public function setGroup(string $group) {
+        $this->group = $group;
+        return $this;
+    }
+
     /**
      * @param $entityId
      * @param UploadedFile $image
@@ -28,7 +35,13 @@ final class CustomImageUploader implements ImageUploaderInterface
         $tempImageName = $this->createTemporaryImage($image);
 
         $this->deleteOldImage($objectId);
-        $destination = _PS_MODULE_DIR_ . self::IMAGE_PATH . $objectId.'.jpg';
+        $destination = _PS_MODULE_DIR_ . self::IMAGE_PATH . ($this->group ? $this->group . '/' : '') . $objectId.'.jpg';
+
+        $dir = dirname($destination);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+
 
         $cacheImage = 'gcblog' . $objectId . '.jpg';
         if (file_exists(_PS_TMP_IMG_DIR_ . $cacheImage)) {

@@ -28,7 +28,7 @@ class ImageThumbnailProvider implements ImageProviderInterface
      */
     public function getPath2($path, $objectId, $entityName = "")
     {
-        $pathToImage = _PS_MODULE_DIR_ . $path;
+        $pathToImage = _PS_MODULE_DIR_ . '{{ moduleName }}/views/images/' . $path. '/' . $objectId . '.jpg';
 
         $imageTag = ImageManager::thumbnail(
             $pathToImage,

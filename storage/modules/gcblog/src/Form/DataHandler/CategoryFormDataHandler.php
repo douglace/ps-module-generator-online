@@ -5,6 +5,9 @@ namespace Dilios\Gcblog\Form\DataHandler;
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataHandler\FormDataHandlerInterface;
 use PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface;
 use Dilios\Gcblog\CommandBuilder\CategoryCommandBuilderInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Dilios\Gcblog\Uploader\CustomImageUploader;
+
 use Dilios\Gcblog\ValueObject\CategoryId;
 
 
@@ -42,6 +45,8 @@ class CategoryFormDataHandler implements FormDataHandlerInterface
 
         $categoryId = $this->commandBus->handle($command);
 
+        $this->uploadImage($categoryId, $data);
+
         return $categoryId;
     }
 
@@ -55,7 +60,25 @@ class CategoryFormDataHandler implements FormDataHandlerInterface
     {
         $command = $this->builder->buildEditCommand(new CategoryId($categoryId), $data);
         $categoryId = $this->commandBus->handle($command);
+        $this->uploadImage($categoryId, $data);
+
         return $categoryId;
+    }
+
+    private function uploadImage(CategoryId $categoryId, array $data)
+    {
+        $image = isset($data['cover_image']) && $data['cover_image']
+            ? $data['cover_image']
+            : null
+        ;
+
+        if($image == null || !($image instanceof UploadedFile)) {
+            return false;
+        }
+
+        $uploader = new CustomImageUploader();
+        $uploader->setGroup('category');
+        $uploader->upload($categoryId->getValue(), $image);
     }
 
 }

@@ -56,12 +56,16 @@ class DefinitionFactory implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
+        $moduleNameLower = Str::lower($this->query->getModuleName());
+        $entityNameLower = Str::lower($entity['name']);
 
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
+            'moduleNameLower' => $moduleNameLower,
+            'entityNameLower' => $entityNameLower,
             'imports' => $this->generateImports($entity),
             'columns' => $this->generateColumns($entity),
             'filters' => $this->generateFilters($entity)

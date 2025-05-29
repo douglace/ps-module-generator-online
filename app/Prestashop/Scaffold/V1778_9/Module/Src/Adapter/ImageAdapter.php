@@ -54,9 +54,11 @@ class ImageAdapter implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::lower($this->query->getModuleName());
         return [
             "AuthorName" => $AuthorName,
-            'ModuleName' => $ModuleName
+            'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName
         ];
     }
 

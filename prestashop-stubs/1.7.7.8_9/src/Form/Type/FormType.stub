@@ -57,16 +57,16 @@ class {{ EntityName }}Type extends TranslatorAwareType
         ]);
         
 
-        $id = $options['attr']['{{ entityName }}Id'] ?? null;
+        $id = $options['data']['{{ entityName }}Id'] ?? null;
 
-        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg')) {
+        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."{{ entityName }}/". $id . '.jpg')) {
             $builder
                 ->add('image_file', CustomContentType::class, [
                     'required' => false,
-                    'template' => '@Modules/{{ ModuleName }}/views/templates/admin/upload_image.html.twig',
+                    'template' => '@Modules/{{ moduleName }}/views/templates/admin/{{ entityName }}_upload_image.html.twig',
                     'data' => [
                         '{{ entityName }}Id' => $id,
-                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $id . '.jpg?time=' . time(),
+                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."{{ entityName }}/". $id . '.jpg?time=' . time(),
                     ],
                 ]);
         }

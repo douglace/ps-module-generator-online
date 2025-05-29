@@ -115,7 +115,7 @@ class Exception implements ModuleSubInterface
 
     public function getCannotUpdatePositionExceptionStub(array $entity): Stub
     {
-        return $this->createExceptionStub($entity, 'CannotUpdatePosition', 'Exception');
+        return $this->createExceptionStub($entity, 'CannotUpdate', 'PositionException');
     }
 
     public function getInvalidIdExceptionStub(array $entity): Stub

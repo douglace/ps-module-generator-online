@@ -35,6 +35,11 @@ class Command implements ModuleSubInterface
                 $stubs[] = $this->getBulkEnableCommandStub($entity);
                 $stubs[] = $this->getBulkDisableCommandStub($entity);
             }
+
+            // Commande de position - uniquement si une propriété 'position' existe
+            if ($this->hasPositionProperty($entity)) {
+                $stubs[] = $this->getUpdatePositionCommandStub($entity);
+            }
         }
 
         return $stubs;
@@ -44,6 +49,16 @@ class Command implements ModuleSubInterface
     {
         foreach ($entity['fields'] as $field) {
             if ($field['name'] === 'active') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function hasPositionProperty(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if ($field['name'] === 'position') {
                 return true;
             }
         }
@@ -160,6 +175,19 @@ class Command implements ModuleSubInterface
         $stub->setFrom($this->getStubPath('IdentifierCommandTrait.stub'));
         $stub->setTo($this->getModulePath() . '/Command');
         $stub->setName(Str::ucfirst($entity['name']) . 'IdentifierCommandTrait');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getBasicReplaces($entity));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
+    public function getUpdatePositionCommandStub(array $entity): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('UpdatePositionCommand.stub'));
+        $stub->setTo($this->getModulePath() . '/Command');
+        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommand');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);

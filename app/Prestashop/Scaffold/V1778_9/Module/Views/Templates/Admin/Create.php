@@ -27,10 +27,8 @@ class Create implements ModuleSubInterface
             // Génération du template de formulaire
             $stubs[] = $this->getEntityFormStub($entity);
 
-            // Génération du template d'upload d'image (conditionnel)
-            if ($this->hasImageField($entity)) {
-                $stubs[] = $this->getEntityUploadImageStub($entity);
-            }
+            // Génération du template d'upload d'image
+            $stubs[] = $this->getEntityUploadImageStub($entity);
         }
 
         return $stubs;
@@ -82,7 +80,8 @@ class Create implements ModuleSubInterface
         $stub->setConditions([
             'hasImage' => true
         ]);
-        $stub->setCanGenerate($this->hasImageField($entity));
+        // Génère toujours le fichier, même si pas de champ image détecté
+        $stub->setCanGenerate(true);
         return $stub;
     }
 

@@ -18,14 +18,14 @@ class Installer
     private $tabs = [
             [
         'class_name' => 'AdminCategoryController',
-        'parent_class_name' => '',
+        'parent_class_name' => 'CONFIGURE',
         'name' => 'Tab AdminCategoryController',
         'wording' => 'Tab AdminCategoryController',
         'wording_domain' => 'Modules.Gcblog.Admin',
     ],
     [
         'class_name' => 'AdminArticleController',
-        'parent_class_name' => '',
+        'parent_class_name' => 'CONFIGURE',
         'name' => 'Tab AdminArticleController',
         'wording' => 'Tab AdminArticleController',
         'wording_domain' => 'Modules.Gcblog.Admin',

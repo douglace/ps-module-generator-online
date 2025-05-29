@@ -2,10 +2,10 @@
 
 namespace {{ AuthorName }}\{{ ModuleName }}\Command;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\EspritPressIdentifierCommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotToggleEspritPressException;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\InvalidEspritPressIdException;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\EspritPressId;
+use {{ AuthorName }}\{{ ModuleName }}\Command\{{ EntityName }}IdentifierCommandInterface;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotToggle{{ EntityName }}Exception;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 final class Toggle{{ EntityName }}Command implements {{ EntityName }}IdentifierCommandInterface
 {

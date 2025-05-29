@@ -2,10 +2,10 @@
 
 namespace Dilios\Gcblog\Command;
 
-use Dilios\Gcblog\Command\EspritPressIdentifierCommandInterface;
-use Dilios\Gcblog\Exception\CannotToggleEspritPressException;
-use Dilios\Gcblog\Exception\InvalidEspritPressIdException;
-use Dilios\Gcblog\ValueObject\EspritPressId;
+use Dilios\Gcblog\Command\ArticleIdentifierCommandInterface;
+use Dilios\Gcblog\Exception\CannotToggleArticleException;
+use Dilios\Gcblog\Exception\InvalidArticleIdException;
+use Dilios\Gcblog\ValueObject\ArticleId;
 
 final class ToggleArticleCommand implements ArticleIdentifierCommandInterface
 {
