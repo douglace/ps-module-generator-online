@@ -23,7 +23,7 @@ trait ArticleIdentifierCommandTrait
         } elseif (!($articleId instanceof ArticleId)) {
             throw new InvalidArticleIdException("The article Id is invalid");
         }
-        $this->espritPressId = $espritPressId;
+        $this->articleId = $articleId;
     }
 
     public function getArticleId(): ArticleId

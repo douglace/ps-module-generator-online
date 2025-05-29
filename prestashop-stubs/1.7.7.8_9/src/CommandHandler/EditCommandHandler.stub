@@ -8,11 +8,11 @@ namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 {{ endif }}
 use {{ AuthorName }}\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\Yat{{ EntityName }};
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
 use Doctrine\ORM\EntityManagerInterface;
 use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
 {{ if useLang }}
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}Lang;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}Lang;
 {{ endif }}
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotUpdate{{ EntityName }}Exception;
@@ -76,12 +76,12 @@ final class Edit{{ EntityName }}CommandHandler implements Edit{{ EntityName }}Co
     }
 
     /**
-     * @param {{ EntityName }} $entity
+     * @param {{ ModuleName }}{{ EntityName }} $entity
      * @param Edit{{ EntityName }}Command $command
      * @return void
      * @throws CannotUpdate{{ EntityName }}Exception
      */
-    protected function update{{ EntityName }}FromCommand({{ EntityName }} $entity, Edit{{ EntityName }}Command $command)
+    protected function update{{ EntityName }}FromCommand({{ ModuleName }}{{ EntityName }} ${{ entityName }}, Edit{{ EntityName }}Command $command)
     {
         try {
             {{ build }}
@@ -90,25 +90,25 @@ final class Edit{{ EntityName }}CommandHandler implements Edit{{ EntityName }}Co
             $languages = $this->langRepository->findAll();
 
             foreach ($languages as $language) {
-                $entityLang = null;
-                foreach ($entity->get{{ EntityName }}Langs() as $pl) {
+                ${{ entityName }}Lang = null;
+                foreach (${{ entityName }}->get{{ EntityName }}Langs() as $pl) {
                     if ($pl->getLang()->getId() == $language->getId()) {
-                        $entityLang = $pl;
+                        ${{ entityName }}Lang = $pl;
                         break;
                     }
                 }
 
-                if ($entityLang === null) {
-                    $entityLang = new {{ EntityName }}Lang();
-                    $entityLang->setLang($language);
+                if (${{ entityName }}Lang === null) {
+                    ${{ entityName }}Lang = new {{ ModuleName }}{{ EntityName }}Lang();
+                    ${{ entityName }}Lang->setLang($language);
                 }
 
                 {{ buildLang }}
 
-                $entity->add{{ EntityName }}Lang($entityLang);
+                ${{ entityName }}->add{{ EntityName }}Lang(${{ entityName }}Lang);
             }
             {{ endif }}
-            $this->entityManager->merge($entity);
+            $this->entityManager->merge(${{ entityName }});
             $this->entityManager->flush();
         } catch (CannotUpdate{{ EntityName }}Exception $e) {
             throw new CannotUpdate{{ EntityName }}Exception("An error occurred while creating the {{ entityName }} lang");

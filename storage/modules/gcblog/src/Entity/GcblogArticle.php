@@ -9,22 +9,22 @@ use Doctrine\ORM\Mapping as ORM;
 
 
 /**
- * @ORM\Table(name="gcblog_article")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="Dilios\Gcblog\Repository\ArticleRepository")
  */
-class Article
+class GcblogArticle
 {
     /**
      * @var int
      *
      * @ORM\Id
-     * @ORM\Column(name="id", type="integer")
+     * @ORM\Column(name="id_gcblog_article", type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
      */
     private $id;
 
     /**
-     * @ORM\OneToMany(targetEntity="ArticleLang", cascade={"persist", "remove"}, mappedBy="Article")
+     * @ORM\OneToMany(targetEntity="GcblogArticleLang", cascade={"persist", "remove"}, mappedBy="article")
      */
     private $articleLangs;
 
@@ -51,7 +51,7 @@ class Article
         return $this->id;
     }
 
-    public function setId(int $id): Article
+    public function setId(int $id): GcblogArticle
     {
         $this->id = $id;
         return $this;
@@ -63,7 +63,7 @@ class Article
         return $this->articleLangs;
     }
 
-    public function addArticleLang(ArticleLang $articleLang): Article
+    public function addArticleLang(GcblogArticleLang $articleLang): GcblogArticle
     {
         $this->articleLangs[] = $articleLang;
         $articleLang->setArticle($this);
@@ -80,7 +80,7 @@ class Article
 
     /**
      * @param bool $active
-     * @return Article
+     * @return GcblogArticle
      */
     public function setActive($active)
     {

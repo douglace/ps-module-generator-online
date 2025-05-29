@@ -5,16 +5,16 @@ namespace Dilios\Gcblog\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Table(name="gcblog_category_lang")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="Dilios\Gcblog\Repository\CategoryRepository")
  */
-class CategoryLang
+class GcblogCategoryLang
 {
 
     /**
      * @ORM\Id
-     * @ORM\ManyToOne(targetEntity="Dilios\Gcblog\Entity\Category", inversedBy="CategoryLangs")
-     * @ORM\JoinColumn(name="id_gcblog_category", referencedColumnName="id", nullable=false)
+     * @ORM\ManyToOne(targetEntity="Dilios\Gcblog\Entity\GcblogCategory", inversedBy="categoryLangs")
+     * @ORM\JoinColumn(name="id_gcblog_category", referencedColumnName="id_gcblog_category", nullable=false)
      */
     private $category;
 
@@ -49,7 +49,7 @@ class CategoryLang
 
     /**
      * @param mixed $category
-     * @return CategoryLang
+     * @return GcblogCategoryLang
      */
     public function setCategory($category)
     {
@@ -68,7 +68,7 @@ class CategoryLang
 
     /**
      * @param mixed $lang
-     * @return CategoryLang
+     * @return GcblogCategoryLang
      */
     public function setLang($lang)
     {
@@ -86,7 +86,7 @@ class CategoryLang
 
     /**
      * @param string $name
-     * @return CategoryLang
+     * @return GcblogCategoryLang
      */
     public function setName($name)
     {
@@ -104,7 +104,7 @@ class CategoryLang
 
     /**
      * @param string $description
-     * @return CategoryLang
+     * @return GcblogCategoryLang
      */
     public function setDescription($description)
     {

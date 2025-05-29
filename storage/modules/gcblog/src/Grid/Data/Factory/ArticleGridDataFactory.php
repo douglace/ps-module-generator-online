@@ -69,7 +69,7 @@ final class ArticleGridDataFactory implements GridDataFactoryInterface
         foreach ($rows as &$row) {
             $row['logo'] = $this->imageThumbnailProvider->getPath2(
                 'article',
-                $row['gcblog_article_id'],
+                $row['article_id'],
                 'article',
             );
 

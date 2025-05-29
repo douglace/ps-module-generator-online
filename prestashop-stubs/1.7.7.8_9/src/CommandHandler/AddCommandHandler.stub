@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }};
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
 use Doctrine\ORM\EntityManagerInterface;
 use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
 {{ if useLang }}
 use PrestaShopBundle\Entity\Repository\LangRepository;
 {{ endif }}
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}Lang;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}Lang;
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
 use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
@@ -62,17 +62,17 @@ final class Add{{ EntityName }}CommandHandler implements Add{{ EntityName }}Comm
      */
     public function handle(Add{{ EntityName }}Command $command): {{ EntityName }}Id
     {
-        $entity = new {{ EntityName }}();
+        $entity = new {{ ModuleName }}{{ EntityName }}();
         $this->create{{ EntityName }}FromCommand($entity, $command);
         return new {{ EntityName }}Id($entity->getId());
     }
 
     /**
-     * @param {{ EntityName }} ${{ entityName }}
+     * @param {{ ModuleName }}{{ EntityName }} ${{ entityName }}
      * @param Add{{ EntityName }}Command $command
      * @return void
      */
-    protected function create{{ EntityName }}FromCommand({{ EntityName }} ${{ entityName }}, Add{{ EntityName }}Command $command)
+    protected function create{{ EntityName }}FromCommand({{ ModuleName }}{{ EntityName }} ${{ entityName }}, Add{{ EntityName }}Command $command)
     {
         try {
             {{ build }}
@@ -90,7 +90,7 @@ final class Add{{ EntityName }}CommandHandler implements Add{{ EntityName }}Comm
                 }
 
                 if (${{ entityName }}Lang === null) {
-                    ${{ entityName }}Lang = new {{ EntityName }}Lang();
+                    ${{ entityName }}Lang = new {{ ModuleName }}{{ EntityName }}Lang();
                     ${{ entityName }}Lang->setLang($language);
                 }
 

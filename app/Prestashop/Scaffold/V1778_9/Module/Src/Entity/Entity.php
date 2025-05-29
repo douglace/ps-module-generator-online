@@ -35,10 +35,11 @@ class Entity implements ModuleSubInterface
 
     public function getEntityStub(array $entity): Stub
     {
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
         $stub = new Stub();
         $stub->setFrom($this->getEntityStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']));
+        $stub->setName($ModuleName . Str::ucfirst($entity['name']));
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
@@ -56,10 +57,11 @@ class Entity implements ModuleSubInterface
 
     public function getEntityLangStub(array $entity): Stub
     {
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
         $stub = new Stub();
         $stub->setFrom($this->getEntityLangStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'Lang');
+        $stub->setName($ModuleName . Str::ucfirst($entity['name']) . 'Lang');
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
@@ -96,11 +98,12 @@ class Entity implements ModuleSubInterface
         $entityName = Str::camel($entity['name']);
         $entityNameSnakeCase = Str::snake($entity['name']);
         $moduleName = Str::snake($this->query->getModuleName());
-        $tableNameWithPrefix = $moduleName . '_' . $entity['name'];
+        $tableNameWithPrefix = "ps_" . $moduleName . '_' . $entity['name'];
 
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'entityNameSnakeCase' => $entityNameSnakeCase,
@@ -202,8 +205,9 @@ class Entity implements ModuleSubInterface
         $type = $field['type'];
         $phpType = $this->mapTypeToPhpType($type);
         $capitalizedName = Str::ucfirst($name);
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
         $entityName = Str::ucfirst($entity['name']);
-        $returnType = empty($field['isMultilang']) ? $entityName : $entityName . "Lang";
+        $returnType = $ModuleName . (empty($field['isMultilang']) ? $entityName : $entityName . "Lang");
 
         return "/**
      * @param {$phpType} \${$name}

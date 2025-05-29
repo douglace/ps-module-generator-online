@@ -5,16 +5,16 @@ namespace Dilios\Gcblog\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Table(name="gcblog_article_lang")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="Dilios\Gcblog\Repository\ArticleRepository")
  */
-class ArticleLang
+class GcblogArticleLang
 {
 
     /**
      * @ORM\Id
-     * @ORM\ManyToOne(targetEntity="Dilios\Gcblog\Entity\Article", inversedBy="ArticleLangs")
-     * @ORM\JoinColumn(name="id_gcblog_article", referencedColumnName="id", nullable=false)
+     * @ORM\ManyToOne(targetEntity="Dilios\Gcblog\Entity\GcblogArticle", inversedBy="articleLangs")
+     * @ORM\JoinColumn(name="id_gcblog_article", referencedColumnName="id_gcblog_article", nullable=false)
      */
     private $article;
 
@@ -56,7 +56,7 @@ class ArticleLang
 
     /**
      * @param mixed $article
-     * @return ArticleLang
+     * @return GcblogArticleLang
      */
     public function setArticle($article)
     {
@@ -75,7 +75,7 @@ class ArticleLang
 
     /**
      * @param mixed $lang
-     * @return ArticleLang
+     * @return GcblogArticleLang
      */
     public function setLang($lang)
     {
@@ -93,7 +93,7 @@ class ArticleLang
 
     /**
      * @param string $title
-     * @return ArticleLang
+     * @return GcblogArticleLang
      */
     public function setTitle($title)
     {
@@ -111,7 +111,7 @@ class ArticleLang
 
     /**
      * @param string $description
-     * @return ArticleLang
+     * @return GcblogArticleLang
      */
     public function setDescription($description)
     {
@@ -129,7 +129,7 @@ class ArticleLang
 
     /**
      * @param string $description_short
-     * @return ArticleLang
+     * @return GcblogArticleLang
      */
     public function setDescription_short($description_short)
     {

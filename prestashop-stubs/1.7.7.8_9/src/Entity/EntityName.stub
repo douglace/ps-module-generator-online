@@ -9,23 +9,23 @@ use Doctrine\ORM\Mapping as ORM;
 
 
 /**
- * @ORM\Table(name="{{ tableNameWithPrefix }}")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
-class {{ EntityName }}
+class {{ ModuleName }}{{ EntityName }}
 {
     /**
      * @var int
      *
      * @ORM\Id
-     * @ORM\Column(name="id", type="integer")
+     * @ORM\Column(name="id_{{ moduleName }}_{{ entityName }}", type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
      */
     private $id;
 
     {{ if hasLang }}
     /**
-     * @ORM\OneToMany(targetEntity="{{ EntityName }}Lang", cascade={"persist", "remove"}, mappedBy="{{ EntityName }}")
+     * @ORM\OneToMany(targetEntity="{{ ModuleName }}{{ EntityName }}Lang", cascade={"persist", "remove"}, mappedBy="{{ entityName }}")
      */
     private ${{ entityName }}Langs;
     {{ endif }}
@@ -49,7 +49,7 @@ class {{ EntityName }}
         return $this->id;
     }
 
-    public function setId(int $id): {{ EntityName }}
+    public function setId(int $id): {{ ModuleName }}{{ EntityName }}
     {
         $this->id = $id;
         return $this;
@@ -62,7 +62,7 @@ class {{ EntityName }}
         return $this->{{ entityName }}Langs;
     }
 
-    public function add{{ EntityName }}Lang({{ EntityName }}Lang ${{ entityName }}Lang): {{ EntityName }}
+    public function add{{ EntityName }}Lang({{ ModuleName }}{{ EntityName }}Lang ${{ entityName }}Lang): {{ ModuleName }}{{ EntityName }}
     {
         $this->{{ entityName }}Langs[] = ${{ entityName }}Lang;
         ${{ entityName }}Lang->set{{ EntityName }}($this);

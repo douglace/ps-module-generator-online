@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Dilios\Gcblog\CommandHandler;
 
-use Dilios\Gcblog\Entity\Category;
+use Dilios\Gcblog\Entity\GcblogCategory;
 use Doctrine\ORM\EntityManagerInterface;
 use Dilios\Gcblog\Command\AddCategoryCommand;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 
-use Dilios\Gcblog\Entity\CategoryLang;
+use Dilios\Gcblog\Entity\GcblogCategoryLang;
 use Dilios\Gcblog\Exception\CannotAddCategoryException;
 use Dilios\Gcblog\Exception\InvalidCategoryIdException;
 use Dilios\Gcblog\Repository\CategoryRepository;
@@ -55,17 +55,17 @@ final class AddCategoryCommandHandler implements AddCategoryCommandHandlerInterf
      */
     public function handle(AddCategoryCommand $command): CategoryId
     {
-        $entity = new Category();
+        $entity = new GcblogCategory();
         $this->createCategoryFromCommand($entity, $command);
         return new CategoryId($entity->getId());
     }
 
     /**
-     * @param Category $category
+     * @param GcblogCategory $category
      * @param AddCategoryCommand $command
      * @return void
      */
-    protected function createCategoryFromCommand(Category $category, AddCategoryCommand $command)
+    protected function createCategoryFromCommand(GcblogCategory $category, AddCategoryCommand $command)
     {
         try {
             $category->setActive($command->getActive());
@@ -83,7 +83,7 @@ final class AddCategoryCommandHandler implements AddCategoryCommandHandlerInterf
                 }
 
                 if ($categoryLang === null) {
-                    $categoryLang = new CategoryLang();
+                    $categoryLang = new GcblogCategoryLang();
                     $categoryLang->setLang($language);
                 }
 

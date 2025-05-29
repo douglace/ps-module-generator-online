@@ -6,6 +6,7 @@ namespace Dilios\Gcblog\Form\Provider;
 
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
 use Dilios\Gcblog\Repository\CategoryRepository;
+use Dilios\Gcblog\Entity\GcblogCategory;
 
 class CategoryFormDataProvider implements FormDataProviderInterface
 {
@@ -29,7 +30,7 @@ class CategoryFormDataProvider implements FormDataProviderInterface
     public function getData($categoryId): array
     {
         /**
-         * @var Category $category
+         * @var GcblogCategory $category
          */
         $category = $this->repository->find($categoryId);
 

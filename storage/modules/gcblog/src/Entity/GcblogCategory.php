@@ -9,22 +9,22 @@ use Doctrine\ORM\Mapping as ORM;
 
 
 /**
- * @ORM\Table(name="gcblog_category")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="Dilios\Gcblog\Repository\CategoryRepository")
  */
-class Category
+class GcblogCategory
 {
     /**
      * @var int
      *
      * @ORM\Id
-     * @ORM\Column(name="id", type="integer")
+     * @ORM\Column(name="id_gcblog_category", type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
      */
     private $id;
 
     /**
-     * @ORM\OneToMany(targetEntity="CategoryLang", cascade={"persist", "remove"}, mappedBy="Category")
+     * @ORM\OneToMany(targetEntity="GcblogCategoryLang", cascade={"persist", "remove"}, mappedBy="category")
      */
     private $categoryLangs;
 
@@ -58,7 +58,7 @@ class Category
         return $this->id;
     }
 
-    public function setId(int $id): Category
+    public function setId(int $id): GcblogCategory
     {
         $this->id = $id;
         return $this;
@@ -70,7 +70,7 @@ class Category
         return $this->categoryLangs;
     }
 
-    public function addCategoryLang(CategoryLang $categoryLang): Category
+    public function addCategoryLang(GcblogCategoryLang $categoryLang): GcblogCategory
     {
         $this->categoryLangs[] = $categoryLang;
         $categoryLang->setCategory($this);
@@ -87,7 +87,7 @@ class Category
 
     /**
      * @param bool $active
-     * @return Category
+     * @return GcblogCategory
      */
     public function setActive($active)
     {
@@ -105,7 +105,7 @@ class Category
 
     /**
      * @param int $position
-     * @return Category
+     * @return GcblogCategory
      */
     public function setPosition($position)
     {

@@ -23,7 +23,7 @@ trait {{ EntityName }}IdentifierCommandTrait
         } elseif (!(${{ entityName }}Id instanceof {{ EntityName }}Id)) {
             throw new Invalid{{ EntityName }}IdException("The {{ entityName }} Id is invalid");
         }
-        $this->espritPressId = $espritPressId;
+        $this->{{ entityName }}Id = ${{ entityName }}Id;
     }
 
     public function get{{ EntityName }}Id(): {{ EntityName }}Id

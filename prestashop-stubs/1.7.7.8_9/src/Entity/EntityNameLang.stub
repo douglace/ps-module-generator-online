@@ -5,16 +5,16 @@ namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Table(name="{{ tableNameWithPrefix }}_lang")
+ * @ORM\Table()
  * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
-class {{ EntityName }}Lang
+class {{ ModuleName }}{{ EntityName }}Lang
 {
 
     /**
      * @ORM\Id
-     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\{{ EntityName }}", inversedBy="{{ EntityName }}Langs")
-     * @ORM\JoinColumn(name="id_{{ tableNameWithPrefix }}", referencedColumnName="id", nullable=false)
+     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}", inversedBy="{{ entityName }}Langs")
+     * @ORM\JoinColumn(name="id_{{ moduleName }}_{{ entityName }}", referencedColumnName="id_{{ moduleName }}_{{ entityName }}", nullable=false)
      */
     private ${{ entityName }};
 
@@ -37,7 +37,7 @@ class {{ EntityName }}Lang
 
     /**
      * @param mixed ${{ entityName }}
-     * @return {{ EntityName }}Lang
+     * @return {{ ModuleName }}{{ EntityName }}Lang
      */
     public function set{{ EntityName }}(${{ entityName }})
     {
@@ -56,7 +56,7 @@ class {{ EntityName }}Lang
 
     /**
      * @param mixed $lang
-     * @return {{ EntityName }}Lang
+     * @return {{ ModuleName }}{{ EntityName }}Lang
      */
     public function setLang($lang)
     {

@@ -7,10 +7,10 @@ namespace Dilios\Gcblog\CommandHandler;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 
 use Dilios\Gcblog\Command\EditCategoryCommand;
-use Dilios\Gcblog\Entity\YatCategory;
+use Dilios\Gcblog\Entity\GcblogCategory;
 use Doctrine\ORM\EntityManagerInterface;
 use Dilios\Gcblog\Command\AddCategoryCommand;
-use Dilios\Gcblog\Entity\CategoryLang;
+use Dilios\Gcblog\Entity\GcblogCategoryLang;
 
 use Dilios\Gcblog\Exception\CannotAddCategoryException;
 use Dilios\Gcblog\Exception\CannotUpdateCategoryException;
@@ -70,12 +70,12 @@ final class EditCategoryCommandHandler implements EditCategoryCommandHandlerInte
     }
 
     /**
-     * @param Category $entity
+     * @param GcblogCategory $entity
      * @param EditCategoryCommand $command
      * @return void
      * @throws CannotUpdateCategoryException
      */
-    protected function updateCategoryFromCommand(Category $entity, EditCategoryCommand $command)
+    protected function updateCategoryFromCommand(GcblogCategory $category, EditCategoryCommand $command)
     {
         try {
             $category->setActive($command->getActive());
@@ -84,17 +84,17 @@ final class EditCategoryCommandHandler implements EditCategoryCommandHandlerInte
             $languages = $this->langRepository->findAll();
 
             foreach ($languages as $language) {
-                $entityLang = null;
-                foreach ($entity->getCategoryLangs() as $pl) {
+                $categoryLang = null;
+                foreach ($category->getCategoryLangs() as $pl) {
                     if ($pl->getLang()->getId() == $language->getId()) {
-                        $entityLang = $pl;
+                        $categoryLang = $pl;
                         break;
                     }
                 }
 
-                if ($entityLang === null) {
-                    $entityLang = new CategoryLang();
-                    $entityLang->setLang($language);
+                if ($categoryLang === null) {
+                    $categoryLang = new GcblogCategoryLang();
+                    $categoryLang->setLang($language);
                 }
 
                 if (isset($command->getName()[$language->getId()])) {
@@ -104,10 +104,10 @@ final class EditCategoryCommandHandler implements EditCategoryCommandHandlerInte
                     $categoryLang->setDescription($command->getDescription()[$language->getId()]);
                 }
 
-                $entity->addCategoryLang($entityLang);
+                $category->addCategoryLang($categoryLang);
             }
 
-            $this->entityManager->merge($entity);
+            $this->entityManager->merge($category);
             $this->entityManager->flush();
         } catch (CannotUpdateCategoryException $e) {
             throw new CannotUpdateCategoryException("An error occurred while creating the category lang");

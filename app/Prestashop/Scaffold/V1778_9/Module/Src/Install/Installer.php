@@ -124,11 +124,11 @@ class Installer implements ModuleSubInterface
                         continue;
                     }
                     $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
-                    $queries .= "    `{$field['name']}` {$type} NOT NULL,\n";
+                    $queries .= "    `{$field['name']}` {$type}  NULL,\n";
                 }
 
-                $queries .= "    `date_add` DATETIME NOT NULL,\n";
-                $queries .= "    `date_upd` DATETIME NOT NULL,\n";
+                $queries .= "    `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
+                $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
                 $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)\n";
                 $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
 

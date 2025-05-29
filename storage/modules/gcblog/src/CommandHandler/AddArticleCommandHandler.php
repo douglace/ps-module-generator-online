@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Dilios\Gcblog\CommandHandler;
 
-use Dilios\Gcblog\Entity\Article;
+use Dilios\Gcblog\Entity\GcblogArticle;
 use Doctrine\ORM\EntityManagerInterface;
 use Dilios\Gcblog\Command\AddArticleCommand;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 
-use Dilios\Gcblog\Entity\ArticleLang;
+use Dilios\Gcblog\Entity\GcblogArticleLang;
 use Dilios\Gcblog\Exception\CannotAddArticleException;
 use Dilios\Gcblog\Exception\InvalidArticleIdException;
 use Dilios\Gcblog\Repository\ArticleRepository;
@@ -55,17 +55,17 @@ final class AddArticleCommandHandler implements AddArticleCommandHandlerInterfac
      */
     public function handle(AddArticleCommand $command): ArticleId
     {
-        $entity = new Article();
+        $entity = new GcblogArticle();
         $this->createArticleFromCommand($entity, $command);
         return new ArticleId($entity->getId());
     }
 
     /**
-     * @param Article $article
+     * @param GcblogArticle $article
      * @param AddArticleCommand $command
      * @return void
      */
-    protected function createArticleFromCommand(Article $article, AddArticleCommand $command)
+    protected function createArticleFromCommand(GcblogArticle $article, AddArticleCommand $command)
     {
         try {
             $article->setActive($command->getActive());
@@ -82,7 +82,7 @@ final class AddArticleCommandHandler implements AddArticleCommandHandlerInterfac
                 }
 
                 if ($articleLang === null) {
-                    $articleLang = new ArticleLang();
+                    $articleLang = new GcblogArticleLang();
                     $articleLang->setLang($language);
                 }
 

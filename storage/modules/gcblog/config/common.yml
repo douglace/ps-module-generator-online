@@ -5,10 +5,10 @@ services:
     public: true
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
-      - Dilios\Gcblog\Entity\Category
+      - Dilios\Gcblog\Entity\GcblogCategory
   gcblog.article.repository:
     class: Dilios\Gcblog\Repository\ArticleRepository
     public: true
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
-      - Dilios\Gcblog\Entity\Article
+      - Dilios\Gcblog\Entity\GcblogArticle

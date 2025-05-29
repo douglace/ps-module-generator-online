@@ -7,10 +7,10 @@ namespace Dilios\Gcblog\CommandHandler;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 
 use Dilios\Gcblog\Command\EditArticleCommand;
-use Dilios\Gcblog\Entity\YatArticle;
+use Dilios\Gcblog\Entity\GcblogArticle;
 use Doctrine\ORM\EntityManagerInterface;
 use Dilios\Gcblog\Command\AddArticleCommand;
-use Dilios\Gcblog\Entity\ArticleLang;
+use Dilios\Gcblog\Entity\GcblogArticleLang;
 
 use Dilios\Gcblog\Exception\CannotAddArticleException;
 use Dilios\Gcblog\Exception\CannotUpdateArticleException;
@@ -70,12 +70,12 @@ final class EditArticleCommandHandler implements EditArticleCommandHandlerInterf
     }
 
     /**
-     * @param Article $entity
+     * @param GcblogArticle $entity
      * @param EditArticleCommand $command
      * @return void
      * @throws CannotUpdateArticleException
      */
-    protected function updateArticleFromCommand(Article $entity, EditArticleCommand $command)
+    protected function updateArticleFromCommand(GcblogArticle $article, EditArticleCommand $command)
     {
         try {
             $article->setActive($command->getActive());
@@ -83,17 +83,17 @@ final class EditArticleCommandHandler implements EditArticleCommandHandlerInterf
             $languages = $this->langRepository->findAll();
 
             foreach ($languages as $language) {
-                $entityLang = null;
-                foreach ($entity->getArticleLangs() as $pl) {
+                $articleLang = null;
+                foreach ($article->getArticleLangs() as $pl) {
                     if ($pl->getLang()->getId() == $language->getId()) {
-                        $entityLang = $pl;
+                        $articleLang = $pl;
                         break;
                     }
                 }
 
-                if ($entityLang === null) {
-                    $entityLang = new ArticleLang();
-                    $entityLang->setLang($language);
+                if ($articleLang === null) {
+                    $articleLang = new GcblogArticleLang();
+                    $articleLang->setLang($language);
                 }
 
                 if (isset($command->getTitle()[$language->getId()])) {
@@ -106,10 +106,10 @@ final class EditArticleCommandHandler implements EditArticleCommandHandlerInterf
                     $articleLang->setDescription_short($command->getDescription_short()[$language->getId()]);
                 }
 
-                $entity->addArticleLang($entityLang);
+                $article->addArticleLang($articleLang);
             }
 
-            $this->entityManager->merge($entity);
+            $this->entityManager->merge($article);
             $this->entityManager->flush();
         } catch (CannotUpdateArticleException $e) {
             throw new CannotUpdateArticleException("An error occurred while creating the article lang");

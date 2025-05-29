@@ -65,10 +65,6 @@ class CategoryType extends TranslatorAwareType
             'required' => false,
             'type' => TextType::class,
             'locales' => $this->locales,
-            'constraints' => [
-                new CleanHtml(),
-                new NotBlank(),
-            ],
         ]);
 
         $builder->add('description', TranslateType::class, [
@@ -101,10 +97,6 @@ class CategoryType extends TranslatorAwareType
         $builder->add('position', NumberType::class, [
             'label' => $this->trans('Position', 'Modules.Gcblog.Admin'),
             'required' => false,
-            'constraints' => [
-                new Type("integer"),
-                new PositiveOrZero(),
-            ],
         ]);
 
         $builder->add('cover_image', FileType::class, [

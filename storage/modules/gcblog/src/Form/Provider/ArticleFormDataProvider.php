@@ -6,6 +6,7 @@ namespace Dilios\Gcblog\Form\Provider;
 
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
 use Dilios\Gcblog\Repository\ArticleRepository;
+use Dilios\Gcblog\Entity\GcblogArticle;
 
 class ArticleFormDataProvider implements FormDataProviderInterface
 {
@@ -29,7 +30,7 @@ class ArticleFormDataProvider implements FormDataProviderInterface
     public function getData($articleId): array
     {
         /**
-         * @var Article $article
+         * @var GcblogArticle $article
          */
         $article = $this->repository->find($articleId);
 

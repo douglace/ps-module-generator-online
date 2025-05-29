@@ -23,7 +23,7 @@ trait CategoryIdentifierCommandTrait
         } elseif (!($categoryId instanceof CategoryId)) {
             throw new InvalidCategoryIdException("The category Id is invalid");
         }
-        $this->espritPressId = $espritPressId;
+        $this->categoryId = $categoryId;
     }
 
     public function getCategoryId(): CategoryId

@@ -64,10 +64,6 @@ class ArticleType extends TranslatorAwareType
             'required' => false,
             'type' => TextType::class,
             'locales' => $this->locales,
-            'constraints' => [
-                new CleanHtml(),
-                new NotBlank(),
-            ],
         ]);
 
         $builder->add('description', TranslateType::class, [

@@ -6,6 +6,7 @@ namespace {{ AuthorName }}\{{ ModuleName }}\Form\Provider;
 
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
 
 class {{ EntityName }}FormDataProvider implements FormDataProviderInterface
 {
@@ -29,7 +30,7 @@ class {{ EntityName }}FormDataProvider implements FormDataProviderInterface
     public function getData(${{ entityName }}Id): array
     {
         /**
-         * @var {{ EntityName }} ${{ entityName }}
+         * @var {{ ModuleName }}{{ EntityName }} ${{ entityName }}
          */
         ${{ entityName }} = $this->repository->find(${{ entityName }}Id);
 

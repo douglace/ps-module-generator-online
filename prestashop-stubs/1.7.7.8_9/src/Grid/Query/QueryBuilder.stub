@@ -120,13 +120,6 @@ class {{ EntityName }}QueryBuilder extends AbstractDoctrineQueryBuilder
 
         foreach ($filterValues as $filterName => $filter) {
             {{ filters }}
-
-            // if ('title' === $filterName) {
-            //     $qb->andWhere('{{ entityName }}Lang.`title` LIKE :title');
-            //     $qb->setParameter('title', '%' . $filter . '%');
-            //     continue;
-            // }
-
         }
 
         return $qb;
