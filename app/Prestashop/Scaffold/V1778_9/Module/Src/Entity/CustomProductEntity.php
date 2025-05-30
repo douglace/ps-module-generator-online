@@ -44,7 +44,8 @@ class CustomProductEntity implements ModuleSubInterface
         $stub->setReplaces($replaces);
         $stub->setConditions([
             'hasCustomProduct' => true,
-            'hasLang' => $this->hasLangFields()
+            'hasLang' => $this->hasLangFields(),
+            'hasShop' => $this->hasMultistoreProductFeatures()
         ]);
         $stub->setCanGenerate($this->hasCustomProduct());
 
@@ -65,7 +66,8 @@ class CustomProductEntity implements ModuleSubInterface
 
         $stub->setReplaces($replaces);
         $stub->setConditions([
-            'hasCustomProduct' => true
+            'hasCustomProduct' => true,
+            'hasShop' => $this->hasMultistoreProductFeatures()
         ]);
         $stub->setCanGenerate($this->hasCustomProduct() && $this->hasLangFields());
 
@@ -277,6 +279,22 @@ class CustomProductEntity implements ModuleSubInterface
                 if (isset($field['isLangField']) && $field['isLangField']) {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a des features produit multiboutique
+     */
+    private function hasMultistoreProductFeatures(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product' && isset($feature['isMultistore']) && $feature['isMultistore']) {
+                return true;
             }
         }
 

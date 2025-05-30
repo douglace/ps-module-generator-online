@@ -119,6 +119,11 @@ class Installer implements ModuleSubInterface
                 $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}` (\n";
                 $queries .= "    `id_" . $tableName . "` INT(11) AUTO_INCREMENT NOT NULL,\n";
 
+                // Ajouter id_shop si l'entité est multiboutique
+                if (isset($entity['isMultistore']) && $entity['isMultistore']) {
+                    $queries .= "    `id_shop` INT(11) NOT NULL,\n";
+                }
+
                 foreach ($entity['fields'] as $field) {
                     if (isset($field['isMultilang']) && $field['isMultilang']) {
                         continue;
@@ -129,7 +134,14 @@ class Installer implements ModuleSubInterface
 
                 $queries .= "    `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
                 $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
-                $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)\n";
+                $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)";
+
+                // Ajouter une clé pour id_shop si multiboutique
+                if (isset($entity['isMultistore']) && $entity['isMultistore']) {
+                    $queries .= ",\n    KEY `id_shop` (`id_shop`)";
+                }
+
+                $queries .= "\n";
                 $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
 
                 if ($entity['isMultilang']) {
@@ -156,6 +168,11 @@ class Installer implements ModuleSubInterface
             $queries .= "    `id` INT(11) AUTO_INCREMENT NOT NULL,\n";
             $queries .= "    `id_product` INT(11) NOT NULL,\n";
 
+            // Ajouter id_shop si au moins une feature produit est multiboutique
+            if ($this->hasMultistoreProductFeatures()) {
+                $queries .= "    `id_shop` INT(11) NOT NULL,\n";
+            }
+
             // Ajouter les champs des features produit (non multilingues)
             $productFeatures = $this->getProductFeatures();
             foreach ($productFeatures as $feature) {
@@ -175,7 +192,14 @@ class Installer implements ModuleSubInterface
             $queries .= "    `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
             $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
             $queries .= "    PRIMARY KEY (`id`),\n";
-            $queries .= "    KEY `id_product` (`id_product`)\n";
+            $queries .= "    KEY `id_product` (`id_product`)";
+
+            // Ajouter une clé pour id_shop si multiboutique
+            if ($this->hasMultistoreProductFeatures()) {
+                $queries .= ",\n    KEY `id_shop` (`id_shop`)";
+            }
+
+            $queries .= "\n";
             $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
 
             // Table custom product lang si nécessaire
@@ -358,5 +382,21 @@ class Installer implements ModuleSubInterface
         }
 
         return $productFeatures;
+    }
+
+    /**
+     * Vérifie s'il y a des features produit multiboutique
+     */
+    private function hasMultistoreProductFeatures(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product' && isset($feature['isMultistore']) && $feature['isMultistore']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

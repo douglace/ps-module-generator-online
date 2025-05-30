@@ -30,6 +30,7 @@ use PrestaShopBundle\Form\FormBuilderModifier;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use \Context;
 
 final class ProductFormModifier
 {
@@ -63,8 +64,13 @@ final class ProductFormModifier
         FormBuilderInterface $productFormBuilder
     ): void {
         $idValue = $productId ? $productId->getValue() : null;
+        $shopId = Context::getContext()->shop->id;
 
-        $entity = $this->productRepository->findOneBy(['productId' => $idValue]);
+        $entity = $this->productRepository->findOneBy([
+            'productId' => $idValue,
+            'shopId' => $shopId,
+
+        ]);
         if ($entity)
             $entity->getCustomProductLangs()->initialize();
 
@@ -75,7 +81,7 @@ final class ProductFormModifier
     {
         if (!$entity) return [];
         $newData = [];
-        //$newData['leger'] = $entity->getLeger();
+
         $newData['fruite'] = $entity->getFruite();
         $newData['frais'] = $entity->getFrais();
         $newData['leger'] = $entity->getLeger();

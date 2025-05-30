@@ -32,7 +32,10 @@ class CustomProductCommandHandler implements ModuleSubInterface
         $stub->setName('CustomProductCommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getReplaces());
-        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setConditions([
+            'hasCustomProduct' => true,
+            'hasShop' => $this->hasMultistoreProductFeatures()
+        ]);
         $stub->setCanGenerate($this->hasCustomProduct());
         return $stub;
     }
@@ -201,6 +204,22 @@ class CustomProductCommandHandler implements ModuleSubInterface
 
         foreach ($features as $feature) {
             if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a des features produit multiboutique
+     */
+    private function hasMultistoreProductFeatures(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product' && isset($feature['isMultistore']) && $feature['isMultistore']) {
                 return true;
             }
         }

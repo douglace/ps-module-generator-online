@@ -13,6 +13,7 @@ use Dilios\Gcfproductprofile\Entity\CustomProductGcfproductprofile;
 use Dilios\Gcfproductprofile\Exception\CannotSaveCustomProductFieldException;
 use Dilios\Gcfproductprofile\Repository\CustomProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use \Context;
 
 final class CustomProductCommandHandler implements CustomProductCommandHandlerInterface
 {
@@ -63,12 +64,20 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
     public function handle(CustomProductCommandInterface $command): int
     {
         try {
-            $entity = $this->repository->findOneBy(['productId' => $command->getProductId()->getValue()]);
+            $shopId = Context::getContext()->shop->id;
+
+            $entity = $this->repository->findOneBy([
+                'productId' => $command->getProductId()->getValue(),
+                'shopId' => $shopId,
+
+            ]);
             if (!$entity) {
                 $entity = new CustomProductGcfproductprofile();
             }
 
             $entity->setProductId($command->getProductId()->getValue());
+            $entity->setShopId($shopId);
+
             $entity->setFruite($command->getFruite());
             $entity->setFrais($command->getFrais());
             $entity->setLeger($command->getLeger());

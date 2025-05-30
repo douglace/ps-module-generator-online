@@ -35,6 +35,11 @@ class CustomProductGcfproductprofile
     private $customProductLangs;
 
     /**
+     * @ORM\Column(name="id_shop", type="integer")
+     */
+    private $shopId;
+
+    /**
      * @var int
      *
      * @ORM\Column(name="fruite", type="integer")
@@ -102,6 +107,17 @@ class CustomProductGcfproductprofile
     {
         $this->customProductLangs[] = $customProductLang;
         $customProductLang->setCustomProduct($this);
+        return $this;
+    }
+
+    public function getShopId()
+    {
+        return $this->shopId;
+    }
+
+    public function setShopId(int $shopId): CustomProductGcfproductprofile
+    {
+        $this->shopId = $shopId;
         return $this;
     }
 

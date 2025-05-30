@@ -16,6 +16,7 @@ class Database
         $queries[] = "CREATE TABLE IF NOT EXISTS `" . _DB_PREFIX_ . "custom_product_gcfproductprofile` (
     `id` INT(11) AUTO_INCREMENT NOT NULL,
     `id_product` INT(11) NOT NULL,
+    `id_shop` INT(11) NOT NULL,
     `fruite` INT(11) NULL,
     `frais` INT(11) NULL,
     `leger` INT(11) NULL,
@@ -23,7 +24,8 @@ class Database
     `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `id_product` (`id_product`)
+    KEY `id_product` (`id_product`),
+    KEY `id_shop` (`id_shop`)
 ) ENGINE="._MYSQL_ENGINE_." DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 
 $queries[] = "CREATE TABLE IF NOT EXISTS `" . _DB_PREFIX_ . "custom_product_gcfproductprofile_lang` (
