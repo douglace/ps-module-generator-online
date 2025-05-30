@@ -50,8 +50,6 @@ class Installer
             'actionProductFormBuilderModifier',
             'actionAfterUpdateProductFormHandler',
             'actionProductGridDefinitionModifier',
-            'actionProductGridQueryBuilderModifier',
-            'actionProductGridFilterFormModifier',
 
         ]);
     }

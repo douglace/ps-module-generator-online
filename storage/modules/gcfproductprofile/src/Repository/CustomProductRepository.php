@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Dilios\ProductField\Repository;
+namespace Dilios\Gcfproductprofile\Repository;
 
 use Doctrine\ORM\EntityRepository;
 
@@ -13,7 +13,6 @@ class CustomProductRepository extends EntityRepository
         $qb = $this->_em->getConnection()->createQueryBuilder()
             ->from(_DB_PREFIX_ . 'custom_product_gcfproductprofile', 'cp')
             ->select('*')
-            {{ if hasLang}}
             ->leftJoin(
                 'cp',
                 _DB_PREFIX_ . 'custom_product_gcfproductprofile_lang',

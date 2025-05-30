@@ -7,8 +7,6 @@ use {{ AuthorName }}\{{ ModuleName }}\Hook\AbstractHook;
 use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionAfterUpdateProductFormHandler;
 use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionGetProductPropertiesAfter;
 use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductFormBuilderModifier;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductGridFilterFormModifier;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductGridQueryBuilderModifier;
 use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductGridDefinitionModifier;
 {{ endif }}
 {{ useHooks }}
@@ -25,8 +23,6 @@ class HookDispatcher
         ActionGetProductPropertiesAfter::class,
         ActionProductFormBuilderModifier::class,
         ActionAfterUpdateProductFormHandler::class,
-        ActionProductGridFilterFormModifier::class,
-        ActionProductGridQueryBuilderModifier::class,
         ActionProductGridDefinitionModifier::class,
         {{ endif }}
         {{ hooksClasses }}

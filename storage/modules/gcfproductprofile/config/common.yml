@@ -6,5 +6,5 @@ services:
     class: Dilios\Gcfproductprofile\Repository\CustomProductRepository
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
-      - Dilios\Gcfproductprofile\Entity\CustomProduct
+      - Dilios\Gcfproductprofile\Entity\CustomProductGcfproductprofile
 

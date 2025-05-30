@@ -30,7 +30,7 @@ class CustomProductHook implements ModuleSubInterface
     {
         $stub = new Stub();
         $stub->setFrom($this->getStubPath('ActionAfterUpdateProductFormHandler.stub'));
-        $stub->setTo($this->getModulePath() . '/Hook');
+        $stub->setTo($this->getModulePath() . '/src/Hook');
         $stub->setName('ActionAfterUpdateProductFormHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getAfterUpdateReplaces());
@@ -43,7 +43,7 @@ class CustomProductHook implements ModuleSubInterface
     {
         $stub = new Stub();
         $stub->setFrom($this->getStubPath('ActionGetProductPropertiesAfter.stub'));
-        $stub->setTo($this->getModulePath() . '/Hook');
+        $stub->setTo($this->getModulePath() . '/src/Hook');
         $stub->setName('ActionGetProductPropertiesAfter');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
@@ -56,7 +56,7 @@ class CustomProductHook implements ModuleSubInterface
     {
         $stub = new Stub();
         $stub->setFrom($this->getStubPath('ActionProductFormBuilderModifier.stub'));
-        $stub->setTo($this->getModulePath() . '/Hook');
+        $stub->setTo($this->getModulePath() . '/src/Hook');
         $stub->setName('ActionProductFormBuilderModifier');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
@@ -69,7 +69,7 @@ class CustomProductHook implements ModuleSubInterface
     {
         $stub = new Stub();
         $stub->setFrom($this->getStubPath('ActionProductGridDefinitionModifier.stub'));
-        $stub->setTo($this->getModulePath() . '/Hook');
+        $stub->setTo($this->getModulePath() . '/src/Hook');
         $stub->setName('ActionProductGridDefinitionModifier');
         $stub->setExt('php');
         $stub->setReplaces($this->getGridModifierReplaces());

@@ -7,6 +7,6 @@ services:
     class: {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
-      - {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct
+      - {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}
   {{ endif }}
 
