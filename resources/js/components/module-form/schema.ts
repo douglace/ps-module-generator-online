@@ -18,6 +18,9 @@ export const entityFieldSchema = z.object({
     type: z.enum(fieldTypes),
     isMultilang: z.boolean().default(false),
     enumValues: z.string().optional(),
+    isRequired: z.boolean().optional(),
+    isUnique: z.boolean().optional(),
+    isRichText: z.boolean().optional(),
 })
 
 // Schéma pour une entité
@@ -25,6 +28,8 @@ export const entitySchema = z.object({
     id: z.string(),
     name: z.string().min(1, "Le nom de l'entité est requis"),
     isMultilang: z.boolean().default(false),
+    hasMainImage: z.boolean().optional(),
+    hasSortPosition: z.boolean().optional(),
     fields: z.array(entityFieldSchema).default([]),
 })
 
@@ -57,6 +62,8 @@ export const featureFieldSchema = z.object({
     name: z.string().min(1, "Le nom du champ est requis"),
     type: z.enum(fieldTypes),
     enumValues: z.string().optional(),
+    isRichText: z.boolean().optional(),
+    isLangField: z.boolean().optional(),
 })
 
 // Schéma pour une feature

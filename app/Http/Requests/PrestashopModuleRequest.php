@@ -28,11 +28,14 @@ class PrestashopModuleRequest extends FormRequest
             'entities.*.id' => 'required|string',
             'entities.*.name' => 'required|string|min:1',
             'entities.*.isMultilang' => 'boolean',
+            'entities.*.hasMainImage' => 'boolean',
+            'entities.*.hasSortPosition' => 'boolean',
             'entities.*.fields' => 'array',
             'entities.*.fields.*.id' => 'required|string',
             'entities.*.fields.*.name' => 'required|string|min:1',
             'entities.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,enum,boolean',
             'entities.*.fields.*.isMultilang' => 'boolean',
+            'entities.*.fields.*.isRichText' => 'boolean',
             'entities.*.fields.*.enumValues' => 'nullable|string',
 
             'adminControllers' => 'present|array',
@@ -62,6 +65,18 @@ class PrestashopModuleRequest extends FormRequest
             'hooks.*.isCustom' => 'boolean',
             'hooks.*.displayEntity' => 'boolean',
             'hooks.*.entityId' => 'nullable|string',
+
+            'features' => 'present|array',
+            'features.*.id' => 'required|string',
+            'features.*.name' => 'required|string|min:1',
+            'features.*.pageType' => 'required|string|in:product,category,brand,supplier',
+            'features.*.fields' => 'array',
+            'features.*.fields.*.id' => 'required|string',
+            'features.*.fields.*.name' => 'required|string|min:1',
+            'features.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,enum,boolean',
+            'features.*.fields.*.isRichText' => 'boolean',
+            'features.*.fields.*.isLangField' => 'boolean',
+            'features.*.fields.*.enumValues' => 'nullable|string',
         ];
     }
 }

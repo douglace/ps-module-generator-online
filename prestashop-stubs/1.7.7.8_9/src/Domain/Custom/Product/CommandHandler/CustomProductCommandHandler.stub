@@ -2,22 +2,20 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\CommandHandler;
+namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
 
 use PrestaShop\PrestaShop\Core\Domain\Product\ValueObject\ProductId;
-use {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Command\CustomProductCommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\DpfeProduct;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\DpfeProductLang;
+use {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommandInterface;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }};
 use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotSaveCustomProductFieldException;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\DpfeProductRepository;
-use PrestaShopBundle\Entity\Repository\LangRepository;
+use {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class CustomProductCommandHandler implements CustomProductCommandHandlerInterface
 {
 
     /**
-     * @var DpfeProductRepository
+     * @var CustomProductRepository
      */
     public $repository;
 
@@ -27,11 +25,11 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
     public $entityManager;
 
     /**
-     * @param DpfeProductRepository $repository
+     * @param CustomProductRepository $repository
      * @param EntityManagerInterface $entityManager
      */
     public function __construct(
-        DpfeProductRepository $repository,
+        CustomProductRepository $repository,
         EntityManagerInterface $entityManager
     )
     {
@@ -49,11 +47,11 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
         try {
             $entity = $this->repository->findOneBy(['productId' => $command->getProductId()->getValue()]);
             if (!$entity) {
-                $entity = new DpfeProduct();
+                $entity = new CustomProduct{{ ModuleName }}();
             }
 
             $entity->setProductId($command->getProductId()->getValue());
-            $entity->setWarehouseStock($command->getWarehouseStock());
+            {{ fieldSets }}
 
             if ($entity->getId()) {
                 $this->entityManager->merge($entity);
@@ -63,7 +61,7 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
 
             $this->entityManager->flush();
             return $entity->getId();
-        } catch (CannotSaveCustomProductFieldException $e) {
+        } catch (\Exception $e) {
             throw new CannotSaveCustomProductFieldException("An error occurred while saving custom product fields");
         }
     }

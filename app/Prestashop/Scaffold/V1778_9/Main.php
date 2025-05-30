@@ -35,6 +35,12 @@ use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Configure;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Create;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Grid;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Front\Front;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Domain\Custom\Product\CustomProductCommand;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Domain\Custom\Product\CustomProductCommandHandler;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\CustomProductEntity;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Modifier\ProductFormModifier;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\CustomProductTabType;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook\CustomProductHook;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Hook as TemplateHook;
 use App\Prestashop\Stub;
 
@@ -73,6 +79,12 @@ class Main implements MainScaffoldInterface
         Grid::class,
         Front::class,
         TemplateHook::class,
+        CustomProductCommand::class,
+        CustomProductCommandHandler::class,
+        CustomProductEntity::class,
+        ProductFormModifier::class,
+        CustomProductTabType::class,
+        CustomProductHook::class,
     ];
 
     public function __construct(private Query $query) {}

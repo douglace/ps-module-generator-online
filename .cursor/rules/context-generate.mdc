@@ -15,6 +15,7 @@ alwaysApply: false
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Hook.php (exemple pour les hooks)
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Install/Installer.php (exemple pour installation)
 - app/Prestashop/Scaffold/V1778_9/Module/Src/Adapter/ImageAdapter.php (exemple pour adaptateurs)
+- app/Prestashop/Scaffold/V1778_9/Module/Src/Domain/Custom/Product/CustomProductCommand.php (générateur des commandes custom produit)
 
 # STUBS DE RÉFÉRENCE
 - prestashop-stubs/1.7.7.8_9/src/Command/AbstractCommand.stub
@@ -26,6 +27,8 @@ alwaysApply: false
 - prestashop-stubs/1.7.7.8_9/src/Command/ToggleCommand.stub (généré si l'entité a un champ 'active')
 - prestashop-stubs/1.7.7.8_9/src/Command/BulkEnableCommand.stub (généré si l'entité a un champ 'active')
 - prestashop-stubs/1.7.7.8_9/src/Command/BulkDisableCommand.stub (généré si l'entité a un champ 'active')
+- prestashop-stubs/1.7.7.8_9/src/Domain/Custom/Product/Command/CustomProductCommand.php (généré si hasCustomProduct)
+- prestashop-stubs/1.7.7.8_9/src/Domain/Custom/Product/Command/CustomProductCommandInterface.stub (généré si hasCustomProduct)
 
 # STRUCTURE POUR NOUVEAUX GÉNÉRATEURS
 1. Créer classe qui implémente ModuleSubInterface dans app/Prestashop/Scaffold/V1778_9/Module/Src
@@ -90,3 +93,31 @@ alwaysApply: false
 - Respecter les conventions de nommage de Prestashop (PascalCase pour classes)
 - Utiliser des conditions pour gérer les cas particuliers (isMultilang, etc.)
 - Vérifier les entités existantes avant génération (canGenerate())
+
+# CONDITIONS DE GÉNÉRATION
+## hasCustomProduct
+- **Description**: Vérifie s'il existe au moins un feature avec pageType = "product"
+- **Usage**: Utilisé dans services.stub et common.stub pour la génération de services liés aux produits personnalisés
+- **Implementation**: 
+  - AdminServices.php: getConditions() retourne ['hasCustomProduct' => $this->hasCustomProduct()]
+  - FrontServices.php: getConditions() retourne ['hasCustomProduct' => $this->hasCustomProduct()]
+- **Méthode**: hasCustomProduct() parcourt $this->query->getFeatures() et retourne true si un feature a pageType = "product"
+- **Stubs concernés**:
+  - prestashop-stubs/1.7.7.8_9/config/admin/services.stub
+  - prestashop-stubs/1.7.7.8_9/config/common.stub
+
+## CustomProductCommand Generator
+- **Générateur**: app/Prestashop/Scaffold/V1778_9/Module/Src/Domain/Custom/Product/CustomProductCommand.php
+- **Condition de génération**: hasCustomProduct = true
+- **Stubs générés**:
+  - CustomProductCommand.php : Commande avec propriétés et méthodes dynamiques
+  - CustomProductCommandInterface.stub : Interface avec signatures de méthodes
+- **Génération dynamique**:
+  - **Propriétés**: générées à partir de tous les champs des features avec pageType = "product"
+  - **Méthodes**: getters/setters pour chaque champ avec support multilangue (isLangField)
+  - **Types mappés**: integer→int, decimal→float, date→\DateTime, boolean→bool, text/string/enum→string
+- **Conventions**:
+  - Propriétés: `private $fieldName` avec PHPDoc `@var type` ou `@var type[]` pour multilangue
+  - Getters: `public function getFieldName(): type` retourne `$this->fieldName` (ou `[]` pour multilangue)
+  - Setters: `public function setFieldName(type $fieldName): CustomProductCommandInterface` retourne `$this`
+  - Interface: signatures sans implémentation, terminées par `;`

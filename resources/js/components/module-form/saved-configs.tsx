@@ -105,6 +105,7 @@ export function SavedConfigs({ onSelect }: SavedConfigsProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    type="button"
                                                     onClick={() => handleSelect(config)}
                                                 >
                                                     <Edit className="h-4 w-4" />
@@ -112,6 +113,7 @@ export function SavedConfigs({ onSelect }: SavedConfigsProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    type="button"
                                                     onClick={() => handleDelete(moduleName)}
                                                 >
                                                     <Trash2 className="h-4 w-4" />

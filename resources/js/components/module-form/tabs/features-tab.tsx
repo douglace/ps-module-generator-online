@@ -69,6 +69,8 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                 id: uuidv4(),
                 name: `field_${feature.fields.length + 1}`,
                 type: "string",
+                isRichText: false,
+                isLangField: false,
             }
 
             setValue(
@@ -263,96 +265,158 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                                                 {feature.fields.map((field) => (
                                                     <div
                                                         key={field.id}
-                                                        className="grid grid-cols-3 gap-4 items-start border p-3 rounded-md"
+                                                        className="grid grid-cols-1 gap-4 items-start border p-3 rounded-md"
                                                     >
-                                                        <div className="space-y-2">
-                                                            <Label htmlFor={`field-name-${field.id}`}>
-                                                                Nom du champ
-                                                            </Label>
-                                                            <Input
-                                                                id={`field-name-${field.id}`}
-                                                                value={field.name}
-                                                                onChange={(e) =>
-                                                                    updateFieldName(
-                                                                        feature.id,
-                                                                        field.id,
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="space-y-2">
-                                                            <Label htmlFor={`field-type-${field.id}`}>
-                                                                Type de champ
-                                                            </Label>
-                                                            <Select
-                                                                value={field.type}
-                                                                onValueChange={(value) =>
-                                                                    updateFieldType(
-                                                                        feature.id,
-                                                                        field.id,
-                                                                        value
-                                                                    )
-                                                                }
-                                                            >
-                                                                <SelectTrigger id={`field-type-${field.id}`}>
-                                                                    <SelectValue placeholder="Sélectionner un type" />
-                                                                </SelectTrigger>
-                                                                <SelectContent>
-                                                                    {fieldTypes.map((type) => (
-                                                                        <SelectItem key={type} value={type}>
-                                                                            {type === "date"
-                                                                                ? "Date"
-                                                                                : type === "integer"
-                                                                                    ? "Entier"
-                                                                                    : type === "decimal"
-                                                                                        ? "Decimal"
-                                                                                        : type === "string"
-                                                                                            ? "Chaîne de caractère"
-                                                                                            : type === "text"
-                                                                                                ? "Text"
-                                                                                                : type === "enum"
-                                                                                                    ? "Enum"
-                                                                                                    : "Booléen"}
-                                                                        </SelectItem>
-                                                                    ))}
-                                                                </SelectContent>
-                                                            </Select>
-                                                        </div>
-                                                        <div className="flex flex-col justify-between h-full">
-                                                            {field.type === "enum" && (
-                                                                <div className="space-y-2">
-                                                                    <Label htmlFor={`field-enum-${field.id}`}>
-                                                                        Valeurs (séparées par des virgules)
-                                                                    </Label>
-                                                                    <Input
-                                                                        id={`field-enum-${field.id}`}
-                                                                        value={field.enumValues || ""}
-                                                                        onChange={(e) =>
-                                                                            updateFieldEnumValues(
-                                                                                feature.id,
-                                                                                field.id,
-                                                                                e.target.value
-                                                                            )
-                                                                        }
-                                                                        placeholder="val1,val2,val3"
-                                                                    />
-                                                                </div>
-                                                            )}
-                                                            <div className="flex justify-end mt-auto pt-2">
-                                                                <Button
-                                                                    variant="destructive"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        removeFieldFromFeature(
+                                                        <div className="grid grid-cols-3 gap-4">
+                                                            <div className="space-y-2">
+                                                                <Label htmlFor={`field-name-${field.id}`}>
+                                                                    Nom du champ
+                                                                </Label>
+                                                                <Input
+                                                                    id={`field-name-${field.id}`}
+                                                                    value={field.name}
+                                                                    onChange={(e) =>
+                                                                        updateFieldName(
                                                                             feature.id,
-                                                                            field.id
+                                                                            field.id,
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </div>
+                                                            <div className="space-y-2">
+                                                                <Label htmlFor={`field-type-${field.id}`}>
+                                                                    Type de champ
+                                                                </Label>
+                                                                <Select
+                                                                    value={field.type}
+                                                                    onValueChange={(value) =>
+                                                                        updateFieldType(
+                                                                            feature.id,
+                                                                            field.id,
+                                                                            value
                                                                         )
                                                                     }
                                                                 >
-                                                                    Supprimer
-                                                                </Button>
+                                                                    <SelectTrigger id={`field-type-${field.id}`}>
+                                                                        <SelectValue placeholder="Sélectionner un type" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent>
+                                                                        {fieldTypes.map((type) => (
+                                                                            <SelectItem key={type} value={type}>
+                                                                                {type === "date"
+                                                                                    ? "Date"
+                                                                                    : type === "integer"
+                                                                                        ? "Entier"
+                                                                                        : type === "decimal"
+                                                                                            ? "Decimal"
+                                                                                            : type === "string"
+                                                                                                ? "Chaîne de caractère"
+                                                                                                : type === "text"
+                                                                                                    ? "Text"
+                                                                                                    : type === "enum"
+                                                                                                        ? "Enum"
+                                                                                                        : "Booléen"}
+                                                                            </SelectItem>
+                                                                        ))}
+                                                                    </SelectContent>
+                                                                </Select>
                                                             </div>
+                                                            <div className="space-y-2">
+                                                                <Label>Options</Label>
+                                                                <div className="space-y-2">
+                                                                    <div className="flex items-center space-x-2">
+                                                                        <Checkbox
+                                                                            id={`lang-field-${field.id}`}
+                                                                            checked={field.isLangField || false}
+                                                                            onCheckedChange={(checked) =>
+                                                                                setValue(
+                                                                                    "features",
+                                                                                    features.map((f) =>
+                                                                                        f.id === feature.id
+                                                                                            ? {
+                                                                                                ...f,
+                                                                                                fields: f.fields.map((fld) =>
+                                                                                                    fld.id === field.id
+                                                                                                        ? { ...fld, isLangField: checked as boolean }
+                                                                                                        : fld
+                                                                                                ),
+                                                                                            }
+                                                                                            : f
+                                                                                    )
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                        <Label htmlFor={`lang-field-${field.id}`} className="text-sm">
+                                                                            Champ de langue
+                                                                        </Label>
+                                                                    </div>
+                                                                    {field.type === "text" && (
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <Checkbox
+                                                                                id={`rich-text-${field.id}`}
+                                                                                checked={field.isRichText || false}
+                                                                                onCheckedChange={(checked) =>
+                                                                                    setValue(
+                                                                                        "features",
+                                                                                        features.map((f) =>
+                                                                                            f.id === feature.id
+                                                                                                ? {
+                                                                                                    ...f,
+                                                                                                    fields: f.fields.map((fld) =>
+                                                                                                        fld.id === field.id
+                                                                                                            ? { ...fld, isRichText: checked as boolean }
+                                                                                                            : fld
+                                                                                                    ),
+                                                                                                }
+                                                                                                : f
+                                                                                        )
+                                                                                    )
+                                                                                }
+                                                                            />
+                                                                            <Label htmlFor={`rich-text-${field.id}`} className="text-sm">
+                                                                                Champ enrichi (HTML)
+                                                                            </Label>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        {field.type === "enum" && (
+                                                            <div className="space-y-2">
+                                                                <Label htmlFor={`field-enum-${field.id}`}>
+                                                                    Valeurs (séparées par des virgules)
+                                                                </Label>
+                                                                <Input
+                                                                    id={`field-enum-${field.id}`}
+                                                                    value={field.enumValues || ""}
+                                                                    onChange={(e) =>
+                                                                        updateFieldEnumValues(
+                                                                            feature.id,
+                                                                            field.id,
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                    placeholder="val1,val2,val3"
+                                                                />
+                                                            </div>
+                                                        )}
+
+                                                        <div className="flex justify-end">
+                                                            <Button
+                                                                type="button"
+                                                                variant="destructive"
+                                                                size="sm"
+                                                                onClick={() =>
+                                                                    removeFieldFromFeature(
+                                                                        feature.id,
+                                                                        field.id
+                                                                    )
+                                                                }
+                                                            >
+                                                                Supprimer
+                                                            </Button>
                                                         </div>
                                                     </div>
                                                 ))}

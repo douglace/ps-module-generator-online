@@ -59,13 +59,12 @@ class CustomProduct{{ ModuleName }}
         return $this;
     }
 
-
     public function getProductId(): int
     {
         return $this->productId;
     }
 
-    public function setProductId(int $productId): DpfeProduct
+    public function setProductId(int $productId): CustomProduct{{ ModuleName }}
     {
         $this->productId = $productId;
         return $this;

@@ -97,6 +97,10 @@ class Query
         return $this->request->input('tables', []);
     }
 
+    public function getFeatures(): array
+    {
+        return $this->request->input('features', []);
+    }
 
     public function toArray(): array
     {

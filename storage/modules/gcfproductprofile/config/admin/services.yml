@@ -1,12 +1,11 @@
 imports:
   - { resource: ../common.yml }
-  
+
 
 services:
   _defaults:
     public: true
 
-  {{ if hasCustomProduct }}
   Dilios\Gcfproductprofile\Form\Modifier\ProductFormModifier:
     autowire: true
     class: Dilios\Gcfproductprofile\Form\Modifier\ProductFormModifier
@@ -31,5 +30,4 @@ services:
     tags:
       - name: tactician.handler
         command: Dilios\Gcfproductprofile\Domain\Custom\Product\Command\CustomProductCommand
-  {{ endif }}
 

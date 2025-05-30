@@ -40,6 +40,7 @@ export function EntityFieldForm({ control, entityIndex, fields }: EntityFieldFor
             name: "",
             type: "string",
             isMultilang: false,
+            isRichText: false,
         })
     }
 
@@ -149,6 +150,29 @@ export function EntityFieldForm({ control, entityIndex, fields }: EntityFieldFor
                                                 Séparez les valeurs par des virgules
                                             </FormDescription>
                                             <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            )}
+
+                            {(field.type === "text") && (
+                                <FormField
+                                    control={control}
+                                    name={`entities.${entityIndex}.fields.${index}.isRichText`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value || false}
+                                                    onCheckedChange={field.onChange}
+                                                />
+                                            </FormControl>
+                                            <div className="space-y-1 leading-none">
+                                                <FormLabel>Champ enrichi</FormLabel>
+                                                <FormDescription>
+                                                    Ce champ sera un éditeur de texte enrichi (HTML)
+                                                </FormDescription>
+                                            </div>
                                         </FormItem>
                                     )}
                                 />

@@ -4,26 +4,12 @@ declare(strict_types=1);
 
 namespace {{ AuthorName }}\{{ ModuleName }}\Form\Type;
 
-
+{{ imports }}
 use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
-use PrestaShopBundle\Form\Admin\Type\DatePickerType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
-use Symfony\Component\Form\Extension\Core\Type\MoneyType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\PositiveOrZero;
-use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;
-use PrestaShopBundle\Form\Admin\Type\TranslatableType;
-use PrestaShopBundle\Form\Admin\Type\SwitchType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use PrestaShopBundle\Form\Admin\Type\TranslateType;
-use PrestaShop\PrestaShop\Core\ConstraintValidator\Constraints\CleanHtml;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
-use PrestaShopBundle\Form\Admin\Type\CustomContentType;
 
 class CustomProductTabType extends TranslatorAwareType
 {
@@ -61,14 +47,14 @@ class CustomProductTabType extends TranslatorAwareType
 
         $id = $options['data']['productId'] ?? null;
 
-        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."{{ entityName }}/". $id . '.jpg')) {
+        if ($id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."product/". $id . '.jpg')) {
             $builder
                 ->add('image_file', CustomContentType::class, [
                     'required' => false,
-                    'template' => '@Modules/{{ moduleName }}/views/templates/admin/{{ entityName }}_upload_image.html.twig',
+                    'template' => '@Modules/{{ moduleName }}/views/templates/admin/product_upload_image.html.twig',
                     'data' => [
-                        '{{ entityName }}Id' => $id,
-                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."{{ entityName }}/". $id . '.jpg?time=' . time(),
+                        'productId' => $id,
+                        'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH ."product/". $id . '.jpg?time=' . time(),
                     ],
                 ]);
         }

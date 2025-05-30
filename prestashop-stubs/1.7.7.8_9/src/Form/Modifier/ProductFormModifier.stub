@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace {{ AuthorName }}\{{ ModuleName }}\Form\Modifier;
 
-use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }};
 use {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository;
 use {{ AuthorName }}\{{ ModuleName }}\Form\Type\CustomProductTabType;
 use PrestaShop\PrestaShop\Core\Domain\Product\ValueObject\ProductId;

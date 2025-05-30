@@ -128,7 +128,9 @@ class AdminServices implements ModuleSubInterface
 
     public function getConditions(): array
     {
-        return [];
+        return [
+            'hasCustomProduct' => $this->hasCustomProduct(),
+        ];
     }
 
     public function getEntityConditions(): array
@@ -173,6 +175,24 @@ class AdminServices implements ModuleSubInterface
         }
 
         return $entities;
+    }
+
+    /**
+     * Vérifie s'il y a au moins un feature avec pageType = "product"
+     *
+     * @return bool
+     */
+    private function hasCustomProduct(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

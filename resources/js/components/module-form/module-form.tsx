@@ -145,6 +145,7 @@ export function ModuleForm() {
                     <div className="flex gap-2">
                         <SavedConfigs onSelect={loadConfig} />
                         <Button
+                            type="button"
                             variant="outline"
                             size="sm"
                             className="gap-2"

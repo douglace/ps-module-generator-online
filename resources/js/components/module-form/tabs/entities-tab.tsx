@@ -36,6 +36,8 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                 id: uuidv4(),
                 name: "",
                 isMultilang: false,
+                hasMainImage: false,
+                hasSortPosition: false,
                 fields: [],
             },
         ])
@@ -140,6 +142,50 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                                                         <FormLabel>Entité multilangue</FormLabel>
                                                         <FormDescription>
                                                             L'entité aura des traductions pour différentes langues
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <FormField
+                                            control={control}
+                                            name={`entities.${index}.hasMainImage`}
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Image principale</FormLabel>
+                                                        <FormDescription>
+                                                            L'entité aura une image principale
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            control={control}
+                                            name={`entities.${index}.hasSortPosition`}
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Tri par position</FormLabel>
+                                                        <FormDescription>
+                                                            L'entité pourra être triée par position
                                                         </FormDescription>
                                                     </div>
                                                 </FormItem>

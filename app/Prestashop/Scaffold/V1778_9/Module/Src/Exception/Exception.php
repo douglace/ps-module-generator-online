@@ -16,28 +16,31 @@ class Exception implements ModuleSubInterface
         $stubs = [];
         $entities = $this->query->getEntities();
 
-        if (empty($entities)) {
-            return $stubs;
+        if (!empty($entities)) {
+            foreach ($entities as $entity) {
+                // Exceptions de base
+                $stubs[] = $this->getCannotAddExceptionStub($entity);
+                $stubs[] = $this->getCannotDeleteExceptionStub($entity);
+                $stubs[] = $this->getCannotUpdateExceptionStub($entity);
+                $stubs[] = $this->getCannotUpdatePositionExceptionStub($entity);
+                $stubs[] = $this->getInvalidIdExceptionStub($entity);
+                $stubs[] = $this->getInvalidBulkIdExceptionStub($entity);
+
+                // Exceptions conditionnelles
+                if ($this->hasActiveProperty($entity)) {
+                    $stubs[] = $this->getCannotToggleExceptionStub($entity);
+                }
+
+                // Exception d'image si l'entité possède des images
+                if ($this->hasImageProperty($entity)) {
+                    $stubs[] = $this->getCannotDeleteImageExceptionStub($entity);
+                }
+            }
         }
 
-        foreach ($entities as $entity) {
-            // Exceptions de base
-            $stubs[] = $this->getCannotAddExceptionStub($entity);
-            $stubs[] = $this->getCannotDeleteExceptionStub($entity);
-            $stubs[] = $this->getCannotUpdateExceptionStub($entity);
-            $stubs[] = $this->getCannotUpdatePositionExceptionStub($entity);
-            $stubs[] = $this->getInvalidIdExceptionStub($entity);
-            $stubs[] = $this->getInvalidBulkIdExceptionStub($entity);
-
-            // Exceptions conditionnelles
-            if ($this->hasActiveProperty($entity)) {
-                $stubs[] = $this->getCannotToggleExceptionStub($entity);
-            }
-
-            // Exception d'image si l'entité possède des images
-            if ($this->hasImageProperty($entity)) {
-                $stubs[] = $this->getCannotDeleteImageExceptionStub($entity);
-            }
+        // Exception pour Custom Product (si hasCustomProduct est vrai)
+        if ($this->hasCustomProduct()) {
+            $stubs[] = $this->getCannotSaveCustomProductFieldExceptionStub();
         }
 
         return $stubs;
@@ -64,6 +67,22 @@ class Exception implements ModuleSubInterface
     }
 
     /**
+     * Vérifie s'il y a au moins un feature avec pageType = "product"
+     */
+    private function hasCustomProduct(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Créer un stub d'exception avec les paramètres communs
      */
     private function createExceptionStub(array $entity, string $exceptionType, string $nameSuffix = ''): Stub
@@ -84,6 +103,28 @@ class Exception implements ModuleSubInterface
 
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
+        return $stub;
+    }
+
+    /**
+     * Créer un stub d'exception pour Custom Product
+     */
+    public function getCannotSaveCustomProductFieldExceptionStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom(base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Exception/CannotSaveCustomProductFieldException.stub');
+        $stub->setTo($this->getModulePath());
+        $stub->setName('CannotSaveCustomProductFieldException');
+        $stub->setExt('php');
+
+        $stub->setReplaces([
+            'AuthorName' => Str::ucfirst($this->query->getAuthorName()),
+            'ModuleName' => Str::ucfirst($this->query->getModuleName()),
+        ]);
+
+        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setCanGenerate($this->hasCustomProduct());
 
         return $stub;
     }
