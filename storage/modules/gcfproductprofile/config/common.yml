@@ -1,0 +1,11 @@
+services:
+  # REPOSITORY
+  
+
+  {{ if hasCustomProduct }}
+  @dilios.product.repository.gcfproductprofile_product_custom:
+    class: Dilios\Gcfproductprofile\Repository\CustomProductRepository
+    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+    arguments:
+      - Dilios\Gcfproductprofile\Entity\CustomProduct
+  {{ endif }}

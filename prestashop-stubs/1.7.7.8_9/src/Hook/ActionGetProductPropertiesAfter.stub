@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+
+use {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository;
+use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+
+final class ActionGetProductPropertiesAfter extends AbstractHook
+{
+    public function run() {
+        try {
+            /**
+             * @var CustomProductRepository $repo
+             */
+            $repo = $this->getModule()->get('{{ authorName }}.product.repository.{{ moduleName }}_product_custom');
+            $params = $this->getParams();
+            $product = $params['product'];
+
+            $productId = isset($product['id_product']) ? (int)$product['id_product'] : 0;
+
+            $data = $repo->findByProductId(
+                $this->getContext()->language->id,
+                $productId
+            );
+
+            if ($data) {
+                $product['custom_{{ moduleName }}'] = $data;
+                $params['product'] = $product;
+            }
+
+        } catch (\Exception $e) {
+
+        }
+    }
+}

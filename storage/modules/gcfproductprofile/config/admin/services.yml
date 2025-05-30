@@ -1,0 +1,35 @@
+imports:
+  - { resource: ../common.yml }
+  
+
+services:
+  _defaults:
+    public: true
+
+  {{ if hasCustomProduct }}
+  Dilios\Gcfproductprofile\Form\Modifier\ProductFormModifier:
+    autowire: true
+    class: Dilios\Gcfproductprofile\Form\Modifier\ProductFormModifier
+    arguments:
+      $formBuilderModifier: '@form.form_builder_modifier'
+      $productRepository: '@dilios.product.repository.gcfproductprofile_product_custom'
+
+  Dilios\Gcfproductprofile\Form\Type\CustomProductTabType:
+    class: Dilios\Gcfproductprofile\Form\Type\CustomProductTabType
+    parent: 'form.type.translatable.aware'
+    public: true
+    arguments:
+      - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
+    tags:
+      - { name: form.type }
+
+  dilios.product.command_handler.bulk_gcfproductprofile_delete_handler:
+    class: Dilios\Gcfproductprofile\Domain\Custom\Product\CommandHandler\CustomProductCommandHandler
+    arguments:
+      - '@dilios.product.repository.gcfproductprofile_product_custom'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: Dilios\Gcfproductprofile\Domain\Custom\Product\Command\CustomProductCommand
+  {{ endif }}
+

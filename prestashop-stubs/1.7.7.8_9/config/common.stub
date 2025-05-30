@@ -1,3 +1,11 @@
 services:
   # REPOSITORY
   {{ repositories }}
+
+  {{ if hasCustomProduct }}
+  @{{ authorName }}.product.repository.{{ moduleName }}_product_custom:
+    class: {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository
+    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
+    arguments:
+      - {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct
+  {{ endif }}
