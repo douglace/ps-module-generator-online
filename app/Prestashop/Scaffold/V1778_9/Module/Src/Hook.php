@@ -152,7 +152,9 @@ class Hook implements ModuleSubInterface
 
     public function getConditions(): array
     {
-        return [];
+        return [
+            'hasCustomProduct' => $this->hasCustomProduct(),
+        ];
     }
 
     public function getHookConditions(): array
@@ -163,6 +165,22 @@ class Hook implements ModuleSubInterface
     public function canGenerate(): bool
     {
         return true;
+    }
+
+    /**
+     * Vérifie s'il y a au moins un feature avec pageType = "product"
+     */
+    private function hasCustomProduct(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function buildHooks(): string

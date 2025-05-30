@@ -3,6 +3,12 @@
 namespace Dilios\Gcfproductprofile;
 
 use Dilios\Gcfproductprofile\Hook\AbstractHook;
+use Dilios\Gcfproductprofile\Hook\ActionAfterUpdateProductFormHandler;
+use Dilios\Gcfproductprofile\Hook\ActionGetProductPropertiesAfter;
+use Dilios\Gcfproductprofile\Hook\ActionProductFormBuilderModifier;
+use Dilios\Gcfproductprofile\Hook\ActionProductGridFilterFormModifier;
+use Dilios\Gcfproductprofile\Hook\ActionProductGridQueryBuilderModifier;
+use Dilios\Gcfproductprofile\Hook\ActionProductGridDefinitionModifier;
 
 use Module;
 
@@ -13,7 +19,13 @@ class HookDispatcher
      * @var AbstractHook[]
      */
     public const HOOK_CLASSES = [
-        
+        ActionGetProductPropertiesAfter::class,
+        ActionProductFormBuilderModifier::class,
+        ActionAfterUpdateProductFormHandler::class,
+        ActionProductGridFilterFormModifier::class,
+        ActionProductGridQueryBuilderModifier::class,
+        ActionProductGridDefinitionModifier::class,
+
     ];
 
     /**

@@ -41,6 +41,7 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\CustomProductEntity;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Modifier\ProductFormModifier;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\CustomProductTabType;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook\CustomProductHook;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Repository\CustomProductRepository;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Hook as TemplateHook;
 use App\Prestashop\Stub;
 
@@ -85,6 +86,7 @@ class Main implements MainScaffoldInterface
         ProductFormModifier::class,
         CustomProductTabType::class,
         CustomProductHook::class,
+        CustomProductRepository::class,
     ];
 
     public function __construct(private Query $query) {}

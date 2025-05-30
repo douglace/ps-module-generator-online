@@ -85,6 +85,7 @@ class CustomProductTabType extends TranslatorAwareType
             ],
             'label' => $this->trans('Description', 'Modules.Gcfproductprofile.Admin')
         ]);
+
     }
 
     /**
@@ -97,6 +98,7 @@ class CustomProductTabType extends TranslatorAwareType
         $resolver
             ->setDefaults([
                 'label' => $this->trans('Gcfproductprofile custom tab', 'Modules.Gcfproductprofile.Admin'),
-            ]);
+            ])
+        ;
     }
 }

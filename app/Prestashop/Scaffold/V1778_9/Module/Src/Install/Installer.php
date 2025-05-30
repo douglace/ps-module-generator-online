@@ -149,6 +149,61 @@ class Installer implements ModuleSubInterface
             }
         }
 
+        // Tables custom product
+        if ($this->hasCustomProduct()) {
+            $customProductTableName = "custom_product_{$moduleName}";
+            $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$customProductTableName}` (\n";
+            $queries .= "    `id` INT(11) AUTO_INCREMENT NOT NULL,\n";
+            $queries .= "    `id_product` INT(11) NOT NULL,\n";
+
+            // Ajouter les champs des features produit (non multilingues)
+            $productFeatures = $this->getProductFeatures();
+            foreach ($productFeatures as $feature) {
+                if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                    continue;
+                }
+
+                foreach ($feature['fields'] as $field) {
+                    if (isset($field['isLangField']) && $field['isLangField']) {
+                        continue; // Champs multilingues dans la table _lang
+                    }
+                    $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
+                    $queries .= "    `{$field['name']}` {$type} NULL,\n";
+                }
+            }
+
+            $queries .= "    `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
+            $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
+            $queries .= "    PRIMARY KEY (`id`),\n";
+            $queries .= "    KEY `id_product` (`id_product`)\n";
+            $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+
+            // Table custom product lang si nécessaire
+            if ($this->hasLangFields()) {
+                $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$customProductTableName}_lang` (\n";
+                $queries .= "    `id_custom_product` INT(11) NOT NULL,\n";
+                $queries .= "    `id_lang` INT(11) NOT NULL,\n";
+
+                // Ajouter les champs multilingues des features produit
+                foreach ($productFeatures as $feature) {
+                    if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                        continue;
+                    }
+
+                    foreach ($feature['fields'] as $field) {
+                        if (!isset($field['isLangField']) || !$field['isLangField']) {
+                            continue; // Seulement les champs multilingues
+                        }
+                        $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
+                        $queries .= "    `{$field['name']}` {$type} NULL,\n";
+                    }
+                }
+
+                $queries .= "    PRIMARY KEY (`id_custom_product`, `id_lang`)\n";
+                $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+            }
+        }
+
         $tables = $this->query->getTables();
 
         if (!empty($tables)) {
@@ -208,6 +263,19 @@ class Installer implements ModuleSubInterface
             }
         }
 
+        // Suppression des tables custom product
+        if ($this->hasCustomProduct()) {
+            $customProductTableName = "custom_product_{$moduleName}";
+
+            // Supprimer d'abord la table _lang si elle existe
+            if ($this->hasLangFields()) {
+                $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$customProductTableName}_lang`\";\n";
+            }
+
+            // Puis supprimer la table principale
+            $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$customProductTableName}`\";\n";
+        }
+
         $tables = $this->query->getTables();
 
         if (!empty($tables)) {
@@ -226,11 +294,69 @@ class Installer implements ModuleSubInterface
         return [
             'hasAdminController' => $this->query->hasAdminController(),
             'hasDatabase' => $this->query->hasDatabase(),
+            'hasCustomProduct' => $this->hasCustomProduct(),
         ];
     }
 
     public function getDatabaseConditions(): array
     {
-        return [];
+        return [
+            'hasCustomProduct' => $this->hasCustomProduct(),
+        ];
+    }
+
+    /**
+     * Vérifie s'il y a au moins un feature avec pageType = "product"
+     */
+    private function hasCustomProduct(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a des champs multilingues dans les features produit
+     */
+    private function hasLangFields(): bool
+    {
+        $features = $this->getProductFeatures();
+
+        foreach ($features as $feature) {
+            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                continue;
+            }
+
+            foreach ($feature['fields'] as $field) {
+                if (isset($field['isLangField']) && $field['isLangField']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Récupère toutes les features avec pageType = "product"
+     */
+    private function getProductFeatures(): array
+    {
+        $features = $this->query->getFeatures();
+        $productFeatures = [];
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                $productFeatures[] = $feature;
+            }
+        }
+
+        return $productFeatures;
     }
 }

@@ -46,7 +46,6 @@ class Installer
     public function registerHooks(): bool
     {
         return $this->module->registerHook([
-
             'actionGetProductPropertiesAfter',
             'actionProductFormBuilderModifier',
             'actionAfterUpdateProductFormHandler',
