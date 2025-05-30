@@ -56,6 +56,7 @@ class CustomProductTabType implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'moduleName' => $moduleName,
+            'tabName' => $this->getTabName(),
             'fields' => $this->generateFormFields(),
             'imports' => $this->generateImports(),
         ];
@@ -403,6 +404,22 @@ class CustomProductTabType implements ModuleSubInterface
         }
 
         return false;
+    }
+
+    /**
+     * Récupère le nom de la feature avec pageType = "product" pour le nom de l'onglet
+     */
+    private function getTabName(): string
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return $feature['name'] ?? 'Custom Product';
+            }
+        }
+
+        return 'Custom Product';
     }
 
     public function canGenerate(): bool

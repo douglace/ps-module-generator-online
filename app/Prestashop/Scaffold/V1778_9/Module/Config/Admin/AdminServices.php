@@ -72,6 +72,7 @@ class AdminServices implements ModuleSubInterface
             // Déterminer les conditions en fonction des champs de l'entité
             $hasPosition = $this->entityHasField($entity, 'position');
             $canActive = $this->entityHasField($entity, 'active');
+            $useLang = $this->entityUsesLang($entity);
 
             $stubs[] = $this->getEntityStub(
                 $entityName,
@@ -86,6 +87,8 @@ class AdminServices implements ModuleSubInterface
                     'hasImage' => true,
                     'hasPosition' => $hasPosition,
                     'canActive' => $canActive,
+                    'useLang' => $useLang,
+                    'hasController' => true,
                 ],
                 true
             );
@@ -121,8 +124,17 @@ class AdminServices implements ModuleSubInterface
 
     public function getReplaces(): array
     {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $authorName = Str::lower($this->query->getAuthorName());
+        $moduleName = Str::lower($this->query->getModuleName());
+
         return [
             "entities" => $this->buildEntities(),
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'authorName' => $authorName,
+            'moduleName' => $moduleName,
         ];
     }
 
@@ -130,6 +142,7 @@ class AdminServices implements ModuleSubInterface
     {
         return [
             'hasCustomProduct' => $this->hasCustomProduct(),
+            'useCustomProductLang' => $this->hasCustomProductLang(),
         ];
     }
 
@@ -188,6 +201,57 @@ class AdminServices implements ModuleSubInterface
 
         foreach ($features as $feature) {
             if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a des champs multilingues dans les features avec pageType = "product"
+     *
+     * @return bool
+     */
+    private function hasCustomProductLang(): bool
+    {
+        $features = $this->query->getFeatures();
+
+        foreach ($features as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                if (isset($feature['fields']) && is_array($feature['fields'])) {
+                    foreach ($feature['fields'] as $field) {
+                        if (isset($field['isLangField']) && $field['isLangField'] === true) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie si une entité utilise des champs multilingues
+     *
+     * @param array $entity
+     * @return bool
+     */
+    private function entityUsesLang(array $entity): bool
+    {
+        // Vérifier le flag global isMultilang de l'entité
+        if (isset($entity['isMultilang']) && $entity['isMultilang'] === true) {
+            return true;
+        }
+
+        // Vérifier si des champs spécifiques sont multilingues
+        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+            return false;
+        }
+
+        foreach ($entity['fields'] as $field) {
+            if (isset($field['isMultilang']) && $field['isMultilang'] === true) {
                 return true;
             }
         }

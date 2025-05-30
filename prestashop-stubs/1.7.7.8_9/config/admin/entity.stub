@@ -122,7 +122,9 @@ services:
   {{ moduleName }}.{{ entityName }}.command.handler.add_{{ entityName }}:
     class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Add{{ EntityName }}CommandHandler'
     arguments:
+      {{ if useLang }}
       - '@prestashop.core.admin.lang.repository'
+      {{ endif }}
       - '@{{ moduleName }}.{{ entityName }}.repository'
       - '@doctrine.orm.default_entity_manager'
     tags:
@@ -131,7 +133,9 @@ services:
   {{ moduleName }}.{{ entityName }}.command.handler.edit_{{ entityName }}:
     class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Edit{{ EntityName }}CommandHandler'
     arguments:
+      {{ if useLang }}
       - '@prestashop.core.admin.lang.repository'
+      {{ endif }}
       - '@{{ moduleName }}.{{ entityName }}.repository'
       - '@doctrine.orm.default_entity_manager'
     tags:

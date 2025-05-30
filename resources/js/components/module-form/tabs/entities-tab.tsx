@@ -36,6 +36,7 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                 id: uuidv4(),
                 name: "",
                 isMultilang: false,
+                isMultistore: false,
                 hasMainImage: false,
                 hasSortPosition: false,
                 fields: [],
@@ -149,7 +150,28 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                                         />
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <FormField
+                                            control={control}
+                                            name={`entities.${index}.isMultistore`}
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Entité multiboutique</FormLabel>
+                                                        <FormDescription>
+                                                            L'entité gérera les données pour plusieurs boutiques
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+
                                         <FormField
                                             control={control}
                                             name={`entities.${index}.hasMainImage`}

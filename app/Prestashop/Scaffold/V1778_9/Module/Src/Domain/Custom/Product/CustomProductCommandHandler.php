@@ -68,7 +68,9 @@ class CustomProductCommandHandler implements ModuleSubInterface
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
+            'useLang' => $this->hasMultilingualFields(),
             'fieldSets' => $this->generateFieldSets(),
+            'buildLang' => $this->generateBuildLang(),
         ];
     }
 
@@ -84,7 +86,8 @@ class CustomProductCommandHandler implements ModuleSubInterface
     }
 
     /**
-     * Génère les appels de setters pour tous les champs des features avec pageType = "product"
+     * Génère les appels de setters pour les champs normaux (non-multilingues) 
+     * des features avec pageType = "product"
      */
     private function generateFieldSets(): string
     {
@@ -97,6 +100,11 @@ class CustomProductCommandHandler implements ModuleSubInterface
             }
 
             foreach ($feature['fields'] as $field) {
+                // Ne traiter que les champs non-multilingues
+                if (isset($field['isLangField']) && $field['isLangField'] === true) {
+                    continue;
+                }
+
                 $fieldName = Str::camel($field['name']);
                 $FieldName = Str::ucfirst($fieldName);
 
@@ -109,6 +117,62 @@ class CustomProductCommandHandler implements ModuleSubInterface
         }
 
         return $fieldSets;
+    }
+
+    /**
+     * Génère les appels de setters pour les champs multilingues 
+     * des features avec pageType = "product"
+     */
+    private function generateBuildLang(): string
+    {
+        $buildLang = "";
+        $features = $this->getProductFeatures();
+
+        foreach ($features as $feature) {
+            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                continue;
+            }
+
+            foreach ($feature['fields'] as $field) {
+                // Ne traiter que les champs multilingues
+                if (!isset($field['isLangField']) || $field['isLangField'] !== true) {
+                    continue;
+                }
+
+                $fieldName = Str::camel($field['name']);
+                $FieldName = Str::ucfirst($fieldName);
+
+                if (!empty($buildLang)) {
+                    $buildLang .= "\n                ";
+                }
+
+                $buildLang .= "\$customProductLang->set{$FieldName}(\$command->get{$FieldName}()[\$language->getId()] ?? '');";
+            }
+        }
+
+        return $buildLang;
+    }
+
+    /**
+     * Vérifie s'il y a des champs multilingues dans les features avec pageType = "product"
+     */
+    private function hasMultilingualFields(): bool
+    {
+        $features = $this->getProductFeatures();
+
+        foreach ($features as $feature) {
+            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                continue;
+            }
+
+            foreach ($feature['fields'] as $field) {
+                if (isset($field['isLangField']) && $field['isLangField'] === true) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

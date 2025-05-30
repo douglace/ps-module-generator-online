@@ -64,8 +64,32 @@ final class ProductFormModifier
     ): void {
         $idValue = $productId ? $productId->getValue() : null;
 
-        $data = $this->productRepository->findOneBy(['productId' => $idValue]);
-        $this->modifyCustomTab($productFormBuilder, $data);
+        $entity = $this->productRepository->findOneBy(['productId' => $idValue]);
+        if ($entity)
+            $entity->getCustomProductLangs()->initialize();
+
+        $this->modifyCustomTab($productFormBuilder, $this->formatData($entity));
+    }
+
+    public function formatData($entity)
+    {
+        if (!$entity) return [];
+        $newData = [];
+        //$newData['leger'] = $entity->getLeger();
+        $newData['fruite'] = $entity->getFruite();
+        $newData['frais'] = $entity->getFrais();
+        $newData['leger'] = $entity->getLeger();
+        $newData['sec'] = $entity->getSec();
+        // Champ multilingue : title
+        foreach ($entity->getCustomProductLangs() as $langEntity) {
+            $newData['title'][$langEntity->getLang()->getId()] = $langEntity->getTitle();
+        }
+        // Champ multilingue : description
+        foreach ($entity->getCustomProductLangs() as $langEntity) {
+            $newData['description'][$langEntity->getLang()->getId()] = $langEntity->getDescription();
+        }
+
+        return $newData;
     }
 
 

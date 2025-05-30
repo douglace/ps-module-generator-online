@@ -16,7 +16,7 @@ class CustomProductGcfproductprofileLang
     /**
      * @ORM\Id
      * @ORM\ManyToOne(targetEntity="Dilios\Gcfproductprofile\Entity\CustomProductGcfproductprofile", inversedBy="customProductLangs")
-     * @ORM\JoinColumn(name="id_custom_product_gcfproductprofile", referencedColumnName="id", nullable=false)
+     * @ORM\JoinColumn(name="id_custom_product", referencedColumnName="id", nullable=false)
      */
     private $customProduct;
 

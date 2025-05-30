@@ -25,12 +25,12 @@ final class ActionAfterUpdateProductFormHandler extends AbstractHook
         $productId = new ProductId($form_data['id']);
         $command = new CustomProductCommand();
         $command->setProductId($productId);
-        $command->setFruite($data['fruite'] ?? null);
-        $command->setFrais($data['frais'] ?? null);
-        $command->setLeger($data['leger'] ?? null);
-        $command->setSec($data['sec'] ?? null);
-        $command->setTitle($data['title'] ?? null);
-        $command->setDescription($data['description'] ?? null);
+        $command->setFruite(!empty($data['fruite']) ? (int)$data['fruite'] : null ?? null);
+        $command->setFrais(!empty($data['frais']) ? (int)$data['frais'] : null ?? null);
+        $command->setLeger(!empty($data['leger']) ? (int)$data['leger'] : null ?? null);
+        $command->setSec(!empty($data['sec']) ? (int)$data['sec'] : null ?? null);
+        $command->setTitle(!empty($data['title']) ? (array)$data['title'] : null ?? null);
+        $command->setDescription(!empty($data['description']) ? (array)$data['description'] : null ?? null);
 
         /**
          * @var CommandBusInterface $bus

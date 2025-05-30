@@ -28,6 +28,7 @@ export const entitySchema = z.object({
     id: z.string(),
     name: z.string().min(1, "Le nom de l'entité est requis"),
     isMultilang: z.boolean().default(false),
+    isMultistore: z.boolean().default(false),
     hasMainImage: z.boolean().optional(),
     hasSortPosition: z.boolean().optional(),
     fields: z.array(entityFieldSchema).default([]),
@@ -71,6 +72,7 @@ export const featureSchema = z.object({
     id: z.string(),
     name: z.string().min(1, "Le nom de la feature est requis"),
     pageType: z.enum(pageTypes),
+    isMultistore: z.boolean().default(false),
     fields: z.array(featureFieldSchema).default([]),
 })
 

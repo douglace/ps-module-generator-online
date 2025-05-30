@@ -70,7 +70,7 @@ class CustomProductTabType extends TranslatorAwareType
 
         $resolver
             ->setDefaults([
-                'label' => $this->trans('{{ ModuleName }} custom tab', 'Modules.{{ ModuleName }}.Admin'),
+                'label' => $this->trans('{{ tabName }}', 'Modules.{{ ModuleName }}.Admin'),
             ])
         ;
     }

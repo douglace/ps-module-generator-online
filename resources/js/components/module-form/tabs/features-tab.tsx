@@ -29,6 +29,7 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
             id: uuidv4(),
             name: `feature_${features.length + 1}`,
             pageType: "product",
+            isMultistore: false,
             fields: [],
         }
 
@@ -57,6 +58,14 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
         setValue(
             "features",
             features.map((feature) => (feature.id === id ? { ...feature, pageType } : feature))
+        )
+    }
+
+    // Fonction pour mettre à jour le statut multiboutique d'une feature
+    const updateFeatureMultistore = (id: string, isMultistore: boolean) => {
+        setValue(
+            "features",
+            features.map((feature) => (feature.id === id ? { ...feature, isMultistore } : feature))
         )
     }
 
@@ -240,6 +249,24 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                                                 </SelectContent>
                                             </Select>
                                         </div>
+                                    </div>
+
+                                    <div className="mb-4">
+                                        <div className="flex items-center space-x-2">
+                                            <Checkbox
+                                                id={`feature-multistore-${feature.id}`}
+                                                checked={feature.isMultistore || false}
+                                                onCheckedChange={(checked) =>
+                                                    updateFeatureMultistore(feature.id, checked as boolean)
+                                                }
+                                            />
+                                            <Label htmlFor={`feature-multistore-${feature.id}`} className="text-sm">
+                                                Feature multiboutique
+                                            </Label>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            La feature gérera les données pour plusieurs boutiques
+                                        </p>
                                     </div>
 
                                     <div className="space-y-4">

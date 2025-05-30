@@ -22,9 +22,12 @@ services:
     tags:
       - { name: form.type }
 
-  dilios.product.command_handler.bulk_gcfproductprofile_delete_handler:
+  dilios.product.command_handler.bulk_gcfproductprofile_save_handler:
     class: Dilios\Gcfproductprofile\Domain\Custom\Product\CommandHandler\CustomProductCommandHandler
     arguments:
+
+      - '@prestashop.core.admin.lang.repository'
+
       - '@dilios.product.repository.gcfproductprofile_product_custom'
       - '@doctrine.orm.default_entity_manager'
     tags:

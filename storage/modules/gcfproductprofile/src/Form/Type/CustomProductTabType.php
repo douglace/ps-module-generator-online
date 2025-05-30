@@ -97,7 +97,7 @@ class CustomProductTabType extends TranslatorAwareType
 
         $resolver
             ->setDefaults([
-                'label' => $this->trans('Gcfproductprofile custom tab', 'Modules.Gcfproductprofile.Admin'),
+                'label' => $this->trans('Profile', 'Modules.Gcfproductprofile.Admin'),
             ])
         ;
     }

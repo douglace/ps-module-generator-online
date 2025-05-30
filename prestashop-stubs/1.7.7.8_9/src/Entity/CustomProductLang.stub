@@ -16,7 +16,7 @@ class CustomProduct{{ ModuleName }}Lang
     /**
      * @ORM\Id
      * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}", inversedBy="customProductLangs")
-     * @ORM\JoinColumn(name="id_custom_product_{{ moduleNameSnake }}", referencedColumnName="id", nullable=false)
+     * @ORM\JoinColumn(name="id_custom_product", referencedColumnName="id", nullable=false)
      */
     private $customProduct;
 

@@ -23,9 +23,12 @@ services:
     tags:
       - { name: form.type }
 
-  {{ authorName }}.product.command_handler.bulk_{{ moduleName }}_delete_handler:
+  {{ authorName }}.product.command_handler.bulk_{{ moduleName }}_save_handler:
     class: {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler\CustomProductCommandHandler
     arguments:
+      {{ if useLang }}
+      - '@prestashop.core.admin.lang.repository'
+      {{ endif }}
       - '@{{ authorName }}.product.repository.{{ moduleName }}_product_custom'
       - '@doctrine.orm.default_entity_manager'
     tags:

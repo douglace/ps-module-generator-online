@@ -135,11 +135,42 @@ class CustomProductHook implements ModuleSubInterface
                 $fieldName = Str::camel($field['name']);
                 $FieldName = Str::ucfirst($fieldName);
 
-                $assignments[] = "\$command->set{$FieldName}(\$data['{$fieldName}'] ?? null);";
+                // Déterminer le cast approprié selon le type et si c'est multilingue
+                $castValue = $this->getCastValue($field, "\$data['{$fieldName}']");
+
+                $assignments[] = "\$command->set{$FieldName}({$castValue} ?? null);";
             }
         }
 
         return implode("\n        ", $assignments);
+    }
+
+    /**
+     * Retourne la valeur avec le cast approprié selon le type et si c'est multilingue
+     */
+    private function getCastValue(array $field, string $value): string
+    {
+        $type = $field['type'] ?? 'string';
+        $isLangField = isset($field['isLangField']) && $field['isLangField'] === true;
+
+        // Si c'est un champ multilingue, utiliser le cast array
+        if ($isLangField) {
+            return "!empty({$value}) ? (array){$value} : null";
+        }
+
+        // Sinon, utiliser le cast selon le type
+        switch ($type) {
+            case 'integer':
+                return "!empty({$value}) ? (int){$value} : null";
+            case 'decimal':
+            case 'float':
+                return "!empty({$value}) ? (float){$value} : null";
+            case 'boolean':
+                return "!empty({$value}) ? (bool){$value} : null";
+            case 'string':
+            default:
+                return "!empty({$value}) ? (string){$value} : null";
+        }
     }
 
     /**
