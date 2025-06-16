@@ -7,8 +7,21 @@ export const fieldTypes = [
     "decimal",
     "string",
     "text",
+    "html",
     "enum",
     "boolean",
+] as const
+
+// Types de champs pour les controllers de configuration
+export const configFieldTypes = [
+    "string",
+    "text", 
+    "html",
+    "integer",
+    "decimal",
+    "enum",
+    "boolean",
+    "image",
 ] as const
 
 // Schéma pour un champ d'entité
@@ -76,12 +89,24 @@ export const featureSchema = z.object({
     fields: z.array(featureFieldSchema).default([]),
 })
 
+// Schéma pour un champ de configuration
+export const configFieldSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom du champ est requis"),
+    type: z.enum(configFieldTypes),
+    isMultilang: z.boolean().default(false),
+    isMultistore: z.boolean().default(false),
+    enumValues: z.string().optional(),
+})
+
 // Schéma pour un controller admin
 export const adminControllerSchema = z.object({
     id: z.string(),
     name: z.string().min(1, "Le nom du controller est requis"),
     linkedToEntity: z.boolean().default(false),
     entityId: z.string().optional(),
+    isConfigController: z.boolean().default(false),
+    configFields: z.array(configFieldSchema).default([]),
 })
 
 // Schéma pour un controller front
@@ -141,6 +166,7 @@ export type EntityField = z.infer<typeof entityFieldSchema>
 export type Entity = z.infer<typeof entitySchema>
 export type TableField = z.infer<typeof tableFieldSchema>
 export type Table = z.infer<typeof tableSchema>
+export type ConfigField = z.infer<typeof configFieldSchema>
 export type AdminController = z.infer<typeof adminControllerSchema>
 export type FrontController = z.infer<typeof frontControllerSchema>
 export type Hook = z.infer<typeof hookSchema>

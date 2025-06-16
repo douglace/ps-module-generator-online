@@ -3,7 +3,6 @@
 namespace Dilios\Gcblog;
 
 use Dilios\Gcblog\Hook\AbstractHook;
-
 use Module;
 
 class HookDispatcher
@@ -13,7 +12,6 @@ class HookDispatcher
      * @var AbstractHook[]
      */
     public const HOOK_CLASSES = [
-        
     ];
 
     /**

@@ -1,0 +1,15 @@
+{
+    "name": "dilios/lgcfconfiguration",
+    "autoload": {
+        "psr-4": {
+            "Dilios\\Lgcfconfiguration\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "dilios",
+            "email": "153075751+dilios@users.noreply.github.com"
+        }
+    ],
+    "require": {}
+}

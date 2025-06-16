@@ -12,3 +12,4 @@ services:
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
       - Dilios\Gcblog\Entity\GcblogArticle
+

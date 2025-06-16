@@ -2,6 +2,7 @@ import { Control, UseFormSetValue } from "react-hook-form"
 import { v4 as uuidv4 } from "uuid"
 import { PlusCircle, X } from "lucide-react"
 import { AdminController, Entity, FrontController, ModuleFormValues } from "./schema"
+import { ConfigFieldForm } from "./config-field-form"
 import { Button } from "@/components/ui/button"
 import {
     FormControl,
@@ -20,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { ucfirst } from "@/lib/utils"
 
 type ControllerType = "admin" | "front"
 
@@ -46,14 +48,20 @@ export function ControllerForm({
 
     // Fonction pour ajouter un nouveau controller
     const addController = () => {
+        const newController = {
+            id: uuidv4(),
+            name: "",
+            linkedToEntity: false,
+            entityId: undefined,
+            ...(type === "admin" && {
+                isConfigController: false,
+                configFields: [],
+            }),
+        }
+
         setValue(controllerKey, [
             ...(controllers as any),
-            {
-                id: uuidv4(),
-                name: "",
-                linkedToEntity: false,
-                entityId: undefined,
-            },
+            newController,
         ])
     }
 
@@ -62,6 +70,35 @@ export function ControllerForm({
         const updatedControllers = [...controllers]
         updatedControllers.splice(index, 1)
         setValue(controllerKey, updatedControllers as any)
+    }
+
+    // Fonction pour formater le nom du controller selon le type
+    const formatControllerName = (value: string) => {
+        if (type === "admin") {
+            // Pour les controllers admin, ajouter le préfixe "Admin" et le suffixe "Controller"
+            let cleanValue = value
+                .replace(/^Admin/, '') // Supprimer le préfixe s'il existe déjà
+                .replace(/Controller$/, '') // Supprimer le suffixe s'il existe déjà
+                .trim()
+
+            return cleanValue ? `Admin${ucfirst(cleanValue)}Controller` : ""
+        }
+        return value
+    }
+
+    // Fonction pour extraire le nom de base (sans préfixe/suffixe) pour l'affichage
+    const getDisplayValue = (value: string) => {
+        if (type === "admin" && value) {
+            return value
+                .replace(/^Admin/, '')
+                .replace(/Controller$/, '')
+        }
+        return value
+    }
+
+    // Placeholder selon le type de controller
+    const getPlaceholder = () => {
+        return type === "admin" ? "MonController (sera formaté en AdminMonControllerController)" : "MonController"
     }
 
     return (
@@ -122,33 +159,105 @@ export function ControllerForm({
                                     <FormItem>
                                         <FormLabel>Nom du controller</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="MonController" {...field} />
+                                            <Input
+                                                placeholder={getPlaceholder()}
+                                                value={getDisplayValue(field.value || "")}
+                                                onChange={(e) => {
+                                                    const formattedValue = formatControllerName(e.target.value)
+                                                    field.onChange(formattedValue)
+                                                }}
+                                            />
                                         </FormControl>
+                                        {type === "admin" && field.value && (
+                                            <FormDescription>
+                                                Nom final: <strong>{field.value}</strong>
+                                            </FormDescription>
+                                        )}
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
 
-                            <FormField
-                                control={control}
-                                name={`${controllerKey}.${index}.linkedToEntity`}
-                                render={({ field }) => (
-                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                                        <FormControl>
-                                            <Checkbox
-                                                checked={field.value}
-                                                onCheckedChange={field.onChange}
-                                            />
-                                        </FormControl>
-                                        <div className="space-y-1 leading-none">
-                                            <FormLabel>Lié à une entité</FormLabel>
-                                            <FormDescription>
-                                                Ce controller sera associé à une entité spécifique
-                                            </FormDescription>
-                                        </div>
-                                    </FormItem>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <FormField
+                                    control={control}
+                                    name={`${controllerKey}.${index}.linkedToEntity`}
+                                    render={({ field }) => {
+                                        const isConfigController = type === "admin" && (controller as AdminController).isConfigController
+                                        
+                                        return (
+                                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                <FormControl>
+                                                    <Checkbox
+                                                        checked={field.value}
+                                                        disabled={isConfigController}
+                                                        onCheckedChange={(checked) => {
+                                                            field.onChange(checked)
+                                                            // Si on coche "lié à une entité" et que c'est un admin controller,
+                                                            // on décoche automatiquement "controller de configuration"
+                                                            if (checked && type === "admin") {
+                                                                setValue(`adminControllers.${index}.isConfigController` as any, false)
+                                                            }
+                                                        }}
+                                                    />
+                                                </FormControl>
+                                                <div className="space-y-1 leading-none">
+                                                    <FormLabel className={isConfigController ? "text-muted-foreground" : ""}>
+                                                        Lié à une entité
+                                                    </FormLabel>
+                                                    <FormDescription>
+                                                        {isConfigController 
+                                                            ? "Non disponible pour les controllers de configuration"
+                                                            : "Ce controller sera associé à une entité spécifique"
+                                                        }
+                                                    </FormDescription>
+                                                </div>
+                                            </FormItem>
+                                        )
+                                    }}
+                                />
+
+                                {type === "admin" && (
+                                    <FormField
+                                        control={control}
+                                        name={`adminControllers.${index}.isConfigController` as any}
+                                        render={({ field }) => {
+                                            const isLinkedToEntity = controller.linkedToEntity
+                                            
+                                            return (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            disabled={isLinkedToEntity}
+                                                            onCheckedChange={(checked) => {
+                                                                field.onChange(checked)
+                                                                // Si on coche "controller de configuration",
+                                                                // on décoche automatiquement "lié à une entité"
+                                                                if (checked) {
+                                                                    setValue(`adminControllers.${index}.linkedToEntity` as any, false)
+                                                                    setValue(`adminControllers.${index}.entityId` as any, undefined)
+                                                                }
+                                                            }}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel className={isLinkedToEntity ? "text-muted-foreground" : ""}>
+                                                            Controller de configuration
+                                                        </FormLabel>
+                                                        <FormDescription>
+                                                            {isLinkedToEntity
+                                                                ? "Non disponible pour les controllers liés à une entité"
+                                                                : "Ce controller gérera des champs de configuration"
+                                                            }
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )
+                                        }}
+                                    />
                                 )}
-                            />
+                            </div>
 
                             {controller.linkedToEntity && (
                                 <FormField
@@ -188,10 +297,28 @@ export function ControllerForm({
                                     )}
                                 />
                             )}
+
+                            {type === "admin" && (controller as AdminController).isConfigController && (
+                                <ConfigFieldForm
+                                    control={control}
+                                    controllerIndex={index}
+                                    configFields={(controller as AdminController).configFields || []}
+                                    setValue={setValue}
+                                />
+                            )}
+
+                            {type === "admin" && (controller as AdminController).isConfigController && (
+                                <ConfigFieldForm
+                                    control={control}
+                                    controllerIndex={index}
+                                    configFields={(controller as AdminController).configFields || []}
+                                    setValue={setValue}
+                                />
+                            )}
                         </div>
                     ))}
                 </div>
             )}
         </div>
     )
-} 
+}

@@ -75,7 +75,6 @@ class Installer
     public function registerHooks(): bool
     {
         return $this->module->registerHook([
-
         ]);
     }
 

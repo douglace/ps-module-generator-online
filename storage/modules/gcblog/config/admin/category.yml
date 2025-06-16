@@ -1,7 +1,6 @@
 services:
   _defaults:
     public: true
-
   # GRID
   gcblog.category.grid.definition.factory:
     public: true
@@ -119,6 +118,7 @@ services:
     class: 'Dilios\Gcblog\CommandHandler\AddCategoryCommandHandler'
     arguments:
       - '@prestashop.core.admin.lang.repository'
+
       - '@gcblog.category.repository'
       - '@doctrine.orm.default_entity_manager'
     tags:
@@ -128,6 +128,7 @@ services:
     class: 'Dilios\Gcblog\CommandHandler\EditCategoryCommandHandler'
     arguments:
       - '@prestashop.core.admin.lang.repository'
+
       - '@gcblog.category.repository'
       - '@doctrine.orm.default_entity_manager'
     tags:

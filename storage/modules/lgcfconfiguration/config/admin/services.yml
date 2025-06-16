@@ -1,0 +1,14 @@
+imports:
+  - { resource: ../common.yml }
+
+
+services:
+  _defaults:
+    public: true
+
+      - '@dilios.product.repository.lgcfconfiguration_product_custom'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: Dilios\Lgcfconfiguration\Domain\Custom\Product\Command\CustomProductCommand
+
