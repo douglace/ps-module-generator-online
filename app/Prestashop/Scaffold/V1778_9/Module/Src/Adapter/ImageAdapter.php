@@ -74,6 +74,24 @@ class ImageAdapter implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return true;
+        return $this->hasEntityWithMainImage();
+    }
+
+    /**
+     * Vérifie s'il y a au moins une entité avec hasMainImage = true
+     *
+     * @return bool
+     */
+    private function hasEntityWithMainImage(): bool
+    {
+        $entities = $this->query->getEntities();
+
+        foreach ($entities as $entity) {
+            if (isset($entity['hasMainImage']) && $entity['hasMainImage'] === true) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

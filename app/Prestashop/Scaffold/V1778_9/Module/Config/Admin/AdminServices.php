@@ -131,6 +131,8 @@ class AdminServices implements ModuleSubInterface
 
         return [
             "entities" => $this->buildEntities(),
+            "configServiceControllers" => $this->buildConfigServices(),
+            "customProductServices" => $this->buildCustomProductServices(),
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'authorName' => $authorName,
@@ -188,6 +190,115 @@ class AdminServices implements ModuleSubInterface
         }
 
         return $entities;
+    }
+
+    private function buildConfigServices(): string
+    {
+        if (!$this->query->hasAdminController()) {
+            return "";
+        }
+
+        $services = "";
+        $controllers = $this->query->getAdminControllers();
+
+        foreach ($controllers as $controller) {
+            // Gérer uniquement les contrôleurs de configuration
+            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
+                continue;
+            }
+
+            $moduleName = Str::lower($this->query->getModuleName());
+            $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $controllerName = Str::ucfirst($controller['name']);
+            $controllerNameLower = Str::lower($controller['name']);
+
+            // Ajouter un saut de ligne si ce n'est pas le premier service
+            if (!empty($services)) {
+                $services .= "\n\n";
+            }
+
+            // Service FormType
+            $services .= "{$moduleName}.form.type.{$controllerNameLower}:\n";
+            $services .= "    class: 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}Type'\n";
+            $services .= "    parent: 'form.type.translatable.aware'\n";
+            $services .= "    public: true\n";
+            $services .= "    tags:\n";
+            $services .= "      - { name: form.type }\n\n";
+
+            // Service FormDataProvider
+            $services .= "  {$moduleName}.form.{$controllerNameLower}_form_data_provider:\n";
+            $services .= "    class: 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}FormDataProvider'\n";
+            $services .= "    arguments:\n";
+            $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_data_configuration'\n\n";
+
+            // Service FormDataHandler
+            $services .= "  {$moduleName}.form.{$controllerNameLower}_form_data_handler:\n";
+            $services .= "    class: 'PrestaShop\\PrestaShop\\Core\\Form\\Handler'\n";
+            $services .= "    arguments:\n";
+            $services .= "      - '@form.factory'\n";
+            $services .= "      - '@prestashop.core.hook.dispatcher'\n";
+            $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_form_data_provider'\n";
+            $services .= "      - 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}Type'\n";
+            $services .= "      - '{$controllerName}'\n\n";
+
+            // Service DataConfiguration
+            $services .= "  {$moduleName}.form.{$controllerNameLower}_data_configuration:\n";
+            $services .= "    class: PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}DataConfiguration\n";
+            $services .= "    arguments: ['@prestashop.adapter.legacy.configuration']";
+        }
+
+        return $services;
+    }
+
+    private function buildCustomProductServices(): string
+    {
+        if (!$this->hasCustomProduct()) {
+            return "";
+        }
+
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $authorName = Str::lower($this->query->getAuthorName());
+        $moduleName = Str::lower($this->query->getModuleName());
+        $useLang = $this->hasCustomProductLang();
+
+        $services = "";
+
+        // ProductFormModifier service
+        $services .= "{$AuthorName}\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier:\n";
+        $services .= "    autowire: true\n";
+        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier\n";
+        $services .= "    arguments:\n";
+        $services .= "      \$formBuilderModifier: '@form.form_builder_modifier'\n";
+        $services .= "      \$productRepository: '@{$authorName}.product.repository.{$moduleName}_product_custom'\n\n";
+
+        // CustomProductTabType service
+        $services .= "  {$AuthorName}\\{$ModuleName}\\Form\\Type\\CustomProductTabType:\n";
+        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Type\\CustomProductTabType\n";
+        $services .= "    parent: 'form.type.translatable.aware'\n";
+        $services .= "    public: true\n";
+        $services .= "    arguments:\n";
+        $services .= "      - '@=service(\"prestashop.adapter.data_provider.currency\").getDefaultCurrency()'\n";
+        $services .= "    tags:\n";
+        $services .= "      - { name: form.type }\n\n";
+
+        // CommandHandler service
+        $services .= "  {$authorName}.product.command_handler.bulk_{$moduleName}_save_handler:\n";
+        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Domain\\Custom\\Product\\CommandHandler\\CustomProductCommandHandler\n";
+        $services .= "    arguments:\n";
+
+        // Condition pour useLang
+        if ($useLang) {
+            $services .= "      - '@prestashop.core.admin.lang.repository'\n";
+        }
+
+        $services .= "      - '@{$authorName}.product.repository.{$moduleName}_product_custom'\n";
+        $services .= "      - '@doctrine.orm.default_entity_manager'\n";
+        $services .= "    tags:\n";
+        $services .= "      - name: tactician.handler\n";
+        $services .= "        command: {$AuthorName}\\{$ModuleName}\\Domain\\Custom\\Product\\Command\\CustomProductCommand";
+
+        return $services;
     }
 
     /**

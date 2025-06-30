@@ -62,11 +62,13 @@ class Hook implements ModuleSubInterface
 
     public function getStubs(): array
     {
-        $stubs = [
-            $this->getStub(),
-            $this->getAbstractHookStub()
-        ];
+        $stubs = [];
 
+        // Générer AbstractHook et HookDispatcher seulement s'il y a des hooks ou des features
+        if ($this->hasHooks() || $this->hasFeatures()) {
+            $stubs[] = $this->getStub();
+            $stubs[] = $this->getAbstractHookStub();
+        }
 
         $hooks = $this->query->getHooks();
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
@@ -181,6 +183,24 @@ class Hook implements ModuleSubInterface
         }
 
         return false;
+    }
+
+    /**
+     * Vérifie s'il y a au moins un hook dans la requête
+     */
+    private function hasHooks(): bool
+    {
+        $hooks = $this->query->getHooks();
+        return !empty($hooks);
+    }
+
+    /**
+     * Vérifie s'il y a au moins une feature dans la requête
+     */
+    private function hasFeatures(): bool
+    {
+        $features = $this->query->getFeatures();
+        return !empty($features);
     }
 
     private function buildHooks(): string

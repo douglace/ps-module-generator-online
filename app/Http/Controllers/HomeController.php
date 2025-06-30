@@ -31,16 +31,16 @@ class HomeController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $query->getModuleName() . '.zip"'
         ];
 
-        return redirect()
-            ->back()
-            ->with('success', 'Module generated successfully')
-        ;
-
-        //$prestashop->clear();
-
-        // return response()
-        //     ->download($zipFilePath, $query->getModuleName() . '.zip', $headers)
-        //     ->deleteFileAfterSend(true)
+        // return redirect()
+        //     ->back()
+        //     ->with('success', 'Module generated successfully')
         // ;
+
+        $prestashop->clear();
+
+        return response()
+            ->download($zipFilePath, $query->getModuleName() . '.zip', $headers)
+            ->deleteFileAfterSend(true)
+        ;
     }
 }

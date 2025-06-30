@@ -184,7 +184,7 @@ export function ControllerForm({
                                     name={`${controllerKey}.${index}.linkedToEntity`}
                                     render={({ field }) => {
                                         const isConfigController = type === "admin" && (controller as AdminController).isConfigController
-                                        
+
                                         return (
                                             <FormItem className="flex flex-row items-start space-x-3 space-y-0">
                                                 <FormControl>
@@ -206,7 +206,7 @@ export function ControllerForm({
                                                         Lié à une entité
                                                     </FormLabel>
                                                     <FormDescription>
-                                                        {isConfigController 
+                                                        {isConfigController
                                                             ? "Non disponible pour les controllers de configuration"
                                                             : "Ce controller sera associé à une entité spécifique"
                                                         }
@@ -223,7 +223,7 @@ export function ControllerForm({
                                         name={`adminControllers.${index}.isConfigController` as any}
                                         render={({ field }) => {
                                             const isLinkedToEntity = controller.linkedToEntity
-                                            
+
                                             return (
                                                 <FormItem className="flex flex-row items-start space-x-3 space-y-0">
                                                     <FormControl>
@@ -295,15 +295,6 @@ export function ControllerForm({
                                             <FormMessage />
                                         </FormItem>
                                     )}
-                                />
-                            )}
-
-                            {type === "admin" && (controller as AdminController).isConfigController && (
-                                <ConfigFieldForm
-                                    control={control}
-                                    controllerIndex={index}
-                                    configFields={(controller as AdminController).configFields || []}
-                                    setValue={setValue}
                                 />
                             )}
 

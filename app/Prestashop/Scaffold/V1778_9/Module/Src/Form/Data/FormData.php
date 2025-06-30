@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Data;
+
+use App\Prestashop\Scaffold\V1778_9\ModuleTrait;
+use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
+use App\Prestashop\Stub;
+use Illuminate\Support\Str;
+
+class FormData implements ModuleSubInterface
+{
+    use ModuleTrait;
+
+    public function getStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($this->getName());
+        $stub->setExt('php');
+        $stub->setReplaces($this->getReplaces());
+        $stub->setConditions($this->getConditions());
+        $stub->setCanGenerate($this->canGenerate());
+        return $stub;
+    }
+
+    public function getConfigurationFormDataStub(
+        string $controllerName,
+        array $replaces = [],
+        array $conditions = [],
+        bool $canGenerate = true
+    ): Stub {
+        $stub = new Stub();
+        $stub->setFrom($this->getConfigurationFormDataStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($controllerName . 'FormData');
+        $stub->setExt('php');
+        $stub->setReplaces($replaces);
+        $stub->setConditions($conditions);
+        $stub->setCanGenerate($canGenerate);
+        return $stub;
+    }
+
+    public function getStubs(): array
+    {
+        $stubs = [];
+
+        $controllers = $this->query->getAdminControllers();
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::upper($this->query->getModuleName());
+
+        foreach ($controllers as $controller) {
+            // Générer uniquement pour les contrôleurs de configuration
+            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
+                continue;
+            }
+
+            $controllerName = Str::ucfirst($controller['name']);
+            $controllerNameUpper = Str::upper($controller['name']);
+            $configFields = $controller['configFields'] ?? [];
+
+            $stubs[] = $this->getConfigurationFormDataStub(
+                $controllerName,
+                [
+                    'AuthorName' => $AuthorName,
+                    'ModuleName' => $ModuleName,
+                    'ControllerNameWithoutPrefix' => $controllerName,
+                    'fieldsConstants' => $this->generateFieldsConstants($moduleName, $controllerNameUpper, $configFields),
+                    'fieldsGetConfiguration' => $this->generateFieldsGetConfiguration($moduleName, $controllerNameUpper, $configFields),
+                    'fieldsUpdateConfiguration' => $this->generateFieldsUpdateConfiguration($moduleName, $controllerNameUpper, $configFields),
+                ],
+                [
+                    'hasImageUploader' => $this->hasImageUploader($configFields),
+                ],
+                true
+            );
+        }
+
+        return $stubs;
+    }
+
+    public function getStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Data/FormData.stub';
+    }
+
+    public function getConfigurationFormDataStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Data/ConfigurationFormData.stub';
+    }
+
+    public function getModulePath(): string
+    {
+        return storage_path() . '/modules/' . $this->query->getModuleName() . '/src/Form/Data';
+    }
+
+    public function getName(): string
+    {
+        return 'FormData';
+    }
+
+    public function getReplaces(): array
+    {
+        return [];
+    }
+
+    public function getConditions(): array
+    {
+        return [];
+    }
+
+    public function canGenerate(): bool
+    {
+        return $this->hasConfigurationControllers();
+    }
+
+    /**
+     * Vérifie s'il y a au moins un contrôleur de configuration
+     */
+    private function hasConfigurationControllers(): bool
+    {
+        $controllers = $this->query->getAdminControllers();
+
+        foreach ($controllers as $controller) {
+            if (isset($controller['isConfigController']) && $controller['isConfigController']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a au moins un champ de type image
+     */
+    private function hasImageUploader(array $configFields): bool
+    {
+        foreach ($configFields as $field) {
+            if (isset($field['type']) && $field['type'] === 'image') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Génère les constantes pour les champs de configuration
+     */
+    private function generateFieldsConstants(string $moduleName, string $controllerName, array $configFields): string
+    {
+        $constants = "";
+
+        foreach ($configFields as $field) {
+            $fieldName = Str::upper($field['name']);
+            $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
+
+            $constants .= "    public const {$constantName} = '{$constantName}';\n";
+        }
+
+        return rtrim($constants);
+    }
+
+    /**
+     * Génère le code pour récupérer la configuration
+     */
+    private function generateFieldsGetConfiguration(string $moduleName, string $controllerName, array $configFields): string
+    {
+        $getConfiguration = "";
+
+        foreach ($configFields as $field) {
+            $fieldName = Str::upper($field['name']);
+            $fieldNameCamel = Str::camel($field['name']);
+            $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
+
+            $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
+            $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
+            $getConfiguration .= "        }";
+        }
+
+        return $getConfiguration;
+    }
+
+    /**
+     * Génère le code pour mettre à jour la configuration
+     */
+    private function generateFieldsUpdateConfiguration(string $moduleName, string $controllerName, array $configFields): string
+    {
+        $updateConfiguration = "";
+
+        foreach ($configFields as $field) {
+            $fieldName = Str::upper($field['name']);
+            $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
+
+            $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
+        }
+
+        return $updateConfiguration;
+    }
+}

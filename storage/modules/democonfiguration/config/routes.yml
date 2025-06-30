@@ -1,0 +1,8 @@
+democonfiguration_adminconfigurationcontroller_configuration_form:
+  path: /democonfiguration/configuration
+  methods: [GET, POST]
+  defaults:
+    _controller: 'PrestaShop\Module\Democonfiguration\Controller\AdminConfigurationController::index'
+    # Needed to work with tab system
+    _legacy_controller: AdminConfigurationController
+    _legacy_link: AdminConfigurationController

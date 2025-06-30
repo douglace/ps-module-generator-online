@@ -21,6 +21,7 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Exception\Exception;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\FormType;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Provider\FormDataProvider;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\DataHandler\FormDataHandler;
+use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Data\FormData;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\ValueObject\EntityId;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Uploader\CustomImageUploader;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Query\GetEntityState;
@@ -87,6 +88,7 @@ class Main implements MainScaffoldInterface
         CustomProductTabType::class,
         CustomProductHook::class,
         CustomProductRepository::class,
+        FormData::class,
     ];
 
     public function __construct(private Query $query) {}

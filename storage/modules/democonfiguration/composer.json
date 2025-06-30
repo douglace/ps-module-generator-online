@@ -1,0 +1,15 @@
+{
+    "name": "vexi/democonfiguration",
+    "autoload": {
+        "psr-4": {
+            "Vexi\\Democonfiguration\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "vexi",
+            "email": "153075751+vexi@users.noreply.github.com"
+        }
+    ],
+    "require": {}
+}

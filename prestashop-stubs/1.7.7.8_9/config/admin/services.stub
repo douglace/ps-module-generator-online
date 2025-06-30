@@ -6,33 +6,7 @@ services:
   _defaults:
     public: true
 
-  {{ if hasCustomProduct }}
-  {{ AuthorName }}\{{ ModuleName }}\Form\Modifier\ProductFormModifier:
-    autowire: true
-    class: {{ AuthorName }}\{{ ModuleName }}\Form\Modifier\ProductFormModifier
-    arguments:
-      $formBuilderModifier: '@form.form_builder_modifier'
-      $productRepository: '@{{ authorName }}.product.repository.{{ moduleName }}_product_custom'
+  {{ configServiceControllers }}  
 
-  {{ AuthorName }}\{{ ModuleName }}\Form\Type\CustomProductTabType:
-    class: {{ AuthorName }}\{{ ModuleName }}\Form\Type\CustomProductTabType
-    parent: 'form.type.translatable.aware'
-    public: true
-    arguments:
-      - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
-    tags:
-      - { name: form.type }
-
-  {{ authorName }}.product.command_handler.bulk_{{ moduleName }}_save_handler:
-    class: {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler\CustomProductCommandHandler
-    arguments:
-      {{ if useLang }}
-      - '@prestashop.core.admin.lang.repository'
-      {{ endif }}
-      - '@{{ authorName }}.product.repository.{{ moduleName }}_product_custom'
-      - '@doctrine.orm.default_entity_manager'
-    tags:
-      - name: tactician.handler
-        command: {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommand
-  {{ endif }}
+  {{ customProductServices }}
 

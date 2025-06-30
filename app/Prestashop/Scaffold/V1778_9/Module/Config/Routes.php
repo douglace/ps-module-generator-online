@@ -135,7 +135,7 @@ class Routes implements ModuleSubInterface
     public function getReplaces(): array
     {
         return [
-            "routes" => $this->buildEntities(),
+            "routes" => $this->buildRoutes(),
         ];
     }
 
@@ -154,16 +154,41 @@ class Routes implements ModuleSubInterface
         return true;
     }
 
-    private function buildEntities(): string
+    private function buildRoutes(): string
     {
         if (!$this->query->hasAdminController()) {
             return "";
         }
 
-        $entities = "";
+        $routes = "";
         $controllers = $this->query->getAdminControllers();
 
         foreach ($controllers as $controller) {
+            $moduleName = Str::lower($this->query->getModuleName());
+            $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $controllerName = Str::ucfirst($controller['name']);
+
+            // Gérer les contrôleurs de configuration
+            if (isset($controller['isConfigController']) && $controller['isConfigController']) {
+                // Ajouter un saut de ligne si ce n'est pas le premier route
+                if (!empty($routes)) {
+                    $routes .= "\n\n";
+                }
+
+                $controllerNameLower = Str::lower($controllerName);
+
+                $routes .= "{$moduleName}_{$controllerNameLower}_configuration_form:\n";
+                $routes .= "  path: /{$moduleName}/configuration\n";
+                $routes .= "  methods: [GET, POST]\n";
+                $routes .= "  defaults:\n";
+                $routes .= "    _controller: 'PrestaShop\\Module\\{$ModuleName}\\Controller\\{$controllerName}::index'\n";
+                $routes .= "    # Needed to work with tab system\n";
+                $routes .= "    _legacy_controller: {$controllerName}\n";
+                $routes .= "    _legacy_link: {$controllerName}";
+                continue;
+            }
+
+            // Gérer les contrôleurs liés aux entités
             if (!isset($controller['entityId'])) {
                 continue;
             }
@@ -175,18 +200,17 @@ class Routes implements ModuleSubInterface
             }
 
             $entityName = Str::lower($entity['name']);
-            $moduleName = Str::lower($this->query->getModuleName());
 
             // Ajouter un saut de ligne si ce n'est pas le premier route
-            if (!empty($entities)) {
-                $entities .= "\n";
+            if (!empty($routes)) {
+                $routes .= "\n\n";
             }
 
-            $entities .= "$entityName:\n";
-            $entities .= "  resource: \"routes/$entityName.yml\"\n";
-            $entities .= "  prefix: \"/$moduleName/$entityName\"";
+            $routes .= "$entityName:\n";
+            $routes .= "  resource: \"routes/$entityName.yml\"\n";
+            $routes .= "  prefix: \"/$moduleName/$entityName\"";
         }
 
-        return $entities;
+        return $routes;
     }
 }

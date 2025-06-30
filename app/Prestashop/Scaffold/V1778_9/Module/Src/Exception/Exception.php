@@ -43,6 +43,11 @@ class Exception implements ModuleSubInterface
             $stubs[] = $this->getCannotSaveCustomProductFieldExceptionStub();
         }
 
+        // Exception pour Configuration (si il existe au moins un contrôleur de configuration)
+        if ($this->hasConfigurationController()) {
+            $stubs[] = $this->getCannotUpdateConfigurationExceptionStub();
+        }
+
         return $stubs;
     }
 
@@ -75,6 +80,22 @@ class Exception implements ModuleSubInterface
 
         foreach ($features as $feature) {
             if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie s'il y a au moins un contrôleur avec isConfigController = true
+     */
+    private function hasConfigurationController(): bool
+    {
+        $controllers = $this->query->getAdminControllers();
+
+        foreach ($controllers as $controller) {
+            if (isset($controller['isConfigController']) && $controller['isConfigController']) {
                 return true;
             }
         }
@@ -125,6 +146,28 @@ class Exception implements ModuleSubInterface
 
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
+        return $stub;
+    }
+
+    /**
+     * Créer un stub d'exception pour Configuration
+     */
+    public function getCannotUpdateConfigurationExceptionStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom(base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Exception/CannotUpdateConfigurationException.stub');
+        $stub->setTo($this->getModulePath());
+        $stub->setName('CannotUpdateConfigurationException');
+        $stub->setExt('php');
+
+        $stub->setReplaces([
+            'AuthorName' => Str::ucfirst($this->query->getAuthorName()),
+            'ModuleName' => Str::ucfirst($this->query->getModuleName()),
+        ]);
+
+        $stub->setConditions(['hasConfigurationController' => true]);
+        $stub->setCanGenerate($this->hasConfigurationController());
 
         return $stub;
     }
