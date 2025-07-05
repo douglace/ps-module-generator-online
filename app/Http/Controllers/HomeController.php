@@ -36,7 +36,7 @@ class HomeController extends Controller
         //     ->with('success', 'Module generated successfully')
         // ;
 
-        $prestashop->clear();
+        //$prestashop->clear();
 
         return response()
             ->download($zipFilePath, $query->getModuleName() . '.zip', $headers)

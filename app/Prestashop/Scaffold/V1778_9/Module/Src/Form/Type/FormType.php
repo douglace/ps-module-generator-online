@@ -14,14 +14,24 @@ class FormType implements ModuleSubInterface
     public function getStubs(): array
     {
         $stubs = [];
+        
+        // Générer les EntityFormType pour les entités
         $entities = $this->query->getEntities();
-
-        if (empty($entities)) {
-            return $stubs;
+        if (!empty($entities)) {
+            foreach ($entities as $entity) {
+                $stubs[] = $this->getFormTypeStub($entity);
+            }
         }
 
-        foreach ($entities as $entity) {
-            $stubs[] = $this->getFormTypeStub($entity);
+        // Générer les ConfigurationFormType pour les contrôleurs de configuration
+        $adminControllers = $this->query->getAdminControllers();
+        if (!empty($adminControllers)) {
+            foreach ($adminControllers as $controller) {
+                // Générer uniquement pour les contrôleurs de configuration
+                if (isset($controller['isConfigController']) && $controller['isConfigController']) {
+                    $stubs[] = $this->getConfigurationFormTypeStub($controller);
+                }
+            }
         }
 
         return $stubs;
@@ -40,9 +50,34 @@ class FormType implements ModuleSubInterface
         return $stub;
     }
 
+    public function getConfigurationFormTypeStub(array $controller): Stub
+    {
+        $configurationFormTypeName = Str::ucfirst(
+            Str::replaceFirst(
+                'Admin',
+                '',
+                Str::replaceFirst('Controller', '', $controller['name'])
+            )
+        );
+        $stub = new Stub();
+        $stub->setFrom($this->getConfigurationStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($configurationFormTypeName.'Type');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getConfigurationFormTypeReplaces($controller));
+        $stub->setConditions($this->getConfigurationFormTypeConditions($controller));
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
     private function getStubPath(): string
     {
         return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Type/FormType.stub';
+    }
+
+    private function getConfigurationStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Type/ConfigurationFormType.stub';
     }
 
     public function getModulePath(): string
@@ -58,8 +93,8 @@ class FormType implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
 
-        $fields = $this->generateFormFields($entity);
-        $imports = $this->generateImports($entity);
+        $fields = $this->generateFormFields($entity['fields'], 'entity');
+        $imports = $this->generateImports($entity['fields'], 'entity');
 
         return [
             'AuthorName' => $AuthorName,
@@ -72,52 +107,120 @@ class FormType implements ModuleSubInterface
         ];
     }
 
+    private function getConfigurationFormTypeReplaces(array $controller): array
+    {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::lower($this->query->getModuleName());
+        $configurationFormTypeName = Str::ucfirst(
+            Str::replaceFirst(
+                'Admin',
+                '',
+                Str::replaceFirst('Controller', '', $controller['name'])
+            )
+        );
+
+        $configFields = $controller['configFields'] ?? [];
+        $fields = $this->generateFormFields($configFields, 'configuration', $configurationFormTypeName);
+        $imports = $this->generateImports($configFields, 'configuration', $configurationFormTypeName);
+
+        return [
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName,
+            'ConfigurationFormTypeName' => $configurationFormTypeName,
+            'fields' => $fields,
+            'imports' => $imports
+        ];
+    }
+
     private function getFormTypeConditions(array $entity): array
     {
-        $hasImage = true;
-
-        // Vérifier s'il y a des champs d'image
-        foreach ($entity['fields'] as $field) {
-            if (
-                in_array($field['type'], ['image', 'file']) ||
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture')
-            ) {
-                $hasImage = true;
-                break;
-            }
-        }
+        $hasImage = $this->hasImageField($entity['fields'] ?? []);
 
         return [
             'hasImage' => $hasImage
         ];
     }
 
-    private function generateFormFields(array $entity): string
+    private function getConfigurationFormTypeConditions(array $controller): array
     {
-        $fields = [];
+        $configFields = $controller['configFields'] ?? [];
+        $hasImage = $this->hasImageField($configFields);
+        $hasMultistore = $this->hasMultistoreField($configFields);
 
-        foreach ($entity['fields'] as $field) {
-            $fieldCode = $this->generateFormField($field);
+        return [
+            'isMultistore' => $hasMultistore,
+            'hasImageUploader' => $hasImage
+        ];
+    }
+
+    private function hasImageField(array $fields): bool
+    {
+        foreach ($fields as $field) {
+            if (
+                $field['type'] === 'image' ||
+                str_contains(strtolower($field['name']), 'image') ||
+                str_contains(strtolower($field['name']), 'photo') ||
+                str_contains(strtolower($field['name']), 'picture')
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function hasMultistoreField(array $fields): bool
+    {
+        foreach ($fields as $field) {
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function generateFormFields(array $fields, string $context = 'entity', string $configurationFormTypeName = ''): string
+    {
+        $fieldCodes = [];
+
+        foreach ($fields as $field) {
+            $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName);
             if (!empty($fieldCode)) {
-                $fields[] = $fieldCode;
+                $fieldCodes[] = $fieldCode;
             }
         }
 
-        return implode("\n\n        ", $fields);
+        return implode("\n\n        ", $fieldCodes);
     }
 
-    private function generateFormField(array $field): string
+    private function generateFormField(array $field, string $context = 'entity', string $configurationFormTypeName = ''): string
     {
-        $fieldName = $field['name'];
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::lower($this->query->getModuleName());
+        
+        if($context === 'configuration') {
+            $fieldName = Str::upper($field['name']);
+            $moduleName = Str::upper($this->query->getModuleName());
+            $controllerName = Str::upper($configurationFormTypeName);
+            $fieldName = "{$configurationFormTypeName}FormData::{$moduleName}_{$controllerName}_{$fieldName}";
+        } else {
+            $fieldName = "'" . $field['name'] . "'";
+        }
+        
         $fieldType = $field['type'];
         $isMultilang = $field['isMultilang'] ?? false;
+        $isMultistore = $field['isMultistore'] ?? false;
         $ModuleName = Str::ucfirst($this->query->getModuleName());
+
+        // Cas spécial pour les champs de type "image"
+        if ($fieldType === 'image') {
+            return $this->generateImageField($field, $context, $configurationFormTypeName);
+        }
 
         // Cas spécial pour les champs de type "text"
         if ($fieldType === 'text') {
-            $code = "\$builder->add('{$fieldName}', TranslateType::class, [";
+            $code = "\$builder->add({$fieldName}, TranslateType::class, [";
             $code .= "\n            'type' => FormattedTextareaType::class,";
             $code .= "\n            'locales' => \$this->locales,";
             $code .= "\n            'hideTabs' => false,";
@@ -129,7 +232,7 @@ class FormType implements ModuleSubInterface
             $code .= "\n                    ]),";
             $code .= "\n                ],";
             $code .= "\n            ],";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin')";
+            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin')";
             $code .= "\n        ]);";
             return $code;
         }
@@ -137,11 +240,11 @@ class FormType implements ModuleSubInterface
         // Traitement normal pour les autres types
         $formTypeClass = $this->getPrestaShopFormType($fieldType, $isMultilang);
         $constraints = $this->getFieldConstraints($field);
-        $options = $this->getFieldOptions($field);
+        $options = $this->getFieldOptions($field, $context);
 
         // Générer le code du champ
-        $code = "\$builder->add('{$fieldName}', {$formTypeClass}::class, [";
-        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin'),";
+        $code = "\$builder->add({$fieldName}, {$formTypeClass}::class, [";
+        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
 
         // Ajouter les options spécifiques
         foreach ($options as $key => $value) {
@@ -158,6 +261,62 @@ class FormType implements ModuleSubInterface
         }
 
         $code .= "\n        ]);";
+
+        return $code;
+    }
+
+    private function generateImageField(array $field, string $context, string $configurationFormTypeName = ''): string
+    {
+        $fieldName = $field['name'];
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::lower($this->query->getModuleName());
+
+        if($context === 'configuration') {
+            $fieldName = Str::upper($field['name']);
+            $UpperModuleName = Str::upper($this->query->getModuleName());
+            $controllerName = Str::upper($configurationFormTypeName);
+            $fieldName = "{$configurationFormTypeName}FormData::{$UpperModuleName}_{$controllerName}_{$fieldName}";
+        } else {
+            $fieldName = "'" . $field['name'] . "'";
+        }
+
+        if ($context === 'configuration') {
+            $fieldNamePreview = Str::upper($field['name']).'_PREVIEW';
+            $lowerFieldName = Str::lower($field['name']);
+            // Pour les contrôleurs de configuration
+            $code = "\$builder->add({$fieldName}, FileType::class, [";
+            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+            $code .= "\n            'required' => false,";
+            $code .= "\n        ]);";
+            $code .= "\n\n        // Afficher l'image existante si elle existe";
+            $code .= "\n        if (file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$lowerFieldName}/' . '{$lowerFieldName}.jpg')) {";
+            $code .= "\n            \$builder->add('{$fieldNamePreview}', CustomContentType::class, [";
+            $code .= "\n                'required' => false,";
+            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/{$lowerFieldName}_upload_image.html.twig',";
+            $code .= "\n                'data' => [";
+            $code .= "\n                    'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$lowerFieldName}/' . '{$lowerFieldName}.jpg?time=' . time(),";
+            $code .= "\n                ],";
+            $code .= "\n            ]);";
+            $code .= "\n        }";
+        } else {
+            // Pour les entités (comportement existant)
+            $entityName = Str::camel($this->query->getModuleName());
+            $code = "\$builder->add('{$fieldName}', FileType::class, [";
+            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+            $code .= "\n            'required' => false,";
+            $code .= "\n        ]);";
+            $code .= "\n\n        \$id = \$options['data']['{$entityName}Id'] ?? null;";
+            $code .= "\n        if (\$id && file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$entityName}/' . \$id . '.jpg')) {";
+            $code .= "\n            \$builder->add('{$fieldName}_preview', CustomContentType::class, [";
+            $code .= "\n                'required' => false,";
+            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/{$entityName}_upload_image.html.twig',";
+            $code .= "\n                'data' => [";
+            $code .= "\n                    '{$entityName}Id' => \$id,";
+            $code .= "\n                    'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$entityName}/' . \$id . '.jpg?time=' . time(),";
+            $code .= "\n                ],";
+            $code .= "\n            ]);";
+            $code .= "\n        }";
+        }
 
         return $code;
     }
@@ -180,6 +339,7 @@ class FormType implements ModuleSubInterface
             'date' => 'DatePickerType',
             'boolean' => 'SwitchType',
             'enum' => 'ChoiceType',
+            'image' => 'FileType',
             default => 'TextType'
         };
     }
@@ -215,7 +375,7 @@ class FormType implements ModuleSubInterface
         return $constraints;
     }
 
-    private function getFieldOptions(array $field): array
+    private function getFieldOptions(array $field, string $context = 'entity'): array
     {
         $options = [];
         $type = $field['type'];
@@ -271,15 +431,15 @@ class FormType implements ModuleSubInterface
         return $options;
     }
 
-    private function generateImports(array $entity): string
+    private function generateImports(array $fields, string $context = 'entity', string $configurationFormTypeName = ''): string
     {
         $imports = [];
         $usedTypes = [];
         $hasMultilang = false;
-        $hasImage = true;
+        $hasImage = false;
 
-        // Analyser les types utilisés dans l'entité
-        foreach ($entity['fields'] as $field) {
+        // Analyser les types utilisés
+        foreach ($fields as $field) {
             $fieldType = $field['type'];
             $isMultilang = $field['isMultilang'] ?? false;
 
@@ -287,17 +447,17 @@ class FormType implements ModuleSubInterface
                 $hasMultilang = true;
             }
 
-            // Vérifier si c'est un champ d'image
-            if (
-                in_array($fieldType, ['image', 'file']) ||
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture')
-            ) {
+            if ($fieldType === 'image') {
                 $hasImage = true;
             }
 
             $usedTypes[] = $fieldType;
+        }
+
+        if($context === 'configuration') {
+            $AuthorName = Str::ucfirst($this->query->getAuthorName());
+            $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Form\\Data\\{$configurationFormTypeName}FormData;";
         }
 
         // Imports de base toujours nécessaires
@@ -317,6 +477,9 @@ class FormType implements ModuleSubInterface
         if ($hasImage) {
             $imports[] = 'use PrestaShopBundle\Form\Admin\Type\CustomContentType;';
             $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\FileType;';
+            $AuthorName = Str::ucfirst($this->query->getAuthorName());
+            $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Uploader\\CustomImageUploader;";
         }
 
         // Trier et dédupliquer les imports
@@ -354,6 +517,9 @@ class FormType implements ModuleSubInterface
                     break;
                 case 'enum':
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\ChoiceType;';
+                    break;
+                case 'image':
+                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\FileType;';
                     break;
             }
         }

@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace {{ AuthorName }}\{{ ModuleName }}\Form\Data;
 
+{{ if hasMultiShop }}
+use PrestaShop\PrestaShop\Core\Configuration\AbstractMultistoreConfiguration;
+{{ endif }}
 
+{{ if hasNotMultiShop }}
 use PrestaShop\PrestaShop\Core\Configuration\DataConfigurationInterface;
+{{ endif }}
+
 use PrestaShop\PrestaShop\Core\ConfigurationInterface;
 {{ if hasImageUploader }}
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
 {{ endif }}
 
-class {{ ControllerNameWithoutPrefix }}FormData implements DataConfigurationInterface
+class {{ ConfigurationFormDataName }}FormData implements {{ InterfaceName }}
 {
 
     //public const YATEO_ESPRIT_HOME_FIVE_TITLE = 'YATEO_ESPRIT_HOME_FIVE_TITLE';
@@ -38,9 +44,10 @@ class {{ ControllerNameWithoutPrefix }}FormData implements DataConfigurationInte
     {
         $return = [];
 
-        // if ($title = $this->configuration->get(static::YATEO_ESPRIT_HOME_FIVE_TITLE)) {
-        //     $return[static::YATEO_ESPRIT_HOME_FIVE_TITLE] = $title;
-        // }
+        {{ if hasMultiShop }}
+        $shopConstraint = $this->getShopConstraint();
+        {{ endif }}
+        
         {{ fieldsGetConfiguration }}
 
         return $return;
@@ -53,16 +60,11 @@ class {{ ControllerNameWithoutPrefix }}FormData implements DataConfigurationInte
     public function updateConfiguration(array $configuration)
     {
 
-        // $this->configuration->set(static::YATEO_ESPRIT_HOME_FIVE_TITLE, $configuration[static::YATEO_ESPRIT_HOME_FIVE_TITLE]);
-        {{ fieldsUpdateConfiguration }}
-
-        {{ if hasImageUploader }}
-        if (!empty($configuration)) {
-            foreach ($configuration['images'] as $image) {
-                $this->uploadImage($image); 
-            }
-        }
+        {{ if hasMultiShop }}
+        $shopConstraint = $this->getShopConstraint();
         {{ endif }}
+
+        {{ fieldsUpdateConfiguration }}
 
         return [];
     }

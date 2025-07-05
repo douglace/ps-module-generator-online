@@ -56,22 +56,32 @@ class FormData implements ModuleSubInterface
                 continue;
             }
 
-            $controllerName = Str::ucfirst($controller['name']);
+            $configurationFormDataName = Str::ucfirst(
+                Str::replaceFirst(
+                    'Admin',
+                    '',
+                    Str::replaceFirst('Controller', '', $controller['name'])
+                )
+            );
             $controllerNameUpper = Str::upper($controller['name']);
             $configFields = $controller['configFields'] ?? [];
+            $hasMultiShop = $this->hasNotMultiShop($configFields);
 
             $stubs[] = $this->getConfigurationFormDataStub(
-                $controllerName,
+                $configurationFormDataName,
                 [
                     'AuthorName' => $AuthorName,
                     'ModuleName' => $ModuleName,
-                    'ControllerNameWithoutPrefix' => $controllerName,
-                    'fieldsConstants' => $this->generateFieldsConstants($moduleName, $controllerNameUpper, $configFields),
-                    'fieldsGetConfiguration' => $this->generateFieldsGetConfiguration($moduleName, $controllerNameUpper, $configFields),
-                    'fieldsUpdateConfiguration' => $this->generateFieldsUpdateConfiguration($moduleName, $controllerNameUpper, $configFields),
+                    'InterfaceName' => $hasMultiShop ? 'AbstractMultistoreConfiguration' : 'DataConfigurationInterface',
+                    'ConfigurationFormDataName' => $configurationFormDataName,
+                    'fieldsConstants' => $this->generateFieldsConstants($moduleName, Str::upper($configurationFormDataName), $configFields),
+                    'fieldsGetConfiguration' => $this->generateFieldsGetConfiguration($moduleName, Str::upper($configurationFormDataName), $configFields),
+                    'fieldsUpdateConfiguration' => $this->generateFieldsUpdateConfiguration($moduleName, Str::upper($configurationFormDataName), $configFields),
                 ],
                 [
                     'hasImageUploader' => $this->hasImageUploader($configFields),
+                    'hasMultiShop' => $hasMultiShop,
+                    'hasNotMultiShop' => !$hasMultiShop,
                 ],
                 true
             );
@@ -145,6 +155,17 @@ class FormData implements ModuleSubInterface
         return false;
     }
 
+    private function hasNotMultiShop(array $configFields): bool
+    {
+        foreach ($configFields as $field) {
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Génère les constantes pour les champs de configuration
      */
@@ -173,8 +194,13 @@ class FormData implements ModuleSubInterface
             $fieldName = Str::upper($field['name']);
             $fieldNameCamel = Str::camel($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
-
-            $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName}, null, \$shopConstraint)) {\n";
+            } else {
+                if($field['type'] !== "image") {
+                    $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
+                }
+            }
             $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
             $getConfiguration .= "        }";
         }
@@ -192,8 +218,17 @@ class FormData implements ModuleSubInterface
         foreach ($configFields as $field) {
             $fieldName = Str::upper($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
-
-            $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                $updateConfiguration .= "\n        \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint);";
+            } else {
+                if($field['type'] == "html") {
+                    $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}], null, ['html' => true]);";
+                } elseif($field['type'] == "image") {
+                    $updateConfiguration .= "\n        \$this->uploadImage(\$configuration[static::{$constantName}]);";
+                } else {
+                    $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
+                }
+            }
         }
 
         return $updateConfiguration;

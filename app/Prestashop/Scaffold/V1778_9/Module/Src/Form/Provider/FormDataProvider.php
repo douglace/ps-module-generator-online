@@ -14,14 +14,24 @@ class FormDataProvider implements ModuleSubInterface
     public function getStubs(): array
     {
         $stubs = [];
+        
+        // Générer les EntityFormDataProvider pour les entités
         $entities = $this->query->getEntities();
-
-        if (empty($entities)) {
-            return $stubs;
+        if (!empty($entities)) {
+            foreach ($entities as $entity) {
+                $stubs[] = $this->getFormDataProviderStub($entity);
+            }
         }
 
-        foreach ($entities as $entity) {
-            $stubs[] = $this->getFormDataProviderStub($entity);
+        // Générer les ConfigurationFormDataProvider pour les contrôleurs de configuration
+        $adminControllers = $this->query->getAdminControllers();
+        if (!empty($adminControllers)) {
+            foreach ($adminControllers as $controller) {
+                // Générer uniquement pour les contrôleurs de configuration
+                if (isset($controller['isConfigController']) && $controller['isConfigController']) {
+                    $stubs[] = $this->getConfigurationFormDataProviderStub($controller);
+                }
+            }
         }
 
         return $stubs;
@@ -40,9 +50,28 @@ class FormDataProvider implements ModuleSubInterface
         return $stub;
     }
 
+    public function getConfigurationFormDataProviderStub(array $controller): Stub
+    {
+        $providerName = $this->getConfigurationFormDataName($controller);
+        $stub = new Stub();
+        $stub->setFrom($this->getConfigurationStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($providerName . 'FormDataProvider');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getConfigurationFormDataProviderReplaces($controller));
+        $stub->setConditions($this->getConfigurationFormDataProviderConditions($controller));
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
     private function getStubPath(): string
     {
         return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Provider/FormDataProvider.stub';
+    }
+
+    private function getConfigurationStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Form/Provider/ConfigurationFormDataProvider.stub';
     }
 
     public function getModulePath(): string
@@ -70,6 +99,33 @@ class FormDataProvider implements ModuleSubInterface
         ];
     }
 
+    private function getConfigurationFormDataProviderReplaces(array $controller): array
+    {
+        $AuthorName = Str::ucfirst($this->query->getAuthorName());
+        $ModuleName = Str::ucfirst($this->query->getModuleName());
+        
+        // Calculer le nom de la classe ConfigurationFormData
+        $configurationFormDataName = $this->getConfigurationFormDataName($controller);
+        
+        return [
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'ProviderName' => Str::ucfirst($configurationFormDataName),
+            'configurationFormDataName' => Str::camel($configurationFormDataName)
+        ];
+    }
+
+    private function getConfigurationFormDataName(array $controller): string
+    {
+        // Extraire le nom sans "Admin" et "Controller" puis ajouter "FormData" 
+        // Ex: AdminConfigurationController -> ConfigurationFormData
+        $controllerName = $controller['name'];
+        $configurationFormDataName = Str::replaceFirst('Admin', '', $controllerName);
+        $configurationFormDataName = Str::replaceFirst('Controller', '', $configurationFormDataName);
+        
+        return $configurationFormDataName;
+    }
+
     private function getFormDataProviderConditions(array $entity): array
     {
         $hasMultilang = false;
@@ -85,6 +141,11 @@ class FormDataProvider implements ModuleSubInterface
         return [
             'hasMultilang' => $hasMultilang
         ];
+    }
+
+    private function getConfigurationFormDataProviderConditions(array $controller): array
+    {
+        return [];
     }
 
     private function generateAssignFields(array $entity): string

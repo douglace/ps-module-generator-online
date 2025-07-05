@@ -1,0 +1,15 @@
+{
+    "name": "vex6/testconfig",
+    "autoload": {
+        "psr-4": {
+            "Vex6\\Testconfig\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "vex6",
+            "email": "153075751+vex6@users.noreply.github.com"
+        }
+    ],
+    "require": {}
+}
