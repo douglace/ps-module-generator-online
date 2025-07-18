@@ -1,3 +1,0 @@
-press:
-    resource: "routes/press.yml"
-    prefix: "/yatepress/press"

@@ -1,8 +1,0 @@
-services:
-  # REPOSITORY
-  yatepress.press.repository:
-    class: Yateo\Yatepress\Repository\PressRepository
-    public: true
-    factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
-    arguments:
-    - Yateo\Yatepress\Entity\Press

@@ -1,8 +1,0 @@
-testconfig_adminconfigurationcontroller_configuration_form:
-  path: /testconfig/configuration
-  methods: [GET, POST]
-  defaults:
-    _controller: 'PrestaShop\Module\Testconfig\Controller\AdminConfigurationController::index'
-    # Needed to work with tab system
-    _legacy_controller: AdminConfigurationController
-    _legacy_link: AdminConfigurationController

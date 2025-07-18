@@ -1,9 +1,0 @@
-imports:
-  - { resource: ../common.yml }
-  - { resource: ./press.yml}
-
-services:
-  _defaults:
-    public: true
-
-
