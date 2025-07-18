@@ -209,9 +209,11 @@ class AdminServices implements ModuleSubInterface
 
             $moduleName = Str::lower($this->query->getModuleName());
             $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $AuthorName = Str::ucfirst($this->query->getAuthorName());
             $controllerName = Str::ucfirst($controller['name']);
             $controllerNameLower = Str::lower($controller['name']);
-
+            $PrettyControllerName = Str::replace('Controller', '', Str::replace('Admin', '', $controllerName));
+            $hasMultiShop = $this->hasMultiShop($controller['configFields']);
             // Ajouter un saut de ligne si ce n'est pas le premier service
             if (!empty($services)) {
                 $services .= "\n\n";
@@ -219,7 +221,7 @@ class AdminServices implements ModuleSubInterface
 
             // Service FormType
             $services .= "{$moduleName}.form.type.{$controllerNameLower}:\n";
-            $services .= "    class: 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}Type'\n";
+            $services .= "    class: '{$AuthorName}\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
             $services .= "    parent: 'form.type.translatable.aware'\n";
             $services .= "    public: true\n";
             $services .= "    tags:\n";
@@ -227,7 +229,7 @@ class AdminServices implements ModuleSubInterface
 
             // Service FormDataProvider
             $services .= "  {$moduleName}.form.{$controllerNameLower}_form_data_provider:\n";
-            $services .= "    class: 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}FormDataProvider'\n";
+            $services .= "    class: '{$AuthorName}\\{$ModuleName}\\Form\\Provider\\{$PrettyControllerName}FormDataProvider'\n";
             $services .= "    arguments:\n";
             $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_data_configuration'\n\n";
 
@@ -238,16 +240,36 @@ class AdminServices implements ModuleSubInterface
             $services .= "      - '@form.factory'\n";
             $services .= "      - '@prestashop.core.hook.dispatcher'\n";
             $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_form_data_provider'\n";
-            $services .= "      - 'PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}Type'\n";
+            $services .= "      - '{$AuthorName}\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
             $services .= "      - '{$controllerName}'\n\n";
 
             // Service DataConfiguration
             $services .= "  {$moduleName}.form.{$controllerNameLower}_data_configuration:\n";
-            $services .= "    class: PrestaShop\\Module\\{$ModuleName}\\Form\\{$controllerName}DataConfiguration\n";
-            $services .= "    arguments: ['@prestashop.adapter.legacy.configuration']";
+            $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Data\\{$PrettyControllerName}FormData\n";
+
+            if($hasMultiShop) {
+                $services .= "    arguments:\n";
+                $services .= "      - '@prestashop.adapter.legacy.configuration'\n";
+                $services .= "      - '@prestashop.adapter.shop.context'\n";
+                $services .= "      - '@prestashop.adapter.multistore_feature'\n";
+            } else {
+                $services .= "    arguments:\n";
+                $services .= "      - '@prestashop.adapter.legacy.configuration'\n";
+            }
         }
 
         return $services;
+    }
+
+    private function hasMultiShop(array $configFields): bool
+    {
+        foreach ($configFields as $field) {
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function buildCustomProductServices(): string

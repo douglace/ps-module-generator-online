@@ -65,7 +65,7 @@ class FormData implements ModuleSubInterface
             );
             $controllerNameUpper = Str::upper($controller['name']);
             $configFields = $controller['configFields'] ?? [];
-            $hasMultiShop = $this->hasNotMultiShop($configFields);
+            $hasMultiShop = $this->hasMultiShop($configFields);
 
             $stubs[] = $this->getConfigurationFormDataStub(
                 $configurationFormDataName,
@@ -73,6 +73,7 @@ class FormData implements ModuleSubInterface
                     'AuthorName' => $AuthorName,
                     'ModuleName' => $ModuleName,
                     'InterfaceName' => $hasMultiShop ? 'AbstractMultistoreConfiguration' : 'DataConfigurationInterface',
+                    'implements' => $hasMultiShop ? 'extends' : 'implements',
                     'ConfigurationFormDataName' => $configurationFormDataName,
                     'fieldsConstants' => $this->generateFieldsConstants($moduleName, Str::upper($configurationFormDataName), $configFields),
                     'fieldsGetConfiguration' => $this->generateFieldsGetConfiguration($moduleName, Str::upper($configurationFormDataName), $configFields),
@@ -155,7 +156,7 @@ class FormData implements ModuleSubInterface
         return false;
     }
 
-    private function hasNotMultiShop(array $configFields): bool
+    private function hasMultiShop(array $configFields): bool
     {
         foreach ($configFields as $field) {
             if (isset($field['isMultistore']) && $field['isMultistore']) {
@@ -201,8 +202,11 @@ class FormData implements ModuleSubInterface
                     $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
                 }
             }
-            $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
-            $getConfiguration .= "        }";
+            if($field['type'] !== "image") {
+                $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
+                $getConfiguration .= "        }";
+                $getConfiguration .= "\n";
+            }
         }
 
         return $getConfiguration;

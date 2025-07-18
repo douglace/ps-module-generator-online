@@ -6,6 +6,8 @@ namespace {{ AuthorName }}\{{ ModuleName }}\Form\Data;
 
 {{ if hasMultiShop }}
 use PrestaShop\PrestaShop\Core\Configuration\AbstractMultistoreConfiguration;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
 {{ endif }}
 
 {{ if hasNotMultiShop }}
@@ -18,16 +20,16 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
 {{ endif }}
 
-class {{ ConfigurationFormDataName }}FormData implements {{ InterfaceName }}
+class {{ ConfigurationFormDataName }}FormData {{ implements }} {{ InterfaceName }}
 {
 
-    //public const YATEO_ESPRIT_HOME_FIVE_TITLE = 'YATEO_ESPRIT_HOME_FIVE_TITLE';
     {{ fieldsConstants }}
 
+    {{ if hasNotMultiShop }}
     /**
      * @var ConfigurationInterface
      */
-    private $configuration;
+    protected $configuration;
 
     /**
      * @param ConfigurationInterface $configuration
@@ -36,7 +38,8 @@ class {{ ConfigurationFormDataName }}FormData implements {{ InterfaceName }}
     {
         $this->configuration = $configuration;
     }
-
+    {{ endif }}
+    
     /**
      * @return array
      */
@@ -86,8 +89,15 @@ class {{ ConfigurationFormDataName }}FormData implements {{ InterfaceName }}
      * @param array $configuration
      * @return bool
      */
-    public function validateConfiguration(array $configuration)
+    public function validateConfiguration(array $configuration): bool
     {
         return true;
+    }
+
+    protected function buildResolver(): OptionsResolver
+    {
+        $resolver = new OptionsResolver();
+
+        return $resolver;
     }
 }

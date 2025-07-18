@@ -41,7 +41,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
             $this->flashErrors($errors);
         }
 
-        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ controllerNameLower }}_configuration.html.twig', [
+        return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ controllerNameLower }}.html.twig', [
             'enableSidebar' => true,
             'layoutTitle' => $this->trans('Configuration {{ controllerName }}', 'Modules.{{ ModuleName }}.Admin'),
             'configForm' => $configForm->createView(),

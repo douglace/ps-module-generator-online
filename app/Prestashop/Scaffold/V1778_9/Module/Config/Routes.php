@@ -166,6 +166,7 @@ class Routes implements ModuleSubInterface
         foreach ($controllers as $controller) {
             $moduleName = Str::lower($this->query->getModuleName());
             $ModuleName = Str::ucfirst($this->query->getModuleName());
+            $AuthorName = Str::ucfirst($this->query->getAuthorName());
             $controllerName = Str::ucfirst($controller['name']);
 
             // Gérer les contrôleurs de configuration
@@ -181,7 +182,7 @@ class Routes implements ModuleSubInterface
                 $routes .= "  path: /{$moduleName}/configuration\n";
                 $routes .= "  methods: [GET, POST]\n";
                 $routes .= "  defaults:\n";
-                $routes .= "    _controller: 'PrestaShop\\Module\\{$ModuleName}\\Controller\\{$controllerName}::index'\n";
+                $routes .= "    _controller: '{$AuthorName}\\{$ModuleName}\\Controller\\{$controllerName}::indexAction'\n";
                 $routes .= "    # Needed to work with tab system\n";
                 $routes .= "    _legacy_controller: {$controllerName}\n";
                 $routes .= "    _legacy_link: {$controllerName}";

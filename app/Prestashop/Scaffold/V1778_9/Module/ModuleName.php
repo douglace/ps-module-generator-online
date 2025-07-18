@@ -98,7 +98,11 @@ class ModuleName implements ModuleSubInterface
         ];
 
         // Ajouter entity_name si un contrôleur avec entité existe
-        if ($this->hasControllerWithEntity()) {
+        
+
+        if ($this->hasControllerConfig()) {
+            $replaces['controllerNameLower'] = Str::lower($this->getFirstControllerConfigNameFromController());
+        }elseif ($this->hasControllerWithEntity()) {
             $entityName = $this->getFirstEntityNameFromController();
             $replaces['entity_name'] = Str::snake($entityName);
         }
@@ -109,9 +113,11 @@ class ModuleName implements ModuleSubInterface
     public function getConditions(): array
     {
         $hasControllerWithEntity = $this->hasControllerWithEntity();
+        $hasControllerConfig = $this->hasControllerConfig();
         return [
-            'hasControllerWithEntity' => $hasControllerWithEntity,
-            'hasNotControllerWithEntity' => !$hasControllerWithEntity,
+            'hasControllerWithEntity' => !$hasControllerConfig && $hasControllerWithEntity,
+            'hasNotController' => !$hasControllerConfig && !$hasControllerWithEntity,  
+            'hasControllerConfig' => $hasControllerConfig,
         ];
     }
 
@@ -146,6 +152,17 @@ class ModuleName implements ModuleSubInterface
         return false;
     }
 
+    public function hasControllerConfig(): bool
+    {
+        $controllers = $this->query->getAdminControllers();
+        foreach ($controllers as $controller) {
+            if (isset($controller['isConfigController']) && $controller['isConfigController']) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Récupère le nom de la première entité liée à un contrôleur admin
      */
@@ -165,6 +182,23 @@ class ModuleName implements ModuleSubInterface
                 if (!empty($entity) && isset($entity['name'])) {
                     return $entity['name'];
                 }
+            }
+        }
+
+        return '';
+    }
+
+    private function getFirstControllerConfigNameFromController(): string
+    {
+        $controllers = $this->query->getAdminControllers();
+
+        foreach ($controllers as $controller) {
+            if (
+                isset($controller['isConfigController']) &&
+                $controller['isConfigController']
+            ) {
+
+                return $controller['name'];
             }
         }
 

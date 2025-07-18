@@ -60,8 +60,16 @@ class {{ ModuleName }} extends Module
                 ->generate('{{ moduleName }}_{{ entity_name }}_index')
         );
         {{ endif }}
+
+        {{ if hasControllerConfig }}
+        Tools::redirectAdmin(
+            SymfonyContainer::getInstance()
+                ->get('router')
+                ->generate('{{ moduleName }}_{{ controllerNameLower }}_configuration_form')
+        );
+        {{ endif }}
         
-        {{ if hasNotControllerWithEntity }}
+        {{ if hasNotController }}
         return $this->display(__FILE__, 'views/templates/admin/configure.tpl');
         {{ endif }}
     }

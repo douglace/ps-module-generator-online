@@ -18,24 +18,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class {{ ConfigurationFormTypeName }}Type extends TranslatorAwareType
 {
-    /**
-     * @var \Currency
-     */
-    private \Currency $defaultCurrency;
-
-    /**
-     * @param TranslatorInterface $translator
-     * @param array $locales
-     * @param \Currency $defaultCurrency
-     */
-    public function __construct(
-        TranslatorInterface $translator,
-        array $locales,
-        \Currency $defaultCurrency
-    ) {
-        parent::__construct($translator, $locales);
-        $this->defaultCurrency = $defaultCurrency;
-    }
+    
 
     /**
      * @param FormBuilderInterface $builder

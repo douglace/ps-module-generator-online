@@ -26,9 +26,20 @@ class Configure implements ModuleSubInterface
 
     public function getStubs(): array
     {
-        return [
-            $this->getStub(),
-        ];
+        $stubs = [];
+        
+        // Générer le fichier configure.tpl original
+        if ($this->canGenerate()) {
+            $stubs[] = $this->getStub();
+        }
+        
+        // Générer les fichiers configuration.html.twig pour chaque contrôleur de configuration
+        $configControllers = $this->getConfigControllers();
+        foreach ($configControllers as $controller) {
+            $stubs[] = $this->getConfigurationStub($controller);
+        }
+        
+        return $stubs;
     }
 
     public function getStubPath(): string
@@ -67,6 +78,51 @@ class Configure implements ModuleSubInterface
     public function canGenerate(): bool
     {
         return $this->hasControllerWithoutEntity();
+    }
+
+    /**
+     * Génère un stub pour un contrôleur de configuration
+     */
+    private function getConfigurationStub(array $controller): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getConfigurationStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName(Str::lower($controller['name']));
+        $stub->setExt('html.twig');
+        $stub->setReplaces($this->getReplaces());
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        
+        return $stub;
+    }
+
+    /**
+     * Récupère le chemin du stub configuration.html.twig
+     */
+    private function getConfigurationStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/views/templates/admin/configuration.html.twig.stub';
+    }
+
+    /**
+     * Récupère les contrôleurs de configuration
+     */
+    private function getConfigControllers(): array
+    {
+        $controllers = $this->query->getAdminControllers();
+        $configControllers = [];
+
+        foreach ($controllers as $controller) {
+            if (
+                isset($controller['isConfigController']) &&
+                $controller['isConfigController'] === true
+            ) {
+                $configControllers[] = $controller;
+            }
+        }
+
+        return $configControllers;
     }
 
     /**
