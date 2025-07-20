@@ -73,15 +73,16 @@ class {{ ConfigurationFormDataName }}FormData {{ implements }} {{ InterfaceName 
     }
 
     {{ if hasImageUploader }}
-    private function uploadImage($image)
+    private function uploadImage($image, $destination = null)
     {
 
         if($image == null || !($image instanceof UploadedFile)) {
             return false;
         }
+        $destination = $destination ? $destination : uniqid();
 
         $uploader = new CustomImageUploader();
-        $uploader->upload(uniqid(), $image);
+        $uploader->upload($destination, $image);
     }
     {{ endif }}
     

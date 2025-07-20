@@ -37,6 +37,11 @@ class Configure implements ModuleSubInterface
         $configControllers = $this->getConfigControllers();
         foreach ($configControllers as $controller) {
             $stubs[] = $this->getConfigurationStub($controller);
+            
+            // Générer le fichier cover_upload_image.html.twig si le contrôleur a des champs image
+            if ($this->hasImageFields($controller)) {
+                $stubs[] = $this->getCoverUploadImageStub($controller);
+            }
         }
         
         return $stubs;
@@ -98,11 +103,39 @@ class Configure implements ModuleSubInterface
     }
 
     /**
+     * Génère un stub pour l'upload d'image de couverture
+     */
+    private function getCoverUploadImageStub(array $controller): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getCoverUploadImageStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName(Str::lower($controller['name']) . '_cover_upload_image');
+        $stub->setExt('html.twig');
+        $stub->setReplaces(array_merge($this->getReplaces(), [
+            'controllerName' => Str::lower($controller['name']),
+            'ControllerName' => Str::ucfirst($controller['name']),
+        ]));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        
+        return $stub;
+    }
+
+    /**
      * Récupère le chemin du stub configuration.html.twig
      */
     private function getConfigurationStubPath(): string
     {
         return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/views/templates/admin/configuration.html.twig.stub';
+    }
+
+    /**
+     * Récupère le chemin du stub cover_upload_image.html
+     */
+    private function getCoverUploadImageStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/views/templates/admin/cover_upload_image.html.stub';
     }
 
     /**
@@ -160,6 +193,24 @@ class Configure implements ModuleSubInterface
                 if (empty($entity) || !isset($entity['name'])) {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Vérifie si un contrôleur a au moins un champ de type image
+     */
+    private function hasImageFields(array $controller): bool
+    {
+        if (!isset($controller['configFields']) || !is_array($controller['configFields'])) {
+            return false;
+        }
+
+        foreach ($controller['configFields'] as $field) {
+            if (isset($field['type']) && $field['type'] === 'image') {
+                return true;
             }
         }
 

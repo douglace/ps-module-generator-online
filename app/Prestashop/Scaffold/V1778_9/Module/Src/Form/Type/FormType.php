@@ -215,7 +215,13 @@ class FormType implements ModuleSubInterface
 
         // Cas spécial pour les champs de type "image"
         if ($fieldType === 'image') {
-            return $this->generateImageField($field, $context, $configurationFormTypeName);
+            return $this->generateImageField(
+                $field, 
+                $context, 
+                $configurationFormTypeName,
+                $isMultistore,
+                $isMultilang
+            );
         }
 
         // Cas spécial pour les champs de type "text"
@@ -265,7 +271,13 @@ class FormType implements ModuleSubInterface
         return $code;
     }
 
-    private function generateImageField(array $field, string $context, string $configurationFormTypeName = ''): string
+    private function generateImageField(
+        array $field, 
+        string $context, 
+        string $configurationFormTypeName = '',
+        bool $isMultistore = false,
+        bool $isMultilang = false
+    ): string
     {
         $fieldName = $field['name'];
         $ModuleName = Str::ucfirst($this->query->getModuleName());
@@ -288,13 +300,23 @@ class FormType implements ModuleSubInterface
             $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
             $code .= "\n            'required' => false,";
             $code .= "\n        ]);";
+            $code .= "\n        ";
+            $code .= "\n        \$destination = \$fieldName;";
+            if($isMultistore) {
+                $code .= "\n        \$destination .= '_shop_' . \Context::getContext()->shop->id;";
+            }
+            if($isMultilang) {
+                $code .= "\n        \$destination .= '_lang_' . \Context::getContext()->language->id;";
+            }
+
             $code .= "\n\n        // Afficher l'image existante si elle existe";
-            $code .= "\n        if (file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$lowerFieldName}/' . '{$lowerFieldName}.jpg')) {";
+            $code .= "\n        if (file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . \$destination  . '.jpg')) {";
             $code .= "\n            \$builder->add('{$fieldNamePreview}', CustomContentType::class, [";
             $code .= "\n                'required' => false,";
-            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/{$lowerFieldName}_upload_image.html.twig',";
+            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/cover_upload_image.html.twig',";
             $code .= "\n                'data' => [";
-            $code .= "\n                    'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . '{$lowerFieldName}/' . '{$lowerFieldName}.jpg?time=' . time(),";
+            $code .= "\n                    'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . \$destination . '.jpg?time=' . time(),";
+            $code .= "\n                    'imageName' => \$destination,";
             $code .= "\n                ],";
             $code .= "\n            ]);";
             $code .= "\n        }";

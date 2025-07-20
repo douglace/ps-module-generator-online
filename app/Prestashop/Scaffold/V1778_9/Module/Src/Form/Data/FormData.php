@@ -167,6 +167,17 @@ class FormData implements ModuleSubInterface
         return false;
     }
 
+    private function hasMultiLang(array $configFields): bool
+    {
+        foreach ($configFields as $field) {
+            if (isset($field['isMultilang']) && $field['isMultilang']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Génère les constantes pour les champs de configuration
      */
@@ -219,6 +230,9 @@ class FormData implements ModuleSubInterface
     {
         $updateConfiguration = "";
 
+        $hasMultiShop = $this->hasMultiShop($configFields);
+        $hasMultiLang = $this->hasMultiLang($configFields);
+
         foreach ($configFields as $field) {
             $fieldName = Str::upper($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
@@ -228,7 +242,15 @@ class FormData implements ModuleSubInterface
                 if($field['type'] == "html") {
                     $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}], null, ['html' => true]);";
                 } elseif($field['type'] == "image") {
-                    $updateConfiguration .= "\n        \$this->uploadImage(\$configuration[static::{$constantName}]);";
+
+                    $updateConfiguration .= "\n        static::{$constantName}";
+                    if($hasMultiShop) {
+                        $updateConfiguration .= "\n       \$destination . '_shop_' . \$shopConstraint->getShopId()->getValue()";
+                    }
+                    if($hasMultiLang) {
+                        $updateConfiguration .= "\n       \$destination . '_lang_' . \Context::getContext()->language->id";
+                    }
+                    $updateConfiguration .= "\n        \$this->uploadImage(\$configuration[static::{$constantName}], \$destination);";
                 } else {
                     $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
                 }

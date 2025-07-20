@@ -10,6 +10,10 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 
+{{ if hasConfigueImage }}
+use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+{{ endif }}
+
 {{ entityImports }}
 
 class {{ ControllerName }} extends FrameworkBundleAdminController
@@ -177,6 +181,41 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         }
 
         return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
+    }
+    {{ endif }}
+
+    {{ if hasConfigueImage }}
+    /**
+     * @param int $espritCtaBlogId
+     * @return RedirectResponse
+     */
+    public function deleteImageAction(string $imageName): RedirectResponse
+    {
+        try {
+            $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $imageName;
+            if (!file_exists($imgPath)) {
+                throw new \Exception(sprintf(
+                    'image with id "%s" does not exist',
+                    $imgPath 
+                ));
+            }
+
+            if (unlink($imgPath)) {
+                throw new \Exception(sprintf(
+                    'Cannot delete image with id "%s"',
+                    $imgPath 
+                ));
+            }
+
+            $this->addFlash(
+                'success',
+                $this->trans('The image was successfully deleted.', 'Admin.Notifications.Success')
+            );
+        } catch (\Exception $e) {
+            $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));
+        }
+
+        return $this->redirectToRoute('{{ moduleName }}_{{ controllerName }}_configuration_form');
     }
     {{ endif }}
 

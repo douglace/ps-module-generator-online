@@ -117,12 +117,18 @@ class AdminController implements ModuleSubInterface
         $isEntity = !empty($controller['linkedToEntity']);
         $isConfigController = !empty($controller['isConfigController']);
 
+        $hasConfigueImage = $isConfigController && 
+            isset($controller['configFields']) &&
+            $this->hasImage($controller['configFields'])
+        ;
+
         $conditions = [
             'isEntity' => $isEntity,
             'isEntityController' => $isEntity,
             'isNotEntity' => !$isEntity && !$isConfigController,
             'isConfigurationController' => $isConfigController,
             'hasImage' => false,
+            'hasConfigueImage' => $hasConfigueImage,
             'hasPosition' => false,
             'hasActive' => false,
             'hasLang' => false,
@@ -141,6 +147,15 @@ class AdminController implements ModuleSubInterface
         }
 
         return $conditions;
+    }
+
+    public function hasImage(array $fields) {
+        foreach($fields as $field) {
+            if ($field['type'] === 'image') {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected function hasFieldNamed(array $entity, string $fieldName): bool

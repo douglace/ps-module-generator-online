@@ -186,6 +186,19 @@ class Routes implements ModuleSubInterface
                 $routes .= "    # Needed to work with tab system\n";
                 $routes .= "    _legacy_controller: {$controllerName}\n";
                 $routes .= "    _legacy_link: {$controllerName}";
+
+                if(isset($controller['configFields']) && $this->hasImage($controller['configFields'])) {
+                    $routes .= "{$moduleName}_{$controllerNameLower}_configuration_delete_image:\n";
+                    $routes .= "  path: /{$moduleName}/{imageName}/delete/image\n";
+                    $routes .= "  methods: [POST]\n";
+                    $routes .= "  defaults:\n";
+                    $routes .= "    _controller: '{$AuthorName}\\{$ModuleName}\\Controller\\{$controllerName}::deleteImageAction'\n";
+                    $routes .= "    # Needed to work with tab system\n";
+                    $routes .= "    _legacy_controller: {$controllerName}\n";
+                    $routes .= "    _legacy_link: {$controllerName}\n";
+                    $routes .= "  requirements:\n";
+                    $routes .= "    imageName: '.+'";
+                }
                 continue;
             }
 
@@ -213,5 +226,15 @@ class Routes implements ModuleSubInterface
         }
 
         return $routes;
+    }
+
+    public function hasImage(array $fields) {
+
+        foreach($fields as $field) {
+            if ($field['type'] === 'image') {
+                return true;
+            }
+        }
+        return false;
     }
 }
