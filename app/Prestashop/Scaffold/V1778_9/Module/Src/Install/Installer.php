@@ -65,17 +65,26 @@ class Installer implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
+        $moduleName = Str::snake($this->query->getModuleName());
         $adminControllers = $this->query->getAdminControllers();
         $tabsReplaces = '';
+
+        $tabsReplaces .= "    [\n";
+        $tabsReplaces .= "        'class_name' => 'Admin{$ModuleName}Controller',\n";
+        $tabsReplaces .= "        'parent_class_name' => 'CONFIGURE',\n";
+        $tabsReplaces .= "        'name' => 'Tab {$moduleName}',\n";
+        $tabsReplaces .= "        'wording' => 'Tab {$moduleName}',\n";
+        $tabsReplaces .= "        'wording_domain' => 'Modules.{$ModuleName}.Admin',\n";
+        $tabsReplaces .= "    ],\n";
 
         foreach ($adminControllers as $adminController) {
             $name = Str::ucfirst($adminController['name']);
 
             $tabsReplaces .= "    [\n";
             $tabsReplaces .= "        'class_name' => '{$name}',\n";
-            $tabsReplaces .= "        'parent_class_name' => 'CONFIGURE',\n";
-            $tabsReplaces .= "        'name' => 'Tab {$name}',\n";
-            $tabsReplaces .= "        'wording' => 'Tab {$name}',\n";
+            $tabsReplaces .= "        'parent_class_name' => 'Admin{$ModuleName}Controller',\n";
+            $tabsReplaces .= "        'name' => '{$name}',\n";
+            $tabsReplaces .= "        'wording' => '{$name}',\n";
             $tabsReplaces .= "        'wording_domain' => 'Modules.{$ModuleName}.Admin',\n";
             $tabsReplaces .= "    ],\n";
         }
@@ -124,6 +133,10 @@ class Installer implements ModuleSubInterface
                     $queries .= "    `id_shop` INT(11) NOT NULL,\n";
                 }
 
+                if (isset($entity['hasSortPosition']) && $entity['hasSortPosition']) {
+                    $queries .= "    `position` INT(11) NULL,\n";
+                }
+
                 foreach ($entity['fields'] as $field) {
                     if (isset($field['isMultilang']) && $field['isMultilang']) {
                         continue;
@@ -153,7 +166,7 @@ class Installer implements ModuleSubInterface
                             continue;
                         }
                         $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
-                        $queries .= "    `{$field['name']}` {$type} NOT NULL,\n";
+                        $queries .= "    `{$field['name']}` {$type}  NULL,\n";
                     }
                     $queries .= "    PRIMARY KEY (`id_" . $tableName . "`, `id_lang`)\n";
                     $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";

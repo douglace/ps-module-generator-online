@@ -153,7 +153,7 @@ class FormData implements ModuleSubInterface
             }
         }
 
-        return false;
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     private function hasMultiShop(array $configFields): bool
@@ -206,18 +206,21 @@ class FormData implements ModuleSubInterface
             $fieldName = Str::upper($field['name']);
             $fieldNameCamel = Str::camel($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
-            if (isset($field['isMultistore']) && $field['isMultistore']) {
-                $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName}, null, \$shopConstraint)) {\n";
-            } else {
-                if($field['type'] !== "image") {
+
+            if($field['type'] !== "image") {
+                if (isset($field['isMultistore']) && $field['isMultistore']) {
+                    $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName}, null, \$shopConstraint)) {\n";
+                } else {
                     $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
                 }
-            }
-            if($field['type'] !== "image") {
                 $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
                 $getConfiguration .= "        }";
                 $getConfiguration .= "\n";
             }
+
+            
+            
+            
         }
 
         return $getConfiguration;
@@ -229,31 +232,39 @@ class FormData implements ModuleSubInterface
     private function generateFieldsUpdateConfiguration(string $moduleName, string $controllerName, array $configFields): string
     {
         $updateConfiguration = "";
-
         $hasMultiShop = $this->hasMultiShop($configFields);
         $hasMultiLang = $this->hasMultiLang($configFields);
 
         foreach ($configFields as $field) {
             $fieldName = Str::upper($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
-            if (isset($field['isMultistore']) && $field['isMultistore']) {
-                $updateConfiguration .= "\n        \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint);";
-            } else {
-                if($field['type'] == "html") {
-                    $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}], null, ['html' => true]);";
-                } elseif($field['type'] == "image") {
 
-                    $updateConfiguration .= "\n        static::{$constantName}";
-                    if($hasMultiShop) {
-                        $updateConfiguration .= "\n       \$destination . '_shop_' . \$shopConstraint->getShopId()->getValue()";
-                    }
-                    if($hasMultiLang) {
-                        $updateConfiguration .= "\n       \$destination . '_lang_' . \Context::getContext()->language->id";
-                    }
-                    $updateConfiguration .= "\n        \$this->uploadImage(\$configuration[static::{$constantName}], \$destination);";
-                } else {
-                    $updateConfiguration .= "\n        \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
+            if($field['type'] == "image") {
+                $updateConfiguration .= "\n       \$destination =  static::{$constantName};";
+                if($field['isMultistore']) {
+                    $updateConfiguration .= "\n       \$destination =  \$destination . '_shop_' . \$shopConstraint->getShopId()->getValue();";
                 }
+                if($field['isMultilang']) {
+                    $updateConfiguration .= "\n       \$destination =  \$destination . '_lang_' . \Context::getContext()->language->id;";
+                }
+                $updateConfiguration .= "\n";
+                $updateConfiguration .= "\n       \$this->uploadImage(\$configuration[static::{$constantName}], \$destination);";
+                continue;
+            } 
+
+            if($field['type'] == "html") {
+                if (isset($field['isMultistore']) && $field['isMultistore']) {
+                    $updateConfiguration .= "\n       \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint, ['html' => true]);";
+                } else {
+                    $updateConfiguration .= "\n       \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}], null, ['html' => true]);";
+                }
+                continue;
+            }
+
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                $updateConfiguration .= "\n       \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint);";
+            } else {
+                $updateConfiguration .= "\n       \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}]);";
             }
         }
 

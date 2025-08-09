@@ -118,6 +118,7 @@ class ModuleName implements ModuleSubInterface
             'hasControllerWithEntity' => !$hasControllerConfig && $hasControllerWithEntity,
             'hasNotController' => !$hasControllerConfig && !$hasControllerWithEntity,  
             'hasControllerConfig' => $hasControllerConfig,
+            'hasHooks' => $this->query->hasHooks() || $this->query->hasHooks(),
         ];
     }
 
@@ -204,4 +205,6 @@ class ModuleName implements ModuleSubInterface
 
         return '';
     }
+
+    
 }

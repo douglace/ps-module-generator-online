@@ -77,17 +77,11 @@ class GridDataFactory implements ModuleSubInterface
     private function hasImageFields(array $entity): bool
     {
         foreach ($entity['fields'] as $field) {
-            if (
-                in_array($field['type'], ['image', 'file']) ||
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'logo') ||
-                str_contains(strtolower($field['name']), 'cover')
-            ) {
+            if (isset($field['type']) && $field['type'] === 'image') {
                 return true;
             }
         }
-        return true;
+
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 }

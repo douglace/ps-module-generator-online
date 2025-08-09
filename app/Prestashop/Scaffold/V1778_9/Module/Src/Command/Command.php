@@ -62,7 +62,7 @@ class Command implements ModuleSubInterface
                 return true;
             }
         }
-        return false;
+        return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
     public function getAddCommandStub(array $entity): Stub

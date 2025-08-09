@@ -68,7 +68,7 @@ class Exception implements ModuleSubInterface
                 return true;
             }
         }
-        return false;
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     /**
@@ -106,10 +106,11 @@ class Exception implements ModuleSubInterface
     /**
      * Créer un stub d'exception avec les paramètres communs
      */
-    private function createExceptionStub(array $entity, string $exceptionType, string $nameSuffix = ''): Stub
+    private function createExceptionStub(array $entity, string $exceptionType, string $nameSuffix = '', $exceptionFileName = ''): Stub
     {
+        $exceptionFileName = !empty($exceptionFileName) ? $exceptionFileName : $exceptionType;
         $stub = new Stub();
-        $stub->setFrom(base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Exception/' . $exceptionType . 'Exception.stub');
+        $stub->setFrom(base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/src/Exception/' . $exceptionFileName . 'Exception.stub');
         $stub->setTo($this->getModulePath());
 
         $exceptionName = $exceptionType . Str::ucfirst($entity['name']) . $nameSuffix;
@@ -199,7 +200,12 @@ class Exception implements ModuleSubInterface
 
     public function getCannotUpdatePositionExceptionStub(array $entity): Stub
     {
-        return $this->createExceptionStub($entity, 'CannotUpdate', 'PositionException');
+        return $this->createExceptionStub(
+            $entity,
+            'CannotUpdate',
+            'PositionException',
+            'CannotUpdatePosition'
+        );
     }
 
     public function getInvalidIdExceptionStub(array $entity): Stub

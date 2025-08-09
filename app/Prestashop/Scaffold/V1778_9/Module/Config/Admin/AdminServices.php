@@ -70,7 +70,7 @@ class AdminServices implements ModuleSubInterface
             $AuthorName = Str::ucfirst($authorName);
 
             // Déterminer les conditions en fonction des champs de l'entité
-            $hasPosition = $this->entityHasField($entity, 'position');
+            $hasPosition = $this->entityHasField($entity, 'position') || $this->hasSortPosition($entity);
             $canActive = $this->entityHasField($entity, 'active');
             $useLang = $this->entityUsesLang($entity);
 
@@ -203,7 +203,7 @@ class AdminServices implements ModuleSubInterface
 
         foreach ($controllers as $controller) {
             // Gérer uniquement les contrôleurs de configuration
-            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
+            if (!isset($controller['isConfigController'])) {
                 continue;
             }
 
@@ -412,5 +412,10 @@ class AdminServices implements ModuleSubInterface
         }
 
         return false;
+    }
+
+    public function hasSortPosition(array $entity): bool
+    {
+        return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 }

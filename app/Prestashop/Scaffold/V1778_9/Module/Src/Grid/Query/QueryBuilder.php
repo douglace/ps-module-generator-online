@@ -86,12 +86,15 @@ class QueryBuilder implements ModuleSubInterface
                 continue;
             }
 
-            $fieldName = $field['name'];
             $filterCode = $this->generateFilterCode($field, $entity);
 
             if ($filterCode) {
                 $filters[] = $filterCode;
             }
+        }
+
+        if (isset($entity['hasSortPosition']) && $entity['hasSortPosition']) {
+            $filters[] = $this->generateFilterCode(['name' => 'position', 'type' => 'integer'], $entity);
         }
 
         return implode("\n\n            ", $filters);

@@ -63,30 +63,41 @@ class CommandBuilder implements ModuleSubInterface
     private function generateBuildMethod(array $entity): string
     {
         $output = '';
-
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             $fieldName = $field['name'];
-            $camelCaseName = Str::camel($fieldName);
+            $camelCaseName = Str::ucfirst(Str::camel($fieldName));
 
-            $output .= "if (isset(\$data['{$fieldName}'])) {\n";
+            $output .= "        if (isset(\$data['{$fieldName}'])) {\n";
 
             if ($field['type'] === 'boolean') {
-                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((bool) \$data['{$fieldName}']);\n";
+                $output .= "            \$command->set" . $camelCaseName . "((bool) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'integer') {
-                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((int) \$data['{$fieldName}']);\n";
+                $output .= "            \$command->set" . $camelCaseName . "((int) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'decimal') {
-                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((float) \$data['{$fieldName}']);\n";
+                $output .= "            \$command->set" . $camelCaseName . "((float) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'date') {
-                $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "(new \\DateTime(\$data['{$fieldName}']));\n";
+                $output .= "            \$command->set" . $camelCaseName . "(new \\DateTime(\$data['{$fieldName}']));\n";
             } else {
                 // Pour string, text, enum ou autres types
                 if (isset($field['isMultilang']) && $field['isMultilang']) {
-                    $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "(\$data['{$fieldName}']);\n";
+                    $output .= "            \$command->set" . $camelCaseName . "(\$data['{$fieldName}']);\n";
                 } else {
-                    $output .= "            \$command->set" . Str::ucfirst($camelCaseName) . "((string) \$data['{$fieldName}']);\n";
+                    $output .= "            \$command->set" . $camelCaseName . "((string) \$data['{$fieldName}']);\n";
                 }
             }
 
+            $output .= "        }\n\n";
+        }
+
+        if ($isMultistore) {
+            $output .= "        \$command->setIdShop((int) \Context::getContext()->shop->id);\n";
+        }
+
+        if ($hasSortPosition) {
+            $output .= "        if (isset(\$data['position'])) {\n";
+            $output .= "            \$command->setPosition((int) \$data['position']);\n";
             $output .= "        }\n\n";
         }
 

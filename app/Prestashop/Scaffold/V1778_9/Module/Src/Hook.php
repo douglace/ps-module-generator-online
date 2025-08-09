@@ -65,7 +65,7 @@ class Hook implements ModuleSubInterface
         $stubs = [];
 
         // Générer AbstractHook et HookDispatcher seulement s'il y a des hooks ou des features
-        if ($this->hasHooks() || $this->hasFeatures()) {
+        if ($this->query->hasHooks() || $this->query->hasFeatures()) {
             $stubs[] = $this->getStub();
             $stubs[] = $this->getAbstractHookStub();
         }
@@ -183,24 +183,6 @@ class Hook implements ModuleSubInterface
         }
 
         return false;
-    }
-
-    /**
-     * Vérifie s'il y a au moins un hook dans la requête
-     */
-    private function hasHooks(): bool
-    {
-        $hooks = $this->query->getHooks();
-        return !empty($hooks);
-    }
-
-    /**
-     * Vérifie s'il y a au moins une feature dans la requête
-     */
-    private function hasFeatures(): bool
-    {
-        $features = $this->query->getFeatures();
-        return !empty($features);
     }
 
     private function buildHooks(): string

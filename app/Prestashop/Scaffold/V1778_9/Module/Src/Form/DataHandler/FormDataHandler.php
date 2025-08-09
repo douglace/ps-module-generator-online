@@ -67,24 +67,21 @@ class FormDataHandler implements ModuleSubInterface
 
     private function getFormDataHandlerConditions(array $entity): array
     {
-        $hasImage = true;
-
-        // Vérifier s'il y a des champs d'image
-        foreach ($entity['fields'] as $field) {
-            if (
-                in_array($field['type'], ['image', 'file']) ||
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'cover')
-            ) {
-                $hasImage = true;
-                break;
-            }
-        }
+        $hasImage = $this->hasImageUploader($entity);
 
         return [
             'hasImage' => $hasImage
         ];
+    }
+
+    private function hasImageUploader(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if (isset($field['type']) && $field['type'] === 'image') {
+                return true;
+            }
+        }
+
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 }

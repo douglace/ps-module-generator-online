@@ -3,7 +3,7 @@
 namespace {{ AuthorName }}\{{ ModuleName }}\Command;
 
 use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\InvalidBulk{{ EntityName }}Exception;
+use {{ AuthorName }}\{{ ModuleName }}\Exception\InvalidBulkId{{ EntityName }}Exception;
 use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 abstract class AbstractBulk{{ EntityName }}Command
@@ -16,17 +16,18 @@ abstract class AbstractBulk{{ EntityName }}Command
     /**
      * @param int[] ${{ entityName }}Ids
      *
-     * @throws InvalidBulk{{ EntityName }}Exception
+     * @throws InvalidBulkId{{ EntityName }}Exception
      * @throws Invalid{{ EntityName }}IdException
      */
     public function __construct(array ${{ entityName }}Ids)
     {
         if ($this->assertIsEmptyOrContainsNonIntegerValues(${{ entityName }}Ids)) {
-            throw new InvalidBulk{{ EntityName }}Exception('Missing {{ entityName }} data or array contains non integer values for bulk enabling');
+            throw new InvalidBulkId{{ EntityName }}Exception('Missing {{ entityName }} data or array contains non integer values for bulk enabling');
         }
 
         $this->set{{ EntityName }}Ids(${{ entityName }}Ids);
     }
+
 
     /**
     * @return {{ EntityName }}Id[]

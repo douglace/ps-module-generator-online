@@ -92,9 +92,14 @@ class FormType implements ModuleSubInterface
         $moduleName = Str::lower($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
-
+        $hasImage = $this->hasImageUploader($entity);
         $fields = $this->generateFormFields($entity['fields'], 'entity');
-        $imports = $this->generateImports($entity['fields'], 'entity');
+        $imports = $this->generateImports(
+            $entity['fields'], 
+            'entity',
+            '',
+            $hasImage
+        );
 
         return [
             'AuthorName' => $AuthorName,
@@ -121,8 +126,8 @@ class FormType implements ModuleSubInterface
         );
 
         $configFields = $controller['configFields'] ?? [];
-        $fields = $this->generateFormFields($configFields, 'configuration', $configurationFormTypeName);
-        $imports = $this->generateImports($configFields, 'configuration', $configurationFormTypeName);
+        $fields = $this->generateFormFields($configFields, 'configuration', $configurationFormTypeName, $controller['name']);
+        $imports = $this->generateImports($configFields, 'configuration', $configurationFormTypeName, false);
 
         return [
             'AuthorName' => $AuthorName,
@@ -136,7 +141,7 @@ class FormType implements ModuleSubInterface
 
     private function getFormTypeConditions(array $entity): array
     {
-        $hasImage = $this->hasImageField($entity['fields'] ?? []);
+        $hasImage = $this->hasImageUploader($entity);
 
         return [
             'hasImage' => $hasImage
@@ -170,6 +175,17 @@ class FormType implements ModuleSubInterface
         return false;
     }
 
+    private function hasImageUploader(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if (isset($field['type']) && $field['type'] === 'image') {
+                return true;
+            }
+        }
+
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
+    }
+
     private function hasMultistoreField(array $fields): bool
     {
         foreach ($fields as $field) {
@@ -180,12 +196,12 @@ class FormType implements ModuleSubInterface
         return false;
     }
 
-    private function generateFormFields(array $fields, string $context = 'entity', string $configurationFormTypeName = ''): string
+    private function generateFormFields(array $fields, string $context = 'entity', string $configurationFormTypeName = '', string $controllerName = ''): string
     {
         $fieldCodes = [];
 
         foreach ($fields as $field) {
-            $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName);
+            $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName, $controllerName);
             if (!empty($fieldCode)) {
                 $fieldCodes[] = $fieldCode;
             }
@@ -194,7 +210,7 @@ class FormType implements ModuleSubInterface
         return implode("\n\n        ", $fieldCodes);
     }
 
-    private function generateFormField(array $field, string $context = 'entity', string $configurationFormTypeName = ''): string
+    private function generateFormField(array $field, string $context = 'entity', string $configurationFormTypeName = '', string $originalControllerName = ''): string
     {
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $moduleName = Str::lower($this->query->getModuleName());
@@ -220,12 +236,13 @@ class FormType implements ModuleSubInterface
                 $context, 
                 $configurationFormTypeName,
                 $isMultistore,
-                $isMultilang
+                $isMultilang,
+                $originalControllerName
             );
         }
 
         // Cas spécial pour les champs de type "text"
-        if ($fieldType === 'text') {
+        if ($fieldType === 'text' || $fieldType === 'html') {
             $code = "\$builder->add({$fieldName}, TranslateType::class, [";
             $code .= "\n            'type' => FormattedTextareaType::class,";
             $code .= "\n            'locales' => \$this->locales,";
@@ -276,7 +293,8 @@ class FormType implements ModuleSubInterface
         string $context, 
         string $configurationFormTypeName = '',
         bool $isMultistore = false,
-        bool $isMultilang = false
+        bool $isMultilang = false,
+        string $originalControllerName = ''
     ): string
     {
         $fieldName = $field['name'];
@@ -301,19 +319,19 @@ class FormType implements ModuleSubInterface
             $code .= "\n            'required' => false,";
             $code .= "\n        ]);";
             $code .= "\n        ";
-            $code .= "\n        \$destination = \$fieldName;";
+            $code .= "\n        \$destination = {$fieldName};";
             if($isMultistore) {
                 $code .= "\n        \$destination .= '_shop_' . \Context::getContext()->shop->id;";
             }
             if($isMultilang) {
                 $code .= "\n        \$destination .= '_lang_' . \Context::getContext()->language->id;";
             }
-
+            $originalControllerName = Str::lower($originalControllerName);
             $code .= "\n\n        // Afficher l'image existante si elle existe";
             $code .= "\n        if (file_exists(_PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . \$destination  . '.jpg')) {";
             $code .= "\n            \$builder->add('{$fieldNamePreview}', CustomContentType::class, [";
             $code .= "\n                'required' => false,";
-            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/cover_upload_image.html.twig',";
+            $code .= "\n                'template' => '@Modules/{$moduleName}/views/templates/admin/{$originalControllerName}_cover_upload_image.html.twig',";
             $code .= "\n                'data' => [";
             $code .= "\n                    'imageUrl' => _MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . \$destination . '.jpg?time=' . time(),";
             $code .= "\n                    'imageName' => \$destination,";
@@ -348,6 +366,7 @@ class FormType implements ModuleSubInterface
         if ($isMultilang) {
             return match ($type) {
                 'text' => 'TranslateType',
+                'html' => 'TranslateType',
                 'string' => 'TranslatableType',
                 default => 'TranslatableType'
             };
@@ -356,6 +375,7 @@ class FormType implements ModuleSubInterface
         return match ($type) {
             'string' => 'TextType',
             'text' => 'FormattedTextareaType',
+            'html' => 'FormattedTextareaType',
             'integer' => 'NumberType',
             'decimal' => 'MoneyType',
             'date' => 'DatePickerType',
@@ -382,6 +402,7 @@ class FormType implements ModuleSubInterface
                 $constraints[] = 'new PositiveOrZero()';
                 break;
             case 'text':
+            case 'html':
                 $constraints[] = 'new CleanHtml()';
                 break;
             case 'boolean':
@@ -432,6 +453,7 @@ class FormType implements ModuleSubInterface
                 break;
 
             case 'text':
+            case 'html':
                 if ($isMultilang) {
                     $options['type'] = 'FormattedTextareaType::class';
                 }
@@ -453,12 +475,11 @@ class FormType implements ModuleSubInterface
         return $options;
     }
 
-    private function generateImports(array $fields, string $context = 'entity', string $configurationFormTypeName = ''): string
+    private function generateImports(array $fields, string $context = 'entity', string $configurationFormTypeName = '', bool $hasImage = false): string
     {
         $imports = [];
         $usedTypes = [];
         $hasMultilang = false;
-        $hasImage = false;
 
         // Analyser les types utilisés
         foreach ($fields as $field) {
@@ -522,6 +543,7 @@ class FormType implements ModuleSubInterface
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextType;';
                     break;
                 case 'text':
+                case 'html':
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslateType;';
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;';
                     break;

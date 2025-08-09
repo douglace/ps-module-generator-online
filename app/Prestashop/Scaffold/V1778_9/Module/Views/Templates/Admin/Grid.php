@@ -104,31 +104,15 @@ class Grid implements ModuleSubInterface
         ];
     }
 
-    /**
-     * Vérifie si l'entité a un champ image
-     */
-    protected function hasImageField(array $entity): bool
+    private function hasImageField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
-            return false;
-        }
-
         foreach ($entity['fields'] as $field) {
-            if (isset($field['type']) && in_array($field['type'], ['image', 'file'])) {
-                return true;
-            }
-            if (isset($field['name']) && (
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'cover') ||
-                str_contains(strtolower($field['name']), 'logo')
-            )) {
+            if (isset($field['type']) && $field['type'] === 'image') {
                 return true;
             }
         }
 
-        return false;
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     /**

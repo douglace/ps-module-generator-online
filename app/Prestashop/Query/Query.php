@@ -114,4 +114,14 @@ class Query
             'authorNameCamelCase' => Str::camel($this->getAuthorName()),
         ];
     }
+
+    public function hasHooks(): bool
+    {
+        return !empty($this->getHooks());
+    }
+
+    public function hasFeatures(): bool
+    {
+        return !empty($this->getFeatures());
+    }
 }

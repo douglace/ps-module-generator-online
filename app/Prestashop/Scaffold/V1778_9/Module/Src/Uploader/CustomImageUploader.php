@@ -85,12 +85,16 @@ class CustomImageUploader implements ModuleSubInterface
                     str_contains(strtolower($field['name']), 'cover')
                 ) {
                     return true;
+                }elseif(isset($entity['hasMainImage']) && $entity['hasMainImage']) {
+                    return true;
                 }
             }
         }
 
         return true;
     }
+
+   
 
     private function getFirstEntityWithImage(): ?array
     {
@@ -105,6 +109,8 @@ class CustomImageUploader implements ModuleSubInterface
                     str_contains(strtolower($field['name']), 'picture') ||
                     str_contains(strtolower($field['name']), 'cover')
                 ) {
+                    return $entity;
+                }elseif(isset($entity['hasMainImage']) && $entity['hasMainImage']) {
                     return $entity;
                 }
             }

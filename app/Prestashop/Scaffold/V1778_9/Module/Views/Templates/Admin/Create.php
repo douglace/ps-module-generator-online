@@ -78,11 +78,22 @@ class Create implements ModuleSubInterface
         $stub->setExt('twig');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions([
-            'hasImage' => true
+            'hasImage' => $this->hasImageField($entity)
         ]);
         // Génère toujours le fichier, même si pas de champ image détecté
         $stub->setCanGenerate(true);
         return $stub;
+    }
+
+    private function hasImageField(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if (isset($field['type']) && $field['type'] === 'image') {
+                return true;
+            }
+        }
+
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     /**
@@ -160,31 +171,7 @@ class Create implements ModuleSubInterface
         ];
     }
 
-    /**
-     * Vérifie si l'entité a un champ image
-     */
-    protected function hasImageField(array $entity): bool
-    {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
-            return false;
-        }
-
-        foreach ($entity['fields'] as $field) {
-            if (isset($field['type']) && in_array($field['type'], ['image', 'file'])) {
-                return true;
-            }
-            if (isset($field['name']) && (
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'cover')
-            )) {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    
 
     /**
      * Vérifie si l'entité a des champs multilingues

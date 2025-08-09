@@ -196,7 +196,7 @@ class CustomProductEntity implements ModuleSubInterface
     private function generateGetter(array $field, bool $forLang): string
     {
         $name = Str::camel($field['name']);
-        $capitalizedName = Str::ucfirst($name);
+        $capitalizedName = Str::ucfirst(Str::camel($name));
         $phpType = $this->mapTypeToPhpType($field['type']);
 
         return "/**
@@ -214,7 +214,7 @@ class CustomProductEntity implements ModuleSubInterface
     private function generateSetter(array $field, bool $forLang): string
     {
         $name = Str::camel($field['name']);
-        $capitalizedName = Str::ucfirst($name);
+        $capitalizedName = Str::ucfirst(Str::camel($name));
         $phpType = $this->mapTypeToPhpType($field['type']);
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $returnType = 'CustomProduct' . $ModuleName . ($forLang ? 'Lang' : '');
@@ -312,6 +312,7 @@ class CustomProductEntity implements ModuleSubInterface
             case 'decimal':
                 return 'float';
             case 'text':
+            case 'html':
             case 'string':
             case 'enum':
                 return 'string';
@@ -335,6 +336,8 @@ class CustomProductEntity implements ModuleSubInterface
             case 'decimal':
                 return 'decimal';
             case 'text':
+                return 'text';
+            case 'html':
                 return 'text';
             case 'string':
             case 'enum':

@@ -48,15 +48,7 @@ class CommandHandler implements ModuleSubInterface
             }
 
             // Conditionally add Update Position command handlers if 'position' field exists
-            $hasPositionField = false;
-            foreach ($entity['fields'] as $field) {
-                if ($field['name'] === 'position') {
-                    $hasPositionField = true;
-                    break;
-                }
-            }
-
-            if ($hasPositionField) {
+            if ($this->hasPositionProperty($entity)) {
                 $stubs[] = $this->getUpdatePositionCommandHandlerStub($entity);
                 $stubs[] = $this->getUpdatePositionCommandHandlerInterfaceStub($entity);
             }
@@ -67,6 +59,16 @@ class CommandHandler implements ModuleSubInterface
         }
 
         return $stubs;
+    }
+
+    private function hasPositionProperty(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if ($field['name'] === 'position') {
+                return true;
+            }
+        }
+        return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
     // Add Command Handler
@@ -316,7 +318,7 @@ class CommandHandler implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
 
-        $build = $this->generateBuildCode($entity);
+        $build = $this->generateBuildCode($entity, true);
         $buildLang = $this->generateBuildLangCode($entity);
 
         return [
@@ -422,10 +424,12 @@ class CommandHandler implements ModuleSubInterface
         ];
     }
 
-    private function generateBuildCode(array $entity): string
+    private function generateBuildCode(array $entity, $create = false): string
     {
         $code = '';
         $entityName = Str::camel($entity['name']);
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             if (isset($field['isMultilang']) && $field['isMultilang']) {
                 continue; // Skip multilingual fields
@@ -436,6 +440,15 @@ class CommandHandler implements ModuleSubInterface
             $setMethodName = 'set' . Str::ucfirst($name);
 
             $code .= "\$" . $entityName . "->$setMethodName(\$command->$methodName());\n            ";
+        }
+
+        if ($isMultistore) {
+            $code .= "\$" . $entityName . "->setIdShop(\$command->getIdShop());\n";
+        }
+
+        if ($hasSortPosition && $create) {
+            $code .= "        \$position = \$this->repository->getNextPosition();\n";
+            $code .= "        \$" . $entityName . "->setPosition(\$position);\n";
         }
 
         return rtrim($code);
@@ -452,8 +465,8 @@ class CommandHandler implements ModuleSubInterface
             }
 
             $name = $field['name'];
-            $methodName = 'get' . Str::ucfirst($name);
-            $setMethodName = 'set' . Str::ucfirst($name);
+            $methodName = 'get' . Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
 
             $code .= "if (isset(\$command->$methodName()[\$language->getId()])) {
                     \${$entityName}Lang->$setMethodName(\$command->$methodName()[\$language->getId()]);

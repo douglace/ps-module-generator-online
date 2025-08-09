@@ -99,7 +99,7 @@ class AbstractCommand implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
-
+        
         $properties = $this->generateProperties($entity);
         $getters = $this->generateGetters($entity);
         $setters = $this->generateSetters($entity);
@@ -147,7 +147,8 @@ class AbstractCommand implements ModuleSubInterface
     private function generateProperties(array $entity): string
     {
         $properties = '';
-
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
@@ -163,6 +164,20 @@ class AbstractCommand implements ModuleSubInterface
             $properties .= "    private \${$name};\n\n";
         }
 
+        if ($isMultistore) {
+            $properties .= "    /**\n";
+            $properties .= "     * @var int\n";
+            $properties .= "     */\n";
+            $properties .= "    private \$id_shop;\n\n";
+        }
+
+        if ($hasSortPosition) {
+            $properties .= "    /**\n";
+            $properties .= "     * @var int\n";
+            $properties .= "     */\n";
+            $properties .= "    private \$position;\n\n";
+        }
+
         return $properties;
     }
 
@@ -170,11 +185,13 @@ class AbstractCommand implements ModuleSubInterface
     {
         $EntityName = Str::ucfirst($entity['name']);
         $getters = '';
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
 
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $methodName = 'get' . Str::ucfirst($name);
+            $methodName = 'get' . Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $getters .= "    /**\n";
@@ -194,6 +211,26 @@ class AbstractCommand implements ModuleSubInterface
             $getters .= "    }\n\n";
         }
 
+        if ($isMultistore) {
+            $getters .= "    /**\n";
+            $getters .= "     * @return int\n";
+            $getters .= "     */\n";
+            $getters .= "    public function getIdShop(): int\n";
+            $getters .= "    {\n";
+            $getters .= "        return \$this->id_shop;\n";
+            $getters .= "    }\n\n";
+        }
+
+        if ($hasSortPosition) {
+            $getters .= "    /**\n";
+            $getters .= "     * @return int\n";
+            $getters .= "     */\n";
+            $getters .= "    public function getPosition(): int\n";
+            $getters .= "    {\n";
+            $getters .= "        return \$this->position;\n";
+            $getters .= "    }\n\n";
+        }
+
         return $getters;
     }
 
@@ -201,11 +238,12 @@ class AbstractCommand implements ModuleSubInterface
     {
         $EntityName = Str::ucfirst($entity['name']);
         $setters = '';
-
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $methodName = 'set' . Str::ucfirst($name);
+            $methodName = 'set' . Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $setters .= "    /**\n";
@@ -226,6 +264,28 @@ class AbstractCommand implements ModuleSubInterface
             $setters .= "    }\n\n";
         }
 
+        if ($isMultistore) {
+            $setters .= "    /**\n";
+            $setters .= "     * @param int id_shop\n";
+            $setters .= "     */\n";
+            $setters .= "    public function setIdShop(int \$id_shop): {$EntityName}CommandInterface\n";
+            $setters .= "    {\n";
+            $setters .= "        \$this->id_shop = \$id_shop;\n";
+            $setters .= "        return \$this;\n";
+            $setters .= "    }\n\n";
+        }
+
+        if ($hasSortPosition) {
+            $setters .= "    /**\n";
+            $setters .= "     * @param int position\n";
+            $setters .= "     */\n";
+            $setters .= "    public function setPosition(int \$position): {$EntityName}CommandInterface\n";
+            $setters .= "    {\n";
+            $setters .= "        \$this->position = \$position;\n";
+            $setters .= "        return \$this;\n";
+            $setters .= "    }\n\n";
+        }
+
         return $setters;
     }
 
@@ -233,12 +293,13 @@ class AbstractCommand implements ModuleSubInterface
     {
         $methods = '';
         $EntityName = Str::ucfirst($entity['name']);
-
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $getMethodName = 'get' . Str::ucfirst($name);
-            $setMethodName = 'set' . Str::ucfirst($name);
+            $getMethodName = 'get' . Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             // Getter
@@ -271,6 +332,41 @@ class AbstractCommand implements ModuleSubInterface
             }
         }
 
+        if ($isMultistore) {
+            $name = 'id_shop';
+            $type = 'int';
+            $getMethodName = 'getIdShop';
+            $setMethodName = 'setIdShop';
+
+            $methods .= "    /**\n";
+            $methods .= "     * @param int \n";
+            $methods .= "     */\n";
+            $methods .= "    public function getIdShop(): int;\n\n";
+
+            $methods .= "    /**\n";
+            $methods .= "     * @param int \${$name}\n";
+            $methods .= "     * @return {$EntityName}CommandInterface\n";
+            $methods .= "     */\n";
+            $methods .= "    public function setIdShop(int \${$name}): {$EntityName}CommandInterface;\n\n";
+        }
+
+        if ($hasSortPosition) {
+            $name = 'position';
+            $type = 'int';
+            $getMethodName = 'getPosition';
+            $setMethodName = 'setPosition';
+
+            $methods .= "    /**\n";
+            $methods .= "     * @return int\n";
+            $methods .= "     */\n";
+            $methods .= "    public function getPosition(): int;\n\n";
+
+            $methods .= "    /**\n";
+            $methods .= "     * @param int \${$name}\n";
+            $methods .= "     * @return {$EntityName}CommandInterface\n";
+            $methods .= "     */\n";
+            $methods .= "    public function setPosition(int \${$name}): {$EntityName}CommandInterface;\n\n";
+        }
         return $methods;
     }
 

@@ -15,5 +15,4 @@
 
     <script src="{{ asset('../modules/{{ moduleName }}/views/assets/js/{{ entityName }}.bundle.js') }}"></script>
     <script src="{{ asset('themes/default/js/bundle/pagination.js') }}"></script>
-    <script src="{{ asset('../modules/{{ moduleName }}/views/assets/js/form.bundle.js') }}"></script>
 {% endblock %}

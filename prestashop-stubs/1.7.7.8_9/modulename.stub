@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+{{ if hasHooks }}
 use {{ AuthorName }}\{{ ModuleName }}\HookDispatcher;
+{{ endif }}
+
 use {{ AuthorName }}\{{ ModuleName }}\Install\Installer;
 use PrestaShop\PrestaShop\Adapter\SymfonyContainer;
 
@@ -80,12 +83,13 @@ class {{ ModuleName }} extends Module
         return true;
     }
 
+    {{ if hasHooks }}
     public function __call(string $hookName, array $arguments)
     {
         return $this->getHookDispatcher()
             ->dispatch($hookName, $arguments[0] ?? []);
     }
-
+    
     protected function getHookDispatcher(): HookDispatcher
     {
         if (!$this->hookDispatcher) {
@@ -93,6 +97,7 @@ class {{ ModuleName }} extends Module
         }
         return $this->hookDispatcher;
     }
+    {{ endif }}
 
     public function cacheId($name = null)
     {

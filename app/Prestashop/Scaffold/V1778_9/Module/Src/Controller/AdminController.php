@@ -245,7 +245,7 @@ class AdminController implements ModuleSubInterface
         }
 
         $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\Invalid{$EntityName}IdException;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\InvalidBulk{$EntityName}Exception;";
+        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\InvalidBulkId{$EntityName}Exception;";
         $imports[] = "use {$AuthorName}\\{$ModuleName}\\Grid\\Definition\\Factory\\{$EntityName}DefinitionFactory;";
         $imports[] = "use {$AuthorName}\\{$ModuleName}\\Grid\\Filters\\{$EntityName}Filters;";
         $imports[] = "use {$AuthorName}\\{$ModuleName}\\Query\\Get{$EntityName}State;";
@@ -278,11 +278,8 @@ class AdminController implements ModuleSubInterface
         // Delete method
         $methods[] = $this->generateDeleteMethod($entityName, $entityNameLower, $moduleName, $hasImage);
 
-        // Bulk methods
-        $methods[] = $this->generateBulkMethods($entityName, $entityNameLower, $entityNamePlural, $moduleNameLower, $moduleName);
-
-        // Toggle method if hasActive
         if ($hasActive) {
+            $methods[] = $this->generateBulkMethods($entityName, $entityNameLower, $entityNamePlural, $moduleNameLower, $moduleName);
             $methods[] = $this->generateToggleMethod($entityName, $entityNameLower);
         }
 
@@ -351,7 +348,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "                'success',\n";
         $methods[] = "                \$this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')\n";
         $methods[] = "            );\n";
-        $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulk{$entityName}Exception \$e) {\n";
+        $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulkId{$entityName}Exception \$e) {\n";
         $methods[] = "            \$this->addFlash(\n";
         $methods[] = "                'error',\n";
         $methods[] = "                \$this->getErrorMessageForException(\$e, \$this->getErrorMessages())\n";
@@ -381,7 +378,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "                'success',\n";
         $methods[] = "                \$this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')\n";
         $methods[] = "            );\n";
-        $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulk{$entityName}Exception \$e) {\n";
+        $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulkId{$entityName}Exception \$e) {\n";
         $methods[] = "            \$this->addFlash(\n";
         $methods[] = "                'error',\n";
         $methods[] = "                \$this->getErrorMessageForException(\$e, \$this->getErrorMessages())\n";
@@ -512,6 +509,16 @@ class AdminController implements ModuleSubInterface
         return implode("\n            ", $messages);
     }
 
+    private function hasPositionProperty(array $entity): bool
+    {
+        foreach ($entity['fields'] as $field) {
+            if ($field['name'] === 'position') {
+                return true;
+            }
+        }
+        return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
+    }
+
     protected function generatePositionMethods(array $controller): string
     {
         if (empty($controller['linkedToEntity']) || empty($controller['entityId'])) {
@@ -519,7 +526,7 @@ class AdminController implements ModuleSubInterface
         }
 
         $entity = $this->query->getEntityById($controller['entityId']);
-        if (empty($entity) || empty($entity['hasSortPosition'])) {
+        if (empty($entity) || !$this->hasPositionProperty($entity)) {
             return '';
         }
 
@@ -570,6 +577,7 @@ class AdminController implements ModuleSubInterface
         }
 
         $EntityName = Str::ucfirst($entity['name']);
+        $entityName = Str::camel($entity['name']);
         $entityNameLower = Str::camel($entity['name']);
         $moduleName = Str::lower($this->query->getModuleName());
 
@@ -592,7 +600,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            \$this->addFlash('error', \$this->getErrorMessageForException(\$e, \$this->getErrorMessages()));\n";
         $methods[] = "        }\n\n";
         $methods[] = "        return \$this->redirectToRoute('{$moduleName}_{$entityNameLower}_edit', [\n";
-        $methods[] = "            '{$EntityName}Id' => \${$entityNameLower}Id\n";
+        $methods[] = "            '{$entityName}Id' => \${$entityNameLower}Id\n";
         $methods[] = "        ]);\n";
         $methods[] = "    }\n\n";
 

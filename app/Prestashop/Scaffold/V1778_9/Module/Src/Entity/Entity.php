@@ -41,10 +41,10 @@ class Entity implements ModuleSubInterface
         $stub->setTo($this->getModulePath());
         $stub->setName($ModuleName . Str::ucfirst($entity['name']));
         $stub->setExt('php');
-
+        $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['properties'] = $this->generateProperties($entity, false);
-        $replaces['gettersAndSetters'] = $this->generateGettersAndSetters($entity, false);
+        $replaces['properties'] = $this->generateProperties($entity, false, $isMultistore);
+        $replaces['gettersAndSetters'] = $this->generateGettersAndSetters($entity, false, $isMultistore);
 
         $stub->setReplaces($replaces);
         $stub->setConditions([
@@ -63,10 +63,9 @@ class Entity implements ModuleSubInterface
         $stub->setTo($this->getModulePath());
         $stub->setName($ModuleName . Str::ucfirst($entity['name']) . 'Lang');
         $stub->setExt('php');
-
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['properties'] = $this->generateProperties($entity, true);
-        $replaces['gettersAndSetters'] = $this->generateGettersAndSetters($entity, true);
+        $replaces['properties'] = $this->generateProperties($entity, true, false);
+        $replaces['gettersAndSetters'] = $this->generateGettersAndSetters($entity, true, false);
 
         $stub->setReplaces($replaces);
         $stub->setConditions([]);
@@ -111,14 +110,14 @@ class Entity implements ModuleSubInterface
         ];
     }
 
-    protected function generateProperties(array $entity, bool $forLang): string
+    protected function generateProperties(array $entity, bool $forLang, bool $isMultistore): string
     {
         if (empty($entity['fields'])) {
             return '';
         }
 
         $properties = [];
-
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             // Pour le fichier d'entité principal, on exclut les champs multilingues
             // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
@@ -133,6 +132,22 @@ class Entity implements ModuleSubInterface
             }
 
             $properties[] = $this->generateProperty($field);
+        }
+
+        if ($isMultistore) {
+            $properties[] = $this->generateProperty([
+                'name' => 'id_shop',
+                'type' => 'integer',
+                'isMultistore' => true
+            ]);
+        }
+
+        if ($hasSortPosition && !$forLang) {
+            $properties[] = $this->generateProperty([
+                'name' => 'position',
+                'type' => 'integer',
+                'isMultistore' => false
+            ]);
         }
 
         return implode("\n\n    ", $properties);
@@ -154,14 +169,14 @@ class Entity implements ModuleSubInterface
     private \${$name};";
     }
 
-    protected function generateGettersAndSetters(array $entity, bool $forLang): string
+    protected function generateGettersAndSetters(array $entity, bool $forLang, bool $isMultistore = false): string
     {
         if (empty($entity['fields'])) {
             return '';
         }
 
         $methods = [];
-
+        $hasSortPosition = isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
         foreach ($entity['fields'] as $field) {
             // Pour le fichier d'entité principal, on exclut les champs multilingues
             // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
@@ -179,6 +194,28 @@ class Entity implements ModuleSubInterface
             $methods[] = $this->generateSetter($field, $entity);
         }
 
+        if ($isMultistore) {
+            $methods[] = $this->generateGetter([
+                'name' => 'id_shop',
+                'type' => 'integer'
+            ], $entity);
+            $methods[] = $this->generateSetter([
+                'name' => 'id_shop',
+                'type' => 'integer'
+            ], $entity);
+        }
+
+        if ($hasSortPosition && !$forLang) {
+            $methods[] = $this->generateGetter([
+                'name' => 'position',
+                'type' => 'integer'
+            ], $entity);
+            $methods[] = $this->generateSetter([
+                'name' => 'position',
+                'type' => 'integer'
+            ], $entity);
+        }
+
         return implode("\n\n    ", $methods);
     }
 
@@ -187,7 +224,7 @@ class Entity implements ModuleSubInterface
         $name = $field['name'];
         $type = $field['type'];
         $phpType = $this->mapTypeToPhpType($type);
-        $capitalizedName = Str::ucfirst($name);
+        $capitalizedName = Str::ucfirst(Str::camel($name));
         $entityName = Str::ucfirst($entity['name']);
 
         return "/**
@@ -204,7 +241,7 @@ class Entity implements ModuleSubInterface
         $name = $field['name'];
         $type = $field['type'];
         $phpType = $this->mapTypeToPhpType($type);
-        $capitalizedName = Str::ucfirst($name);
+        $capitalizedName = Str::ucfirst(Str::camel($name));
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $entityName = Str::ucfirst($entity['name']);
         $returnType = $ModuleName . (empty($field['isMultilang']) ? $entityName : $entityName . "Lang");
@@ -228,6 +265,7 @@ class Entity implements ModuleSubInterface
             case 'decimal':
                 return 'float';
             case 'text':
+            case 'html':
             case 'string':
             case 'enum':
                 return 'string';
@@ -248,6 +286,8 @@ class Entity implements ModuleSubInterface
             case 'decimal':
                 return 'decimal';
             case 'text':
+                return 'text';
+            case 'html':
                 return 'text';
             case 'string':
             case 'enum':

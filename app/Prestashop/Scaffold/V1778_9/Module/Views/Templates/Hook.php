@@ -125,7 +125,7 @@ class Hook implements ModuleSubInterface
             'isCustomHook' => isset($hook['isCustom']) ? $hook['isCustom'] : false,
             'hasEntity' => !empty($entity),
             'displayEntity' => isset($hook['displayEntity']) ? $hook['displayEntity'] : false,
-            'hasImage' => $entity ? $this->hasImageField($entity) : false,
+            'hasImage' => $entity ? $this->hasImageFields($entity) : false,
             'hasMultilang' => $entity ? $this->hasMultilangField($entity) : false,
             'hasPosition' => $entity ? $this->hasPositionField($entity) : false,
             'hasActive' => $entity ? $this->hasActiveField($entity) : false,
@@ -224,28 +224,15 @@ class Hook implements ModuleSubInterface
     /**
      * Vérifie si l'entité a un champ image
      */
-    protected function hasImageField(array $entity): bool
+    private function hasImageFields(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
-            return false;
-        }
-
         foreach ($entity['fields'] as $field) {
-            if (isset($field['type']) && in_array($field['type'], ['image', 'file'])) {
-                return true;
-            }
-            if (isset($field['name']) && (
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'cover') ||
-                str_contains(strtolower($field['name']), 'logo')
-            )) {
+            if (isset($field['type']) && $field['type'] === 'image') {
                 return true;
             }
         }
 
-        return false;
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     /**

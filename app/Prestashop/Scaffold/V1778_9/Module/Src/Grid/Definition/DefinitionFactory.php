@@ -118,10 +118,14 @@ class DefinitionFactory implements ModuleSubInterface
     private function generateColumns(array $entity): string
     {
         $columns = [];
-
+        
         foreach ($entity['fields'] as $field) {
             // Ignorer les champs déjà gérés dans le stub
-            if (in_array($field['name'], ['id', 'active', 'position'])) {
+            if (
+                in_array($field['name'], ['id', 'active', 'position']) ||
+                $field['type'] === 'html' || 
+                (isset($field['isRichText']) && $field['isRichText'])
+            ) {
                 continue;
             }
 
@@ -171,7 +175,11 @@ class DefinitionFactory implements ModuleSubInterface
 
         foreach ($entity['fields'] as $field) {
             // Ignorer les champs déjà gérés
-            if (in_array($field['name'], ['id', 'active', 'position'])) {
+            if (
+                in_array($field['name'], ['id', 'active', 'position']) ||
+                $field['type'] === 'html' || 
+                (isset($field['isRichText']) && $field['isRichText'])
+            ) {
                 continue;
             }
 
@@ -224,6 +232,7 @@ class DefinitionFactory implements ModuleSubInterface
         switch ($field['type']) {
             case 'string':
             case 'text':
+            case 'html':
                 return 'DataColumn';
             case 'integer':
             case 'decimal':
@@ -272,18 +281,12 @@ class DefinitionFactory implements ModuleSubInterface
     private function hasImageFields(array $entity): bool
     {
         foreach ($entity['fields'] as $field) {
-            if (
-                in_array($field['type'], ['image', 'file']) ||
-                str_contains(strtolower($field['name']), 'image') ||
-                str_contains(strtolower($field['name']), 'photo') ||
-                str_contains(strtolower($field['name']), 'picture') ||
-                str_contains(strtolower($field['name']), 'logo') ||
-                str_contains(strtolower($field['name']), 'cover')
-            ) {
+            if (isset($field['type']) && $field['type'] === 'image') {
                 return true;
             }
         }
-        return true;
+
+        return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
     private function hasActiveField(array $entity): bool
@@ -299,10 +302,10 @@ class DefinitionFactory implements ModuleSubInterface
     private function hasPositionField(array $entity): bool
     {
         foreach ($entity['fields'] as $field) {
-            if ($field['name'] === 'position' && $field['type'] === 'integer') {
+            if ($field['name'] === 'position') {
                 return true;
             }
         }
-        return false;
+        return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 }

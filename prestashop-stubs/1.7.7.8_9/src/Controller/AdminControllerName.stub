@@ -150,7 +150,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
      * @param Request $request
      * @return RedirectResponse
      * @throws CannotDeleteImage{{ EntityName }}Exception
-     * @throws InvalidBulk{{ EntityName }}Exception
+     * @throws InvalidBulkId{{ EntityName }}Exception
      */
     public function deleteBulkAction(Request $request)
     {

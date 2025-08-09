@@ -188,6 +188,7 @@ class Routes implements ModuleSubInterface
                 $routes .= "    _legacy_link: {$controllerName}";
 
                 if(isset($controller['configFields']) && $this->hasImage($controller['configFields'])) {
+                    $routes .= "\n\n";
                     $routes .= "{$moduleName}_{$controllerNameLower}_configuration_delete_image:\n";
                     $routes .= "  path: /{$moduleName}/{imageName}/delete/image\n";
                     $routes .= "  methods: [POST]\n";
