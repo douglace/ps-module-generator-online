@@ -52,7 +52,7 @@ class AdminServices implements ModuleSubInterface
         $controllers = $this->query->getAdminControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId'])) {
+            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
                 continue;
             }
 
@@ -73,7 +73,7 @@ class AdminServices implements ModuleSubInterface
             $hasPosition = $this->entityHasField($entity, 'position') || $this->hasSortPosition($entity);
             $canActive = $this->entityHasField($entity, 'active');
             $useLang = $this->entityUsesLang($entity);
-
+            
             $stubs[] = $this->getEntityStub(
                 $entityName,
                 [
@@ -168,7 +168,7 @@ class AdminServices implements ModuleSubInterface
         $controllers = $this->query->getAdminControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId'])) {
+            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
                 continue;
             }
 
@@ -203,7 +203,7 @@ class AdminServices implements ModuleSubInterface
 
         foreach ($controllers as $controller) {
             // Gérer uniquement les contrôleurs de configuration
-            if (!isset($controller['isConfigController'])) {
+            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
                 continue;
             }
 

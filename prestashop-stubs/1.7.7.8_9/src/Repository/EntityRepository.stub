@@ -21,16 +21,16 @@ class {{ EntityName }}Repository extends EntityRepository
     public function getFrontData(int $id_lang, int $limit = 6): array
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
+            ->from(_DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}', 'oa')
             ->select('{{ selectFields }}{{ selectFieldsLang }}')
             ->setMaxResults($limit);
 
         {{ if hasMultilang }}
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{{ entity_name }}_lang',
+            _DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}_lang',
             'dcl',
-            'dcl.id_{{ entity_name }} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{{ moduleName }}_{{ entity_name }} = oa.id_{{ moduleName }}_{{ entityName }} AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', $id_lang);
         {{ endif }}
 
@@ -46,7 +46,7 @@ class {{ EntityName }}Repository extends EntityRepository
 
         {{ if hasPosition === false }}
 
-        $qb->orderBy('oa.id', 'DESC');
+        $qb->orderBy('oa.id_{{ moduleName }}_{{ entityName }}', 'DESC');
 
         {{ endif }}
 
@@ -63,18 +63,18 @@ class {{ EntityName }}Repository extends EntityRepository
     public function getFront{{ EntityName }}(int ${{ entity_name }}_id, int $id_lang)
     {
         $qb = $this->_em->getConnection()->createQueryBuilder()
-            ->from(_DB_PREFIX_ . '{{ entity_name }}', 'oa')
+            ->from(_DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}', 'oa')
             ->select('{{ selectFields }}{{ selectFieldsLang }}')
-            ->andWhere('oa.id = :id_{{ entity_name }}')
-            ->setParameter('id_{{ entity_name }}', ${{ entity_name }}_id)
+            ->andWhere('oa.id_{{ moduleName }}_{{ entityName }} = :id_{{ moduleName }}_{{ entity_name }}')
+            ->setParameter('id_{{ moduleName }}_{{ entity_name }}', ${{ entity_name }}_id)
             ->setMaxResults(1);
 
         {{ if hasMultilang }}
         $qb->leftJoin(
             'oa',
-            _DB_PREFIX_ . '{{ entity_name }}_lang',
+            _DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}_lang',
             'dcl',
-            'dcl.id_{{ entity_name }} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{{ moduleName }}_{{ entity_name }} = oa.id_{{ moduleName }}_{{ entityName }} AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', $id_lang);
         {{ endif }}
 

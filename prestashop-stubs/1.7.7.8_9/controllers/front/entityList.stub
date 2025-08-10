@@ -3,7 +3,7 @@
 
 use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 
-class {{ entityName }}ModuleFrontController extends ModuleFrontController {
+class {{ moduleName }}{{ entityName }}sModuleFrontController extends ModuleFrontController {
 
     /**
      * @var array
@@ -18,7 +18,7 @@ class {{ entityName }}ModuleFrontController extends ModuleFrontController {
         /**
          * @var {{ EntityName }}Repository $repository
          */
-        $repository = $this->module->get('{{ moduleName }}.repository.{{ moduleName }}');
+        $repository = $this->module->get('{{ moduleName }}.{{ entity_name }}.repository');
         $this->{{ entity_name }}s = $repository->getFrontData($this->context->language->id, 20);
 
     }

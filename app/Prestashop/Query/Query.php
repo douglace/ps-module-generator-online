@@ -70,6 +70,13 @@ class Query
         return $this->request->input('frontControllers', []);
     }
 
+    public function hasFrontControllers(): bool
+    {
+        return $this->request->has('frontControllers')
+            && is_array($this->request->input('frontControllers'))
+            && !empty($this->request->input('frontControllers'));
+    }
+
     public function hasAdminServices(): bool
     {
         return $this->request->has('adminServices');

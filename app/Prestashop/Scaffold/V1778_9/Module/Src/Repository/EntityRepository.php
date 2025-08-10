@@ -91,7 +91,8 @@ class EntityRepository implements ModuleSubInterface
 
     private function generateSelectFields(array $entity): string
     {
-        $fields = ['oa.id'];
+        $moduleName = Str::snake($this->query->getModuleName());
+        $fields = ["oa.id_{$moduleName}_{$entity['name']}"];
 
         foreach ($entity['fields'] as $field) {
             if (!$field['isMultilang'] && $field['name'] !== 'id') {
@@ -151,7 +152,7 @@ class EntityRepository implements ModuleSubInterface
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name}AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \\Context::getContext()->language->id);" : "") . "
         
         return \$qb->execute()->fetchAllAssociative();
@@ -191,10 +192,10 @@ class EntityRepository implements ModuleSubInterface
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
-        " . ($this->hasPositionField($entity) ? "\$qb->orderBy('oa.position', 'ASC');" : "\$qb->orderBy('oa.id', 'DESC');") . "
+        " . ($this->hasPositionField($entity) ? "\$qb->orderBy('oa.position', 'ASC');" : "\$qb->orderBy('oa.id_{$moduleName}_{$entity_name}', 'DESC');") . "
         
         return \$qb->execute()->fetchAllAssociative();
     }";
@@ -223,7 +224,7 @@ class EntityRepository implements ModuleSubInterface
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
         return \$qb->execute()->fetchAllAssociative();
@@ -274,7 +275,7 @@ class EntityRepository implements ModuleSubInterface
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
-            'dcl.id_{$moduleName}_{$entity_name} = oa.id AND dcl.id_lang = :id_lang'
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
         )->setParameter('id_lang', \$id_lang);" : "") . "
         
         \$qb->andWhere('(" . implode(' OR ', $searchConditions) . ")')

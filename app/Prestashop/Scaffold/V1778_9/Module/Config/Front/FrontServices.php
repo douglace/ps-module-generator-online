@@ -15,18 +15,36 @@ class FrontServices implements ModuleSubInterface
     {
         $stub = new Stub();
         $stub->setFrom($this->getStubPath());
-        $stub->setTo($this->getModulePath());
+        $stub->setTo($this->getModulePath() . '/front');
         $stub->setName($this->getName());
         $stub->setExt('yml');
         $stub->setReplaces($this->getReplaces());
+        $stub->setConditions([]);
+        $stub->setCanGenerate($this->canGenerate());
+        return $stub;
+    }
+
+    public function getCommonStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getCommonStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName('common');
+        $stub->setExt('yml');
+        $stub->setReplaces($this->getCommonReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
         return $stub;
     }
 
-    public function getStubPath(): string
+    public function getCommonStubPath(): string
     {
         return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/config/common.stub';
+    }
+
+    public function getStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/config/front/services.stub';
     }
 
     public function getEntityStubPath(): string
@@ -41,7 +59,7 @@ class FrontServices implements ModuleSubInterface
 
     public function getName(): string
     {
-        return 'common';
+        return 'services';
     }
 
     public function getEntityStub(
@@ -108,6 +126,14 @@ class FrontServices implements ModuleSubInterface
 
     public function getReplaces(): array
     {
+        return [
+            'entities' => $this->buildEntities(),
+            'frontServices' => ""
+        ];
+    }
+
+    public function getCommonReplaces(): array
+    {
         $repositories = "";
 
         $entities = $this->query->getEntities();
@@ -135,7 +161,7 @@ EOT;
         }
 
         return [
-            'repositories' => $repositories,
+            'repositories' => $repositories
         ];
     }
 
@@ -172,5 +198,39 @@ EOT;
     public function canGenerate(): bool
     {
         return true;
+    }
+
+    private function buildEntities(): string
+    {
+        if (!$this->query->hasFrontControllers()) {
+            return "";
+        }
+
+        $entities = "";
+        $controllers = $this->query->getFrontControllers();
+
+        foreach ($controllers as $controller) {
+            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+                continue;
+            }
+
+            $entity = $this->query->getEntityById($controller['entityId']);
+
+            if (empty($entity) || !isset($entity['name'])) {
+                continue;
+            }
+
+            $entityName = Str::lower($entity['name']);
+
+            // Ajouter un saut de ligne si ce n'est pas le premier import
+            if (!empty($entities)) {
+                $entities .= "\n";
+                $entities .= "  - { resource: ./$entityName.yml }";
+            } else {
+                $entities .= "- { resource: ./" . $entityName . ".yml}";
+            }
+        }
+
+        return $entities;
     }
 }

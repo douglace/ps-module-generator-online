@@ -436,8 +436,8 @@ class CommandHandler implements ModuleSubInterface
             }
 
             $name = $field['name'];
-            $methodName = 'get' . Str::ucfirst($name);
-            $setMethodName = 'set' . Str::ucfirst($name);
+            $methodName = 'get' . Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
 
             $code .= "\$" . $entityName . "->$setMethodName(\$command->$methodName());\n            ";
         }

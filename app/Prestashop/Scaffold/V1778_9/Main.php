@@ -35,7 +35,7 @@ use App\Prestashop\Scaffold\V1778_9\Module\Views\Assets;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Configure;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Create;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Admin\Grid;
-use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Front\Front;
+use App\Prestashop\Scaffold\V1778_9\Module\Controllers\FrontController;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Domain\Custom\Product\CustomProductCommand;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Domain\Custom\Product\CustomProductCommandHandler;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\CustomProductEntity;
@@ -79,7 +79,6 @@ class Main implements MainScaffoldInterface
         Configure::class,
         Create::class,
         Grid::class,
-        Front::class,
         TemplateHook::class,
         CustomProductCommand::class,
         CustomProductCommandHandler::class,
@@ -89,6 +88,7 @@ class Main implements MainScaffoldInterface
         CustomProductHook::class,
         CustomProductRepository::class,
         FormData::class,
+        FrontController::class,
     ];
 
     public function __construct(private Query $query) {}

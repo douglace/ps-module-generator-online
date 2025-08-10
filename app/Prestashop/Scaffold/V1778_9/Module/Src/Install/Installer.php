@@ -78,10 +78,11 @@ class Installer implements ModuleSubInterface
         $tabsReplaces .= "    ],\n";
 
         foreach ($adminControllers as $adminController) {
-            $name = Str::ucfirst($adminController['name']);
+            $className = $adminController['name'];
+            $name = Str::replaceFirst('Admin', '', Str::replaceFirst('Controller', '', $className));
 
             $tabsReplaces .= "    [\n";
-            $tabsReplaces .= "        'class_name' => '{$name}',\n";
+            $tabsReplaces .= "        'class_name' => '{$className}',\n";
             $tabsReplaces .= "        'parent_class_name' => 'Admin{$ModuleName}Controller',\n";
             $tabsReplaces .= "        'name' => '{$name}',\n";
             $tabsReplaces .= "        'wording' => '{$name}',\n";
@@ -262,7 +263,7 @@ class Installer implements ModuleSubInterface
     }
 
 
-    public function getDatabaseFieldType(string $type, array $enumValues = []): string
+    public function getDatabaseFieldType(string $type,  $enumValues = []): string
     {
         switch ($type) {
             case 'date':
@@ -276,7 +277,17 @@ class Installer implements ModuleSubInterface
             case 'text':
                 return "TEXT";
             case 'enum':
-                return "ENUM('" . implode("','", $enumValues) . "')";
+                if(is_array($enumValues)) {
+                    $data = implode(",", array_map(function($value) {
+                        return "'" . $value . "'";
+                    }, $enumValues));
+                }else{
+                    $data = explode(",", $enumValues);
+                    $data = implode(",", array_map(function($value) {
+                        return "'" . $value . "'";
+                    }, $data));
+                }
+                return "ENUM($data)";
             case 'boolean':
                 return "TINYINT(1)";
             default:

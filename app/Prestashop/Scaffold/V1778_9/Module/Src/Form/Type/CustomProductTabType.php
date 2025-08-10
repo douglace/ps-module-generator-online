@@ -102,10 +102,12 @@ class CustomProductTabType implements ModuleSubInterface
         $fieldName = Str::camel($field['name']);
         $fieldType = $field['type'];
         $isLangField = isset($field['isLangField']) && $field['isLangField'];
+        $isMultilang = $isLangField;
         $ModuleName = Str::ucfirst($this->query->getModuleName());
 
+        $isRichText = $field['isRichText'] ?? false;
         // Cas spécial pour les champs de type "text"
-        if ($fieldType === 'text') {
+        if ($isMultilang && (($fieldType === 'text' && $isRichText) || $fieldType === 'html')) {
             $code = "\$builder->add('{$fieldName}', TranslateType::class, [";
             $code .= "\n            'type' => FormattedTextareaType::class,";
             $code .= "\n            'locales' => \$this->locales,";
@@ -124,9 +126,9 @@ class CustomProductTabType implements ModuleSubInterface
         }
 
         // Traitement normal pour les autres types
-        $formTypeClass = $this->getPrestaShopFormType($fieldType, $isLangField);
-        $constraints = $this->getFieldConstraints($field);
-        $options = $this->getFieldOptions($field);
+        $formTypeClass = $this->getPrestaShopFormType($fieldType, $isLangField, $isRichText);
+        $constraints = $this->getFieldConstraints($field, $isRichText);
+        $options = $this->getFieldOptions($field, $isRichText);
 
         // Générer le code du champ
         $code = "\$builder->add('{$fieldName}', {$formTypeClass}::class, [";
@@ -151,11 +153,12 @@ class CustomProductTabType implements ModuleSubInterface
         return $code;
     }
 
-    private function getPrestaShopFormType(string $type, bool $isLangField): string
+    private function getPrestaShopFormType(string $type, bool $isLangField, bool $isRichText = false): string
     {
         if ($isLangField) {
             return match ($type) {
                 'text' => 'TranslateType',
+                'html' => 'TranslateType',
                 'string' => 'TranslatableType',
                 default => 'TranslatableType'
             };
@@ -163,7 +166,7 @@ class CustomProductTabType implements ModuleSubInterface
 
         return match ($type) {
             'string' => 'TextType',
-            'text' => 'FormattedTextareaType',
+            'text' => $isRichText ? 'FormattedTextareaType' : 'TextareaType',
             'integer' => 'NumberType',
             'decimal' => 'MoneyType',
             'date' => 'DatePickerType',
@@ -173,7 +176,7 @@ class CustomProductTabType implements ModuleSubInterface
         };
     }
 
-    private function getFieldConstraints(array $field): array
+    private function getFieldConstraints(array $field, bool $isRichText = false): array
     {
         $constraints = [];
         $type = $field['type'];
@@ -187,6 +190,11 @@ class CustomProductTabType implements ModuleSubInterface
                 $constraints[] = 'new PositiveOrZero()';
                 break;
             case 'text':
+                if ($isRichText) {
+                    $constraints[] = 'new CleanHtml()';
+                }
+                break;
+            case 'html':
                 $constraints[] = 'new CleanHtml()';
                 break;
             case 'boolean':
@@ -197,11 +205,12 @@ class CustomProductTabType implements ModuleSubInterface
         return $constraints;
     }
 
-    private function getFieldOptions(array $field): array
+    private function getFieldOptions(array $field, bool $isRichText = false): array
     {
         $options = [];
         $type = $field['type'];
         $isLangField = isset($field['isLangField']) && $field['isLangField'];
+        $isMultilang = $isLangField;
 
         // Options communes
         $options['required'] = 'false';
@@ -232,7 +241,14 @@ class CustomProductTabType implements ModuleSubInterface
                 break;
 
             case 'text':
-                if ($isLangField) {
+                if ($isRichText) {
+                    $options['type'] = 'FormattedTextareaType::class';
+                }else{
+                    $options['type'] = 'TextareaType::class';
+                }
+                break;
+            case 'html':
+                if ($isMultilang) {
                     $options['type'] = 'FormattedTextareaType::class';
                 }
                 break;
@@ -317,6 +333,8 @@ class CustomProductTabType implements ModuleSubInterface
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextType;';
                     break;
                 case 'text':
+                case 'html':
+                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextareaType;';
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslateType;';
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;';
                     break;

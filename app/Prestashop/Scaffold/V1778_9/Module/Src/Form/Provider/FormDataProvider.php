@@ -85,18 +85,21 @@ class FormDataProvider implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->query->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
-
+        
         $assignFields = $this->generateAssignFields($entity);
-        $assignFieldsLang = $this->generateAssignFieldsLang($entity);
-
-        return [
+        $replace =  [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
-            'assignFields' => $assignFields,
-            'assignFieldsLang' => $assignFieldsLang
+            'assignFields' => $assignFields
         ];
+        $isMultilang = $this->isMultiLang($entity);
+        if($isMultilang) {
+            $replace['assignFieldsLang'] = $this->generateAssignFieldsLang($entity);
+        }
+
+        return $replace;
     }
 
     private function getConfigurationFormDataProviderReplaces(array $controller): array
@@ -128,6 +131,13 @@ class FormDataProvider implements ModuleSubInterface
 
     private function getFormDataProviderConditions(array $entity): array
     {
+
+        return [
+            'hasMultilang' => $this->isMultiLang($entity)
+        ];
+    }
+
+    public function isMultiLang(array $entity) {
         $hasMultilang = false;
 
         // Vérifier s'il y a des champs multilingues
@@ -137,10 +147,7 @@ class FormDataProvider implements ModuleSubInterface
                 break;
             }
         }
-
-        return [
-            'hasMultilang' => $hasMultilang
-        ];
+        return $hasMultilang;
     }
 
     private function getConfigurationFormDataProviderConditions(array $controller): array
@@ -155,13 +162,23 @@ class FormDataProvider implements ModuleSubInterface
 
         foreach ($entity['fields'] as $field) {
             $isMultilang = $field['isMultilang'] ?? false;
-
+            $isDate = $field['type'] === 'date';
             // Générer seulement les champs non-multilingues
             if (!$isMultilang) {
                 $fieldName = $field['name'];
                 $getterName = 'get' . Str::ucfirst(Str::camel($fieldName));
 
-                $assignments[] = "\$data['{$fieldName}'] = \${$entityName}->{$getterName}();";
+                if($isDate) {
+                    $assignments[] = "\$data['{$fieldName}'] = \${$entityName}->{$getterName}();";
+                    $assignments[] = "if(\$data['{$fieldName}'] instanceof \DateTime) {";
+                    $assignments[] = "    \$data['{$fieldName}'] = \$data['{$fieldName}']->format('Y-m-d H:i:s');";
+                    $assignments[] = "}";
+                    $assignments[] = "else{";
+                    $assignments[] = "    \$data['{$fieldName}'] = null;";
+                    $assignments[] = "}";
+                }else{
+                    $assignments[] = "\$data['{$fieldName}'] = \${$entityName}->{$getterName}();";
+                }
             }
         }
 

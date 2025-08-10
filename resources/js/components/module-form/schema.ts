@@ -65,9 +65,9 @@ export const tableSchema = z.object({
 // Types de pages Prestashop pour les features
 export const pageTypes = [
     "product",
-    "category",
-    "brand",
-    "supplier",
+    // "category",
+    // "brand",
+    // "supplier",
 ] as const
 
 // Schéma pour un champ de feature

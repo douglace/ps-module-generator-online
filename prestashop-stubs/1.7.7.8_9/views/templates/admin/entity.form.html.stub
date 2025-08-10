@@ -4,7 +4,7 @@
     <div class="card">
         <h3 class="card-header">
             <i class="material-icons">edit</i>
-            {{ 'CTA'|trans({}, 'Modules.{{ ModuleName }}.Admin') }}
+            {{ '{{ entityName }}'|trans({}, 'Modules.{{ ModuleName }}.Admin') }}
         </h3>
         <div class="card-block">
             <div class="form-wrapper card-text">

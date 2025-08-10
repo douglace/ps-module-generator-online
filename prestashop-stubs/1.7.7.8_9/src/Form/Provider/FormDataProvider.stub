@@ -37,10 +37,11 @@ class {{ EntityName }}FormDataProvider implements FormDataProviderInterface
         $data = [];
         {{ assignFields }}
 
+        {{ if hasMultilang }}
         foreach (${{ entityName }}->get{{ EntityName }}Langs() as ${{ entityName }}Lang) {
             {{ assignFieldsLang }}
         }
-
+        {{ endif }}
         return $data;
     }
 

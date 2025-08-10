@@ -227,6 +227,7 @@ class FormType implements ModuleSubInterface
         $fieldType = $field['type'];
         $isMultilang = $field['isMultilang'] ?? false;
         $isMultistore = $field['isMultistore'] ?? false;
+        $isRichText = $field['isRichText'] ?? false;
         $ModuleName = Str::ucfirst($this->query->getModuleName());
 
         // Cas spécial pour les champs de type "image"
@@ -242,7 +243,7 @@ class FormType implements ModuleSubInterface
         }
 
         // Cas spécial pour les champs de type "text"
-        if ($fieldType === 'text' || $fieldType === 'html') {
+        if ($isMultilang && (($fieldType === 'text' && $isRichText) || $fieldType === 'html')) {
             $code = "\$builder->add({$fieldName}, TranslateType::class, [";
             $code .= "\n            'type' => FormattedTextareaType::class,";
             $code .= "\n            'locales' => \$this->locales,";
@@ -261,9 +262,9 @@ class FormType implements ModuleSubInterface
         }
 
         // Traitement normal pour les autres types
-        $formTypeClass = $this->getPrestaShopFormType($fieldType, $isMultilang);
-        $constraints = $this->getFieldConstraints($field);
-        $options = $this->getFieldOptions($field, $context);
+        $formTypeClass = $this->getPrestaShopFormType($fieldType, $isMultilang, $isRichText);
+        $constraints = $this->getFieldConstraints($field, $isRichText);
+        $options = $this->getFieldOptions($field, $context, $isRichText);
 
         // Générer le code du champ
         $code = "\$builder->add({$fieldName}, {$formTypeClass}::class, [";
@@ -361,7 +362,7 @@ class FormType implements ModuleSubInterface
         return $code;
     }
 
-    private function getPrestaShopFormType(string $type, bool $isMultilang): string
+    private function getPrestaShopFormType(string $type, bool $isMultilang, bool $isRichText = false): string
     {
         if ($isMultilang) {
             return match ($type) {
@@ -374,7 +375,7 @@ class FormType implements ModuleSubInterface
 
         return match ($type) {
             'string' => 'TextType',
-            'text' => 'FormattedTextareaType',
+            'text' => $isRichText ? 'FormattedTextareaType' : 'TextareaType',
             'html' => 'FormattedTextareaType',
             'integer' => 'NumberType',
             'decimal' => 'MoneyType',
@@ -386,7 +387,7 @@ class FormType implements ModuleSubInterface
         };
     }
 
-    private function getFieldConstraints(array $field): array
+    private function getFieldConstraints(array $field, $isRichText = false): array
     {
         $constraints = [];
         $type = $field['type'];
@@ -402,6 +403,10 @@ class FormType implements ModuleSubInterface
                 $constraints[] = 'new PositiveOrZero()';
                 break;
             case 'text':
+                if ($isRichText) {
+                    $constraints[] = 'new CleanHtml()';
+                }
+                break;
             case 'html':
                 $constraints[] = 'new CleanHtml()';
                 break;
@@ -418,7 +423,7 @@ class FormType implements ModuleSubInterface
         return $constraints;
     }
 
-    private function getFieldOptions(array $field, string $context = 'entity'): array
+    private function getFieldOptions(array $field, string $context = 'entity', $isRichText = false): array
     {
         $options = [];
         $type = $field['type'];
@@ -453,6 +458,10 @@ class FormType implements ModuleSubInterface
                 break;
 
             case 'text':
+                if ($isRichText) {
+                    $options['type'] = 'FormattedTextareaType::class';
+                }
+                break;
             case 'html':
                 if ($isMultilang) {
                     $options['type'] = 'FormattedTextareaType::class';
@@ -545,6 +554,7 @@ class FormType implements ModuleSubInterface
                 case 'text':
                 case 'html':
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslateType;';
+                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextareaType;';
                     $imports[] = 'use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;';
                     break;
                 case 'integer':

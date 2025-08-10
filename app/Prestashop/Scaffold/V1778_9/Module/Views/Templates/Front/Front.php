@@ -7,7 +7,7 @@ use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
 use App\Prestashop\Stub;
 use Illuminate\Support\Str;
 
-class Front implements ModuleSubInterface
+class FrontController implements ModuleSubInterface
 {
     use ModuleTrait;
 
