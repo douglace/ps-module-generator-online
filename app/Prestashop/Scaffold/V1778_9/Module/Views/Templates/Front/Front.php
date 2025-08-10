@@ -7,7 +7,7 @@ use App\Prestashop\Scaffold\V1778_9\ModuleSubInterface;
 use App\Prestashop\Stub;
 use Illuminate\Support\Str;
 
-class FrontController implements ModuleSubInterface
+class Front implements ModuleSubInterface
 {
     use ModuleTrait;
 
@@ -21,26 +21,31 @@ class FrontController implements ModuleSubInterface
         }
 
         foreach ($frontControllers as $controller) {
-            // Vérifier si le controller est lié à une entité
-            if (!isset($controller['linkedToEntity']) || !$controller['linkedToEntity']) {
-                continue;
+            if ($controller['linkedToEntity'] && !empty($controller['entityId'])) {
+                // Vérifier si le controller est lié à une entité
+                if (!isset($controller['linkedToEntity']) || !$controller['linkedToEntity']) {
+                    continue;
+                }
+
+                if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+                    continue;
+                }
+
+                // Récupérer l'entité liée
+                $entity = $this->query->getEntityById($controller['entityId']);
+                if (empty($entity) || !isset($entity['name'])) {
+                    continue;
+                }
+
+                // Génération du template de détail (entity.stub)
+                $stubs[] = $this->getEntityDetailStub($entity, $controller);
+
+                // Génération du template de liste (entities.stub)
+                $stubs[] = $this->getEntityListStub($entity, $controller);
+            } else {
+                // Si le contrôleur n'est lié à aucune entité, générer controller.stub
+                $stubs[] = $this->getBasicControllerStub($controller);
             }
-
-            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
-                continue;
-            }
-
-            // Récupérer l'entité liée
-            $entity = $this->query->getEntityById($controller['entityId']);
-            if (empty($entity) || !isset($entity['name'])) {
-                continue;
-            }
-
-            // Génération du template de détail (entity.stub)
-            $stubs[] = $this->getEntityDetailStub($entity, $controller);
-
-            // Génération du template de liste (entities.stub)
-            $stubs[] = $this->getEntityListStub($entity, $controller);
         }
 
         return $stubs;
@@ -76,6 +81,44 @@ class FrontController implements ModuleSubInterface
         $stub->setConditions($this->getEntityConditions($entity));
         $stub->setCanGenerate(true);
         return $stub;
+    }
+
+    /**
+     * Génère le stub pour le template de contrôleur basique (non lié à une entité)
+     */
+    public function getBasicControllerStub(array $controller): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getBasicControllerStubPath());
+        $stub->setTo($this->getTemplatesPath());
+        $stub->setName(Str::lower($controller['name']));
+        $stub->setExt('tpl');
+        $stub->setReplaces($this->getBasicControllerReplaces($controller));
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
+    }
+
+    /**
+     * Chemin vers le stub de contrôleur basique
+     */
+    protected function getBasicControllerStubPath(): string
+    {
+        return base_path() . '/prestashop-stubs/' . $this->query->getVersion() . '/views/templates/front/controller.stub';
+    }
+
+    /**
+     * Remplacements pour les contrôleurs basiques
+     */
+    protected function getBasicControllerReplaces(array $controller): array
+    {
+        $basicReplaces = $this->getBasicReplaces();
+
+        return array_merge($basicReplaces, [
+            'ControllerName' => Str::ucfirst($controller['name']),
+            'controllerName' => Str::lower($controller['name']),
+            'controllerNameCamelCase' => Str::camel($controller['name']),
+        ]);
     }
 
     /**

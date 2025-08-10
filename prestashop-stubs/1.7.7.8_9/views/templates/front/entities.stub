@@ -30,7 +30,7 @@
                            name="search" 
                            class="form-control" 
                            placeholder="{l s='Search {{ entityNamePlural }}...' mod='{{ moduleName }}'}"
-                           value="{$smarty.get.search|escape:'htmlall':'UTF-8'}">
+                           value="">
                   </div>
                 </div>
                 {{ if hasActive }}
@@ -39,8 +39,8 @@
                     <label for="active">{l s='Status' mod='{{ moduleName }}'}</label>
                     <select id="active" name="active" class="form-control">
                       <option value="">{l s='All' mod='{{ moduleName }}'}</option>
-                      <option value="1" {if $smarty.get.active == '1'}selected{/if}>{l s='Active' mod='{{ moduleName }}'}</option>
-                      <option value="0" {if $smarty.get.active == '0'}selected{/if}>{l s='Inactive' mod='{{ moduleName }}'}</option>
+                      <option value="1">{l s='Active' mod='{{ moduleName }}'}</option>
+                      <option value="0">{l s='Inactive' mod='{{ moduleName }}'}</option>
                     </select>
                   </div>
                 </div>
@@ -68,65 +68,40 @@
     </div>
     
     {* Liste des entités *}
-    {if $entities && count($entities) > 0}
+    {if ${{ entity_name }}s && count(${{ entity_name }}s) > 0}
       <div class="entities-grid">
         <div class="row">
-          {foreach from=$entities item=entity}
+          {foreach from=${{ entity_name }}s item={{ entity_name }}}
             <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
               <div class="entity-card card h-100">
-                
-                {{ if hasImage }}
-                <div class="entity-image">
-                  {if $entity.image}
-                    <img src="{$entity.image}" alt="{$entity.title|escape:'htmlall':'UTF-8'}" class="card-img-top">
-                  {else}
-                    <div class="no-image-placeholder card-img-top">
-                      <i class="material-icons">image</i>
-                    </div>
-                  {/if}
-                </div>
-                {{ endif }}
                 
                 <div class="card-body">
                   {{ if hasTitle }}
                   <h5 class="card-title">
-                    <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityName }}', ['{{ entityName }}Id' => $entity.id])}">
-                      {$entity.title|escape:'htmlall':'UTF-8'}
+                    <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityName }}', ['{{ entityName }}Id' => ${{ entity_name }}.id])}">
+                      {${{ entity_name }}.title|escape:'htmlall':'UTF-8'}
                     </a>
                   </h5>
                   {{ endif }}
                   
                   {{ if hasDescription }}
                   <p class="card-text">
-                    {$entity.description|truncate:150:'...'|escape:'htmlall':'UTF-8'}
+                    {${{ entity_name }}.description|truncate:150:'...'|escape:'htmlall':'UTF-8'}
                   </p>
                   {{ endif }}
                   
                   <div class="entity-meta">
-                    {{ if hasDate }}
-                    <small class="text-muted">
-                      {$entity.date_add|date_format:'%d/%m/%Y'}
-                    </small>
-                    {{ endif }}
+                   
                     
                     {{ if hasActive }}
-                    <span class="badge badge-{if $entity.active}success{else}secondary{/if}">
-                      {if $entity.active}{l s='Active' mod='{{ moduleName }}'}{else}{l s='Inactive' mod='{{ moduleName }}'}{/if}
+                    <span class="badge badge-{if ${{ entity_name }}.active}success{else}secondary{/if}">
+                      {if ${{ entity_name }}.active}{l s='Active' mod='{{ moduleName }}'}{else}{l s='Inactive' mod='{{ moduleName }}'}{/if}
                     </span>
                     {{ endif }}
                   </div>
                 </div>
                 
-                <div class="card-footer">
-                  <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityName }}', ['{{ entityName }}Id' => $entity.id])}" 
-                     class="btn btn-primary btn-sm">
-                    <i class="material-icons">visibility</i>
-                    {l s='View details' mod='{{ moduleName }}'}
-                  </a>
-                  
-                  {* Hook pour ajouter des actions supplémentaires *}
-                  {hook h='display{{ EntityName }}ListActions' entity=$entity}
-                </div>
+               
                 
               </div>
             </div>
@@ -134,57 +109,7 @@
         </div>
       </div>
       
-      {* Pagination *}
-      {if $pagination && $pagination.total_pages > 1}
-        <div class="row mt-4">
-          <div class="col-12">
-            <nav aria-label="{l s='{{ EntityName }} pagination' mod='{{ moduleName }}'}">
-              <ul class="pagination justify-content-center">
-                
-                {* Bouton précédent *}
-                {if $pagination.current_page > 1}
-                  <li class="page-item">
-                    <a class="page-link" href="{$pagination.prev_url}" aria-label="{l s='Previous' mod='{{ moduleName }}'}">
-                      <span aria-hidden="true">&laquo;</span>
-                    </a>
-                  </li>
-                {else}
-                  <li class="page-item disabled">
-                    <span class="page-link">&laquo;</span>
-                  </li>
-                {/if}
-                
-                {* Numéros de pages *}
-                {for $page=1 to $pagination.total_pages}
-                  {if $page == $pagination.current_page}
-                    <li class="page-item active">
-                      <span class="page-link">{$page}</span>
-                    </li>
-                  {else}
-                    <li class="page-item">
-                      <a class="page-link" href="{$pagination.page_urls[$page]}">{$page}</a>
-                    </li>
-                  {/if}
-                {/for}
-                
-                {* Bouton suivant *}
-                {if $pagination.current_page < $pagination.total_pages}
-                  <li class="page-item">
-                    <a class="page-link" href="{$pagination.next_url}" aria-label="{l s='Next' mod='{{ moduleName }}'}">
-                      <span aria-hidden="true">&raquo;</span>
-                    </a>
-                  </li>
-                {else}
-                  <li class="page-item disabled">
-                    <span class="page-link">&raquo;</span>
-                  </li>
-                {/if}
-                
-              </ul>
-            </nav>
-          </div>
-        </div>
-      {/if}
+     
       
     {else}
       {* Message si aucune entité *}
@@ -202,20 +127,3 @@
   </div>
 {/block}
 
-{block name='page_footer'}
-  {* Hook pour ajouter du contenu supplémentaire *}
-  {hook h='display{{ EntityName }}ListFooter' entities=$entities}
-{/block}
-
-{* CSS spécifique au module *}
-{block name='stylesheets'}
-  {$parent_stylesheets}
-  <link rel="stylesheet" href="{$urls.base_url}modules/{{ moduleName }}/views/assets/css/app.css">
-{/block}
-
-{* JavaScript spécifique au module *}
-{block name='javascript_bottom'}
-  {$parent_javascript}
-  <script src="{$urls.base_url}modules/{{ moduleName }}/views/assets/js/app.js"></script>
-  <script src="{$urls.base_url}modules/{{ moduleName }}/views/assets/js/{{ entityName }}.bundle.js"></script>
-{/block}

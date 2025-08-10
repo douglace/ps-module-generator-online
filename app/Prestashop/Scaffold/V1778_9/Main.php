@@ -42,6 +42,7 @@ use App\Prestashop\Scaffold\V1778_9\Module\Src\Entity\CustomProductEntity;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Modifier\ProductFormModifier;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Form\Type\CustomProductTabType;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Hook\CustomProductHook;
+use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Front\Front;
 use App\Prestashop\Scaffold\V1778_9\Module\Src\Repository\CustomProductRepository;
 use App\Prestashop\Scaffold\V1778_9\Module\Views\Templates\Hook as TemplateHook;
 use App\Prestashop\Stub;
@@ -88,6 +89,7 @@ class Main implements MainScaffoldInterface
         CustomProductHook::class,
         CustomProductRepository::class,
         FormData::class,
+        Front::class,
         FrontController::class,
     ];
 
@@ -104,7 +106,7 @@ class Main implements MainScaffoldInterface
             $class = new $scaffold($this->query);
             $stubs = array_merge($stubs, $class->getStubs());
         }
-
+        
         return $stubs;
     }
 }
