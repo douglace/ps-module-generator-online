@@ -83,6 +83,7 @@ class FrontServices implements ModuleSubInterface
     {
         $stubs = [
             $this->getStub(),
+            $this->getCommonStub(),
         ];
 
         $controllers = $this->query->getFrontControllers();

@@ -335,15 +335,17 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                                                                                     ? "Date"
                                                                                     : type === "integer"
                                                                                         ? "Entier"
-                                                                                        : type === "decimal"
-                                                                                            ? "Decimal"
-                                                                                            : type === "string"
-                                                                                                ? "Chaîne de caractère"
-                                                                                                : type === "text"
-                                                                                                    ? "Text"
-                                                                                                    : type === "enum"
-                                                                                                        ? "Enum"
-                                                                                                        : "Booléen"}
+                                                                                        : type === "boolean"
+                                                                                            ? "Booléen"
+                                                                                            : type === "decimal"
+                                                                                                ? "Decimal"
+                                                                                                : type === "string"
+                                                                                                    ? "Chaîne de caractère"
+                                                                                                    : type === "text"
+                                                                                                        ? "Text"
+                                                                                                        : type === "enum"
+                                                                                                            ? "Enum"
+                                                                                                            : "Chaîne de caractère"}
                                                                             </SelectItem>
                                                                         ))}
                                                                     </SelectContent>

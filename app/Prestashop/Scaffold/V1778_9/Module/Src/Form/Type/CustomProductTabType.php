@@ -77,7 +77,7 @@ class CustomProductTabType implements ModuleSubInterface
     {
         $fields = [];
         $features = $this->getProductFeatures();
-
+        
         foreach ($features as $feature) {
             if (!isset($feature['fields']) || !is_array($feature['fields'])) {
                 continue;
@@ -129,7 +129,7 @@ class CustomProductTabType implements ModuleSubInterface
         $formTypeClass = $this->getPrestaShopFormType($fieldType, $isLangField, $isRichText);
         $constraints = $this->getFieldConstraints($field, $isRichText);
         $options = $this->getFieldOptions($field, $isRichText);
-
+       
         // Générer le code du champ
         $code = "\$builder->add('{$fieldName}', {$formTypeClass}::class, [";
         $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin'),";
