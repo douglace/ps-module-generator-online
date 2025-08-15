@@ -101,12 +101,12 @@ final class ProductFormModifier
      */
     private function modifyCustomTab(FormBuilderInterface $productFormBuilder, $data): void
     {
-        $descriptionTabFormBuilder = $productFormBuilder->get('description');
+        $productFormBuilder->get('description');
 
         $this->formBuilderModifier->addAfter(
             $productFormBuilder,
             "options",
-            "custom_tab",
+            "{{ moduleName }}_custom_tab",
             CustomProductTabType::class,
             [
                 'data' => $data,

@@ -32,7 +32,7 @@ class CustomProductCommand implements ModuleSubInterface
         $stub->setName('CustomProductCommand');
         $stub->setExt('php');
         $stub->setReplaces($this->getReplaces());
-        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasLangFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
         return $stub;
     }
@@ -45,9 +45,28 @@ class CustomProductCommand implements ModuleSubInterface
         $stub->setName('CustomProductCommandInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getInterfaceReplaces());
-        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasLangFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
         return $stub;
+    }
+
+    private function hasLangFields(): bool
+    {
+        $features = $this->getProductFeatures();
+
+        foreach ($features as $feature) {
+            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+                continue;
+            }
+
+            foreach ($feature['fields'] as $field) {
+                if (isset($field['isLangField']) && $field['isLangField']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function getStubPath(string $stubName): string
@@ -64,7 +83,6 @@ class CustomProductCommand implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
-
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,

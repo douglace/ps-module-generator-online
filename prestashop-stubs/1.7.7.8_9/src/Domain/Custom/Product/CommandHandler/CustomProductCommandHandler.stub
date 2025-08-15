@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
 
-{{ if useLang }}
+{{ if hasLang }}
 use PrestaShopBundle\Entity\Repository\LangRepository;
 use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}Lang;
 {{ endif }}
@@ -20,7 +20,7 @@ use \Context;
 final class CustomProductCommandHandler implements CustomProductCommandHandlerInterface
 {
 
-    {{ if useLang }}
+    {{ if hasLang }}
     /**
      * @var LangRepository
      */
@@ -38,21 +38,21 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
     public $entityManager;
 
     /**
-     {{ if useLang }}
+    {{ if hasLang }}
      * @param LangRepository $langRepository
-     {{ endif }}
+    {{ endif }}
      * @param CustomProductRepository $repository
      * @param EntityManagerInterface $entityManager
      */
     public function __construct(
-        {{ if useLang }}
+        {{ if hasLang }}
         LangRepository $langRepository, 
         {{ endif }}
         CustomProductRepository $repository,
         EntityManagerInterface $entityManager
     )
     {
-        {{ if useLang }}
+        {{ if hasLang }}
         $this->langRepository = $langRepository;
         {{ endif }}
         $this->repository = $repository;
@@ -86,7 +86,7 @@ final class CustomProductCommandHandler implements CustomProductCommandHandlerIn
             {{ endif }}
             {{ fieldSets }}
 
-            {{ if useLang }}
+            {{ if hasLang }}
             $languages = $this->langRepository->findAll();
 
             foreach ($languages as $language) {

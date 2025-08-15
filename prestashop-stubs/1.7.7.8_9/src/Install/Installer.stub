@@ -75,6 +75,7 @@ class Installer
             'actionProductFormBuilderModifier',
             'actionAfterUpdateProductFormHandler',
             'actionProductGridDefinitionModifier',
+            'filterProductContent',
             {{ endif }}
             {{ hooksNames }}
         ]);

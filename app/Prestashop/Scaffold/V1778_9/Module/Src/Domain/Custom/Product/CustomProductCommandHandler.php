@@ -34,7 +34,8 @@ class CustomProductCommandHandler implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions([
             'hasCustomProduct' => true,
-            'hasShop' => $this->hasMultistoreProductFeatures()
+            'hasShop' => $this->hasMultistoreProductFeatures(),
+            'hasLang' => $this->hasMultilingualFields(),
         ]);
         $stub->setCanGenerate($this->hasCustomProduct());
         return $stub;
@@ -48,7 +49,7 @@ class CustomProductCommandHandler implements ModuleSubInterface
         $stub->setName('CustomProductCommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getInterfaceReplaces());
-        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasMultilingualFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
         return $stub;
     }
@@ -67,11 +68,10 @@ class CustomProductCommandHandler implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
-
+        
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
-            'useLang' => $this->hasMultilingualFields(),
             'fieldSets' => $this->generateFieldSets(),
             'buildLang' => $this->generateBuildLang(),
         ];
@@ -81,7 +81,6 @@ class CustomProductCommandHandler implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->query->getAuthorName());
         $ModuleName = Str::ucfirst($this->query->getModuleName());
-
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,

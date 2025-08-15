@@ -17,7 +17,7 @@ final class ActionAfterUpdateProductFormHandler extends AbstractHook
     public function run()
     {
         $form_data = $this->getParam("form_data");
-        $data = $form_data['custom_tab'];
+        $data = $form_data['{{ moduleName }}_custom_tab'];
 
         if (empty($data)) {
             return;

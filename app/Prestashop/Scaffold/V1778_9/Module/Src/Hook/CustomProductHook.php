@@ -21,6 +21,7 @@ class CustomProductHook implements ModuleSubInterface
             $stubs[] = $this->getActionGetProductPropertiesAfterStub();
             $stubs[] = $this->getActionProductFormBuilderModifierStub();
             $stubs[] = $this->getActionProductGridDefinitionModifierStub();
+            $stubs[] = $this->getFilterProductContentStub();
         }
 
         return $stubs;
@@ -45,6 +46,19 @@ class CustomProductHook implements ModuleSubInterface
         $stub->setFrom($this->getStubPath('ActionGetProductPropertiesAfter.stub'));
         $stub->setTo($this->getModulePath() . '/src/Hook');
         $stub->setName('ActionGetProductPropertiesAfter');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getBasicReplaces());
+        $stub->setConditions(['hasCustomProduct' => true]);
+        $stub->setCanGenerate($this->hasCustomProduct());
+        return $stub;
+    }
+
+    public function getFilterProductContentStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('FilterProductContent.stub'));
+        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setName('FilterProductContent');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
