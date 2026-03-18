@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d1d4ce949a28341f00db989bb52cda3c",
+    "content-hash": "0929cca1e17da694412485c625f66d9f",
     "packages": [
         {
             "name": "binafy/laravel-stub",
@@ -2650,6 +2650,68 @@
                 }
             ],
             "time": "2025-05-08T08:14:37+00:00"
+        },
+        {
+            "name": "openintech/prestashop-module-generator",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/openintech/prestashop-module-generator",
+                "reference": "5d713f62868c158084b6a201e82307e3aeb4ff58"
+            },
+            "require": {
+                "binafy/laravel-stub": "^1.1",
+                "illuminate/console": "^11.0|^12.0",
+                "illuminate/http": "^11.0|^12.0",
+                "illuminate/routing": "^11.0|^12.0",
+                "illuminate/support": "^11.0|^12.0",
+                "illuminate/validation": "^11.0|^12.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^9.0|^10.0",
+                "pestphp/pest": "^3.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "OpenInTech\\PrestashopModuleGenerator\\PrestashopModuleGeneratorServiceProvider"
+                    ],
+                    "aliases": {
+                        "PrestashopGenerator": "OpenInTech\\PrestashopModuleGenerator\\Facades\\PrestashopGenerator"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "OpenInTech\\PrestashopModuleGenerator\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "OpenInTech\\PrestashopModuleGenerator\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "OpenInTech",
+                    "email": "contact@openintech.com"
+                }
+            ],
+            "description": "Laravel package to generate PrestaShop modules with a web UI and CLI command",
+            "keywords": [
+                "generator",
+                "laravel",
+                "module",
+                "prestashop"
+            ],
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "phpoption/phpoption",
@@ -9221,7 +9283,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "openintech/prestashop-module-generator": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

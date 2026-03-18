@@ -1,0 +1,10 @@
+{
+    "moduleName": "mymodule",
+    "authorName": "Douglace",
+    "entities": [],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": []
+}

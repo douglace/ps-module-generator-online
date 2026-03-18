@@ -8,12 +8,19 @@
         "framework"
     ],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/openintech/prestashop-module-generator"
+        }
+    ],
     "require": {
         "php": "^8.2",
         "binafy/laravel-stub": "^1.1",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
+        "openintech/prestashop-module-generator": "@dev",
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {

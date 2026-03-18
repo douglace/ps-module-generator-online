@@ -1,0 +1,12 @@
+imports:
+  - { resource: ../common.yml }
+  {{ entities }}
+
+services:
+  _defaults:
+    public: true
+
+  {{ configServiceControllers }}  
+
+  {{ customProductServices }}
+

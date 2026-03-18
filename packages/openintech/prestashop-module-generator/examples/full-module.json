@@ -1,0 +1,143 @@
+{
+    "moduleName": "myblogmodule",
+    "authorName": "Douglace",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Article",
+            "isMultilang": true,
+            "isMultistore": false,
+            "hasMainImage": true,
+            "hasSortPosition": true,
+            "fields": [
+                {
+                    "id": "1",
+                    "name": "title",
+                    "type": "string",
+                    "isMultilang": true,
+                    "isRichText": false
+                },
+                {
+                    "id": "2",
+                    "name": "content",
+                    "type": "html",
+                    "isMultilang": true,
+                    "isRichText": true
+                },
+                {
+                    "id": "3",
+                    "name": "published_at",
+                    "type": "date",
+                    "isMultilang": false,
+                    "isRichText": false
+                },
+                {
+                    "id": "4",
+                    "name": "is_active",
+                    "type": "boolean",
+                    "isMultilang": false,
+                    "isRichText": false
+                },
+                {
+                    "id": "5",
+                    "name": "status",
+                    "type": "enum",
+                    "isMultilang": false,
+                    "isRichText": false,
+                    "enumValues": "draft,published,archived"
+                }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "Category",
+            "isMultilang": true,
+            "isMultistore": false,
+            "hasMainImage": false,
+            "hasSortPosition": true,
+            "fields": [
+                {
+                    "id": "1",
+                    "name": "name",
+                    "type": "string",
+                    "isMultilang": true,
+                    "isRichText": false
+                },
+                {
+                    "id": "2",
+                    "name": "description",
+                    "type": "text",
+                    "isMultilang": true,
+                    "isRichText": false
+                }
+            ]
+        }
+    ],
+    "adminControllers": [
+        {
+            "id": "1",
+            "name": "AdminArticles",
+            "linkedToEntity": true,
+            "entityId": "1",
+            "isConfigController": false,
+            "configFields": []
+        },
+        {
+            "id": "2",
+            "name": "AdminCategories",
+            "linkedToEntity": true,
+            "entityId": "2",
+            "isConfigController": false,
+            "configFields": []
+        }
+    ],
+    "frontControllers": [
+        {
+            "id": "1",
+            "name": "BlogList",
+            "linkedToEntity": true,
+            "entityId": "1"
+        }
+    ],
+    "tables": [],
+    "hooks": [
+        {
+            "id": "1",
+            "name": "displayHome",
+            "isCustom": false,
+            "displayEntity": false,
+            "entityId": null
+        },
+        {
+            "id": "2",
+            "name": "displayBlogSidebar",
+            "isCustom": true,
+            "displayEntity": false,
+            "entityId": null
+        }
+    ],
+    "features": [
+        {
+            "id": "1",
+            "name": "ProductBlog",
+            "pageType": "product",
+            "isMultistore": false,
+            "fields": [
+                {
+                    "id": "1",
+                    "name": "related_article_id",
+                    "type": "integer",
+                    "isRichText": false,
+                    "isLangField": false
+                },
+                {
+                    "id": "2",
+                    "name": "blog_description",
+                    "type": "text",
+                    "isRichText": false,
+                    "isLangField": true
+                }
+            ]
+        }
+    ]
+}

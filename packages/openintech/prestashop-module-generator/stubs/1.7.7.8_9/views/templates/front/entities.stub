@@ -1,0 +1,129 @@
+{**
+ * {{ ModuleName }} - {{ EntityName }} List Template
+ * 
+ * @author {{ AuthorName }}
+ * @module {{ moduleName }}
+ * @version 1.0.0
+ *}
+
+{extends file='page.tpl'}
+
+{block name='page_title'}
+  <h1 class="h1">{l s='{{ EntityName }} List' mod='{{ moduleName }}'}</h1>
+{/block}
+
+{block name='page_content'}
+  <div class="{{ moduleName }}-entities-list">
+    
+    {* Filtres et recherche *}
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="search-filters card">
+          <div class="card-body">
+            <form method="get" action="{$link->getModuleLink('{{ moduleName }}', '{{ entityNamePlural }}')}">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="search">{l s='Search' mod='{{ moduleName }}'}</label>
+                    <input type="text" 
+                           id="search" 
+                           name="search" 
+                           class="form-control" 
+                           placeholder="{l s='Search {{ entityNamePlural }}...' mod='{{ moduleName }}'}"
+                           value="">
+                  </div>
+                </div>
+                {{ if hasActive }}
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="active">{l s='Status' mod='{{ moduleName }}'}</label>
+                    <select id="active" name="active" class="form-control">
+                      <option value="">{l s='All' mod='{{ moduleName }}'}</option>
+                      <option value="1">{l s='Active' mod='{{ moduleName }}'}</option>
+                      <option value="0">{l s='Inactive' mod='{{ moduleName }}'}</option>
+                    </select>
+                  </div>
+                </div>
+                {{ endif }}
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>&nbsp;</label>
+                    <div>
+                      <button type="submit" class="btn btn-primary">
+                        <i class="material-icons">search</i>
+                        {l s='Search' mod='{{ moduleName }}'}
+                      </button>
+                      <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityNamePlural }}')}" class="btn btn-secondary">
+                        <i class="material-icons">clear</i>
+                        {l s='Reset' mod='{{ moduleName }}'}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    {* Liste des entités *}
+    {if ${{ entity_name }}s && count(${{ entity_name }}s) > 0}
+      <div class="entities-grid">
+        <div class="row">
+          {foreach from=${{ entity_name }}s item={{ entity_name }}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+              <div class="entity-card card h-100">
+                
+                <div class="card-body">
+                  {{ if hasTitle }}
+                  <h5 class="card-title">
+                    <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityName }}', ['{{ entityName }}Id' => ${{ entity_name }}.id])}">
+                      {${{ entity_name }}.title|escape:'htmlall':'UTF-8'}
+                    </a>
+                  </h5>
+                  {{ endif }}
+                  
+                  {{ if hasDescription }}
+                  <p class="card-text">
+                    {${{ entity_name }}.description|truncate:150:'...'|escape:'htmlall':'UTF-8'}
+                  </p>
+                  {{ endif }}
+                  
+                  <div class="entity-meta">
+                   
+                    
+                    {{ if hasActive }}
+                    <span class="badge badge-{if ${{ entity_name }}.active}success{else}secondary{/if}">
+                      {if ${{ entity_name }}.active}{l s='Active' mod='{{ moduleName }}'}{else}{l s='Inactive' mod='{{ moduleName }}'}{/if}
+                    </span>
+                    {{ endif }}
+                  </div>
+                </div>
+                
+               
+                
+              </div>
+            </div>
+          {/foreach}
+        </div>
+      </div>
+      
+     
+      
+    {else}
+      {* Message si aucune entité *}
+      <div class="row">
+        <div class="col-12">
+          <div class="alert alert-info text-center">
+            <i class="material-icons">info</i>
+            <h4>{l s='No {{ entityNamePlural }} found' mod='{{ moduleName }}'}</h4>
+            <p>{l s='There are currently no {{ entityNamePlural }} to display.' mod='{{ moduleName }}'}</p>
+          </div>
+        </div>
+      </div>
+    {/if}
+    
+  </div>
+{/block}
+

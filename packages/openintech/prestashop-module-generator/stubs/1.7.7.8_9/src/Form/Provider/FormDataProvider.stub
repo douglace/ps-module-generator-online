@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Form\Provider;
+
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
+use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
+
+class {{ EntityName }}FormDataProvider implements FormDataProviderInterface
+{
+    /**
+     * @var {{ EntityName }}Repository
+     */
+    private $repository;
+
+    /**
+     * @param {{ EntityName }}Repository $repository
+     */
+    public function __construct({{ EntityName }}Repository $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    /**
+     * @param int ${{ entityName }}Id
+     * @return array
+     */
+    public function getData(${{ entityName }}Id): array
+    {
+        /**
+         * @var {{ ModuleName }}{{ EntityName }} ${{ entityName }}
+         */
+        ${{ entityName }} = $this->repository->find(${{ entityName }}Id);
+
+        $data = [];
+        {{ assignFields }}
+
+        {{ if hasMultilang }}
+        foreach (${{ entityName }}->get{{ EntityName }}Langs() as ${{ entityName }}Lang) {
+            {{ assignFieldsLang }}
+        }
+        {{ endif }}
+        return $data;
+    }
+
+    public function getDefaultData(): array
+    {
+        return [
+            'active' => true
+        ];
+    }
+}

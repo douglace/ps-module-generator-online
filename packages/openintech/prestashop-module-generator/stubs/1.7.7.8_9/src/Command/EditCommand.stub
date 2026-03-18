@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+
+final class Edit{{ EntityName }}Command extends Abstract{{ EntityName }}Command implements {{ EntityName }}IdentifierCommandInterface
+{
+    use {{ EntityName }}IdentifierCommandTrait;
+}

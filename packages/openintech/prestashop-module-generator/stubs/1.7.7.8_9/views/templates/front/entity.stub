@@ -1,0 +1,45 @@
+{**
+ * {{ ModuleName }} - {{ EntityName }} Detail Template
+ * 
+ * @author {{ AuthorName }}
+ * @module {{ moduleName }}
+ * @version 1.0.0
+ *}
+
+{extends file='page.tpl'}
+
+{block name='page_title'}
+  <h1 class="h1">
+    {{ if hasTitle }}
+    {${{ entity_name }}.title|escape:'htmlall':'UTF-8'}
+    {{ else }}
+    {{ EntityName }} #{${{ entity_name }}.id}
+    {{ endif }}
+  </h1>
+{/block}
+
+{block name='page_content'}
+  <div class="{{ moduleName }}-entity-detail">
+    <div class="row">
+     
+ 
+      
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="entity-actions">
+          <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityNamePlural }}')}" class="btn btn-secondary">
+            <i class="material-icons">arrow_back</i>
+            {l s='Back to list' mod='{{ moduleName }}'}
+          </a>
+          
+          {* Boutons d'action supplémentaires si nécessaire *}
+          {hook h='display{{ EntityName }}Actions' entity=${{ entity_name }}}
+        </div>
+      </div>
+    </div>
+    
+  </div>
+{/block}
+

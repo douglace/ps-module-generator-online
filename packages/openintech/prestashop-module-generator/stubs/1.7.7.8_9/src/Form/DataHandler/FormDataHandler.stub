@@ -1,0 +1,89 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Form\DataHandler;
+
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataHandler\FormDataHandlerInterface;
+use PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface;
+use {{ AuthorName }}\{{ ModuleName }}\CommandBuilder\{{ EntityName }}CommandBuilderInterface;
+{{ if hasImage }}
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+{{ endif }}
+use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+
+
+class {{ EntityName }}FormDataHandler implements FormDataHandlerInterface
+{
+    /**
+     * @var CommandBusInterface
+     */
+    private $commandBus;
+
+    /**
+     * @var {{ EntityName }}CommandBuilderInterface
+     */
+    private $builder;
+
+    /**
+     * @param CommandBusInterface $commandBus
+     */
+    public function __construct(
+        CommandBusInterface $commandBus,
+        {{ EntityName }}CommandBuilderInterface $builder
+    )
+    {
+        $this->commandBus = $commandBus;
+        $this->builder = $builder;
+    }
+
+    /**
+     * @param array $data
+     * @return mixed
+     */
+    public function create(array $data)
+    {
+        $command = $this->builder->buildAddCommand($data);
+
+        ${{ entityName }}Id = $this->commandBus->handle($command);
+
+        {{ if hasImage }}
+        $this->uploadImage(${{ entityName }}Id, $data);
+        {{ endif }}
+
+        return ${{ entityName }}Id;
+    }
+    
+    /**
+     * @param int ${{ entityName }}Id
+     * @param array $data
+     * @return mixed
+     * @throws \{{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException
+     */
+    public function update(${{ entityName }}Id, array $data)
+    {
+        $command = $this->builder->buildEditCommand(new {{ EntityName }}Id(${{ entityName }}Id), $data);
+        ${{ entityName }}Id = $this->commandBus->handle($command);
+        {{ if hasImage }}
+        $this->uploadImage(${{ entityName }}Id, $data);
+        {{ endif }}
+        return ${{ entityName }}Id;
+    }
+
+    {{ if hasImage }}
+    private function uploadImage({{ EntityName }}Id ${{ entityName }}Id, array $data)
+    {
+        $image = isset($data['cover_image']) && $data['cover_image']
+            ? $data['cover_image']
+            : null
+        ;
+
+        if($image == null || !($image instanceof UploadedFile)) {
+            return false;
+        }
+
+        $uploader = new CustomImageUploader();
+        $uploader->setGroup('{{ entityName }}');
+        $uploader->upload(${{ entityName }}Id->getValue(), $image);
+    }
+    {{ endif }}
+}

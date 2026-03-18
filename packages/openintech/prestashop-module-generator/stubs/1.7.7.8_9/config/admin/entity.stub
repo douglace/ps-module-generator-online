@@ -1,0 +1,214 @@
+services:
+  _defaults:
+    public: true
+ {{ if hasController }}
+  # GRID
+  {{ moduleName }}.{{ entityName }}.grid.definition.factory:
+    public: true
+    class : '{{ AuthorName }}\{{ ModuleName }}\Grid\Definition\Factory\{{ EntityName }}DefinitionFactory'
+    parent: 'prestashop.core.grid.definition.factory.abstract_grid_definition'
+  
+  {{ moduleName }}.{{ entityName }}.grid.query_builder:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Grid\Query\{{ EntityName }}QueryBuilder'
+    parent: 'prestashop.core.grid.abstract_query_builder'
+    public: true
+    arguments:
+      - '@prestashop.core.query.doctrine_search_criteria_applicator'
+      - "@=service('prestashop.adapter.legacy.context').getContext().language.id"
+      - '@prestashop.core.grid.query.filter.doctrine_filter_applicator'
+
+  {{ moduleName }}.{{ entityName }}.grid.data.factory:
+    class: '%prestashop.core.grid.data.factory.doctrine_grid_data_factory%'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.grid.query_builder'
+      - '@prestashop.core.hook.dispatcher'
+      - '@prestashop.core.grid.query.doctrine_query_parser'
+      - '{{ EntityName }}'
+
+  {{ if hasImage }}
+  {{ moduleName }}.{{ entityName }}.grid.data.factory.decorator:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Grid\Data\Factory\{{ EntityName }}GridDataFactory'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.grid.data.factory'
+      - '@{{ moduleName }}.{{ entityName }}.adapter.logo_thumbnail_provider'
+  {{ endif }}
+
+  {{ moduleName }}.{{ entityName }}.grid.grid_factory:
+    class: 'PrestaShop\PrestaShop\Core\Grid\GridFactory'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.grid.definition.factory'
+      - '@{{ moduleName }}.{{ entityName }}.grid.data.factory.decorator'
+      - '@prestashop.core.grid.filter.form_factory'
+      - '@prestashop.core.hook.dispatcher'
+
+ # IMAGE PROVIDER
+  {{ if hasImage }}
+  {{ moduleName }}.{{ entityName }}.adapter.logo_thumbnail_provider:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Adapter\ImageThumbnailProvider'
+    arguments:
+      - '@prestashop.core.image.parser.image_tag_source_parser'
+  {{ endif }}
+
+ # FORM TYPE
+
+  {{ moduleName }}.{{ entityName }}.type.crud:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Type\{{ EntityName }}Type'
+    parent: 'form.type.translatable.aware'
+    public: true
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@=service("prestashop.adapter.data_provider.currency").getDefaultCurrency()'
+    tags:
+      - { name: form.type }
+
+  {{ moduleName }}.{{ entityName }}.type.crud.configuration:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Type\ConfigurationType'
+    parent: 'form.type.translatable.aware'
+    public: true
+    tags:
+      - { name: form.type }
+
+  # FORM
+
+  {{ moduleName }}.{{ entityName }}.form.identifiable.object.builder:
+    class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilder'
+    factory: 'prestashop.core.form.builder.form_builder_factory:create'
+    arguments:
+      - '{{ AuthorName }}\{{ ModuleName }}\Form\Type\{{ EntityName }}Type'
+      - '@{{ moduleName }}.{{ entityName }}.form.identifiable_object.data.provider'
+
+  {{ moduleName }}.{{ entityName }}.form.identifiable_object.data.provider:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Provider\{{ EntityName }}FormDataProvider'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+
+  # FORM CONFIGURATION
+
+  {{ moduleName }}.{{ entityName }}.form.configuration_data_handler:
+    class: 'PrestaShop\PrestaShop\Core\Form\Handler'
+    arguments:
+      - '@form.factory'
+      - '@prestashop.core.hook.dispatcher'
+      - '@{{ moduleName }}.{{ entityName }}.form.configuration_data_provider'
+      - '{{ AuthorName }}\{{ ModuleName }}\Form\Type\ConfigurationType'
+      - 'Configuration'
+
+  {{ moduleName }}.{{ entityName }}.form.configuration_data_provider:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Provider\ConfigurationFormDataProvider'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.form.configuration'
+
+  {{ moduleName }}.{{ entityName }}.form.configuration:
+    class: {{ AuthorName }}\{{ ModuleName }}\Form\Data\ConfigurationFormData
+    arguments: [ '@prestashop.adapter.legacy.configuration' ]
+
+  # COMMAND HANDLER
+
+  {{ moduleName }}.{{ entityName }}.command.builder.crud:
+    class: '{{ AuthorName }}\{{ ModuleName }}\CommandBuilder\{{ EntityName }}CommandBuilder'
+
+  {{ moduleName }}.{{ entityName }}.form.identifiable.object.data.handler:
+    class: '{{ AuthorName }}\{{ ModuleName }}\Form\DataHandler\{{ EntityName }}FormDataHandler'
+    arguments:
+      - '@prestashop.core.command_bus'
+      - '@{{ moduleName }}.{{ entityName }}.command.builder.crud'
+
+  {{ moduleName }}.{{ entityName }}.form.identifiable.object.handler:
+    class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler'
+    factory: 'prestashop.core.form.identifiable_object.handler.form_handler_factory:create'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.form.identifiable.object.data.handler'
+
+  {{ moduleName }}.{{ entityName }}.command.handler.add_{{ entityName }}:
+    class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Add{{ EntityName }}CommandHandler'
+    arguments:
+      {{ if useLang }}
+      - '@prestashop.core.admin.lang.repository'
+      {{ endif }}
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: '{{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command' }
+
+  {{ moduleName }}.{{ entityName }}.command.handler.edit_{{ entityName }}:
+    class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Edit{{ EntityName }}CommandHandler'
+    arguments:
+      {{ if useLang }}
+      - '@prestashop.core.admin.lang.repository'
+      {{ endif }}
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: '{{ AuthorName }}\{{ ModuleName }}\Command\Edit{{ EntityName }}Command' }
+
+  {{ moduleName }}.{{ entityName }}.command.handler.delete_{{ entityName }}:
+    class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Delete{{ EntityName }}CommandHandler'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: '{{ AuthorName }}\{{ ModuleName }}\Command\Delete{{ EntityName }}Command' }
+
+  {{ moduleName }}.{{ entityName }}.command_handler.bulk_delete_{{ entityName }}_handler:
+    class: {{ AuthorName }}\{{ ModuleName }}\CommandHandler\BulkDelete{{ EntityName }}CommandHandler
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: {{ AuthorName }}\{{ ModuleName }}\Command\BulkDelete{{ EntityName }}Command
+  
+  {{ if canActive }}
+  {{ moduleName }}.{{ entityName }}.command.handler.toggle_{{ entityName }}:
+    class: '{{ AuthorName }}\{{ ModuleName }}\CommandHandler\Toggle{{ EntityName }}CommandHandler'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - { name: 'tactician.handler', command: '{{ AuthorName }}\{{ ModuleName }}\Command\Toggle{{ EntityName }}Command' }
+  
+
+  {{ moduleName }}.{{ entityName }}.command_handler.bulk_enable_{{ entityName }}_handler:
+    class: {{ AuthorName }}\{{ ModuleName }}\CommandHandler\BulkEnable{{ EntityName }}CommandHandler
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: {{ AuthorName }}\{{ ModuleName }}\Command\BulkEnable{{ EntityName }}Command
+
+  {{ moduleName }}.{{ entityName }}.command_handler.bulk_disable_{{ entityName }}_handler:
+    class: {{ AuthorName }}\{{ ModuleName }}\CommandHandler\BulkDisable{{ EntityName }}CommandHandler
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: {{ AuthorName }}\{{ ModuleName }}\Command\BulkDisable{{ EntityName }}Command
+  {{ endif }}
+
+  {{ if hasPosition }}
+  {{ moduleName }}.{{ entityName }}.command_handler.update_{{ entityName }}_position_handler:
+    class: {{ AuthorName }}\{{ ModuleName }}\CommandHandler\Update{{ EntityName }}PositionCommandHandler
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+      - '@doctrine.orm.default_entity_manager'
+    tags:
+      - name: tactician.handler
+        command: {{ AuthorName }}\{{ ModuleName }}\Command\Update{{ EntityName }}PositionCommand
+  {{ endif }}
+
+  # Query handler
+
+  {{ if canActive }}
+  {{ moduleName }}.{{ entityName }}.query.handler.toggle.{{ entityName }}:
+    class: {{ AuthorName }}\{{ ModuleName }}\QueryHandler\Get{{ EntityName }}StateHandler
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.repository'
+    tags:
+      - name: tactician.handler
+        command: {{ AuthorName }}\{{ ModuleName }}\Query\Get{{ EntityName }}State
+  {{ endif }}
+
+  {{ endif }}
+

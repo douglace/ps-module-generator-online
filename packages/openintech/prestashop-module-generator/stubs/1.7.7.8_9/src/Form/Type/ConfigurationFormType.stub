@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Form\Type;
+
+{{ imports }}
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+{{ if isMultistore }}
+use PrestaShopBundle\Form\Admin\Type\MultistoreConfigurationType;
+{{ endif }}
+
+{{ if hasImageUploader }}
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+{{ endif }}
+
+class {{ ConfigurationFormTypeName }}Type extends TranslatorAwareType
+{
+    
+
+    /**
+     * @param FormBuilderInterface $builder
+     * @param array $options
+     * @return void
+     */
+    public function buildForm(FormBuilderInterface $builder, array $options)
+    {
+        parent::buildForm($builder, $options);
+        
+        {{ fields }}
+
+        
+    }
+    
+    {{ if isMultistore }}
+    /**
+     * {@inheritdoc}
+     *
+     * @see MultistoreConfigurationTypeExtension
+     */
+    public function getParent(): string
+    {
+        return MultistoreConfigurationType::class;
+    }
+    {{ endif }}
+}
