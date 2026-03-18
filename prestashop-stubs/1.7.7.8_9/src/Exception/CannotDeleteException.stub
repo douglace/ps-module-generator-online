@@ -1,8 +1,0 @@
-<?php
-
-namespace {{ AuthorName }}\{{ ModuleName }}\Exception;
-
-class CannotDelete{{ EntityName }}Exception extends \Exception
-{
-
-}

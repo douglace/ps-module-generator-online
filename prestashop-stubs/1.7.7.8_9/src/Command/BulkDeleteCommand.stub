@@ -1,5 +1,0 @@
-<?php
-
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
-
-final class BulkDelete{{ EntityName }}Command extends AbstractBulk{{ EntityName }}Command {}

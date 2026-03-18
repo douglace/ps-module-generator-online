@@ -1,8 +1,0 @@
-<?php
-
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
-
-interface {{ EntityName }}CommandInterface
-{
-    {{ methods }}
-}

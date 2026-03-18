@@ -1,8 +1,0 @@
-<?php
-
-namespace {{ AuthorName }}\{{ ModuleName }}\Exception;
-
-class CannotSaveCustomProductFieldException extends \Exception
-{
-
-}
