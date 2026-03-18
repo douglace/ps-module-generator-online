@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,8 @@
     @if(file_exists(public_path('vendor/prestashop-generator/build/app.css')))
         <link rel="stylesheet" href="{{ asset('vendor/prestashop-generator/build/app.css') }}">
     @else
-        @vite(['resources/css/app.css'])
+        @viteReactRefresh
+        @vite(['resources/css/app.css', 'resources/js/standalone-generator.tsx'])
     @endif
 </head>
 <body class="antialiased">
@@ -17,8 +18,6 @@
 
     @if(file_exists(public_path('vendor/prestashop-generator/build/app.js')))
         <script src="{{ asset('vendor/prestashop-generator/build/app.js') }}"></script>
-    @else
-        @vite(['resources/js/standalone-generator.tsx'])
     @endif
 </body>
 </html>

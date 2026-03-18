@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { type ModuleFormValues } from '@/components/module-form/schema'
+import { type ModuleFormValues } from '@/components/generator/schema'
 
 interface ModuleConfigState {
     configs: Record<string, ModuleFormValues>
