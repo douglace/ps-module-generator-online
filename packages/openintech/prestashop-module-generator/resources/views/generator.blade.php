@@ -5,10 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>PrestaShop Module Generator</title>
-    <link rel="stylesheet" href="{{ asset('vendor/prestashop-generator/build/app.css') }}">
+
+    @if(file_exists(public_path('vendor/prestashop-generator/build/app.css')))
+        <link rel="stylesheet" href="{{ asset('vendor/prestashop-generator/build/app.css') }}">
+    @else
+        @vite(['resources/css/app.css'])
+    @endif
 </head>
 <body class="antialiased">
     <div id="app" data-api-url="{{ url(config('prestashop-generator.routes.prefix', 'prestashop-generator') . '/generate') }}"></div>
-    <script src="{{ asset('vendor/prestashop-generator/build/app.js') }}"></script>
+
+    @if(file_exists(public_path('vendor/prestashop-generator/build/app.js')))
+        <script src="{{ asset('vendor/prestashop-generator/build/app.js') }}"></script>
+    @else
+        @vite(['resources/js/standalone-generator.tsx'])
+    @endif
 </body>
 </html>

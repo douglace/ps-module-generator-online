@@ -100,7 +100,8 @@ export function ModuleForm() {
             addConfig(data)
 
             // Envoyer les données au serveur
-            const response = await axios.post('/module/generate', data, {
+            const apiUrl = (window as any).__PS_GENERATOR_API_URL__ || '/prestashop-generator/generate'
+            const response = await axios.post(apiUrl, data, {
                 responseType: 'blob',
             })
 
