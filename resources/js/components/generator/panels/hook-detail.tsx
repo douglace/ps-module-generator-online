@@ -9,6 +9,7 @@ import {
 } from "@/components/generator/schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,13 +70,23 @@ export function HookDetail({
                 <div className="space-y-2">
                     <Label>Nom du hook</Label>
                     {hook.isCustom ? (
-                        <Input
-                            value={hook.name}
-                            onChange={(e) =>
-                                setValue(`${basePath}.name`, e.target.value)
-                            }
-                            placeholder="actionMonHookCustom"
-                        />
+                        <>
+                            <Input
+                                value={hook.name}
+                                onChange={(e) =>
+                                    setValue(`${basePath}.name`, e.target.value)
+                                }
+                                placeholder="actionMonHookCustom"
+                                className={cn(
+                                    hook.name && !/^(display|action)[A-Z][a-zA-Z0-9]*$/.test(hook.name) && "border-red-500/50 focus-visible:ring-red-500/30"
+                                )}
+                            />
+                            {hook.name && !/^(display|action)[A-Z][a-zA-Z0-9]*$/.test(hook.name) && (
+                                <p className="text-xs text-red-400">
+                                    Doit commencer par &quot;display&quot; ou &quot;action&quot; suivi de PascalCase (ex: displayMonHook)
+                                </p>
+                            )}
+                        </>
                     ) : (
                         <Select
                             value={hook.name || ""}

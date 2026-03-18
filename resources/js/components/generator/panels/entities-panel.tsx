@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Control, UseFormSetValue } from 'react-hook-form';
+import { Control, UseFormSetValue, UseFormGetValues } from 'react-hook-form';
 import { v4 as uuidv4 } from 'uuid';
 import { Entity, ModuleFormValues } from '../schema';
 import { ItemList } from '../shared/item-list';
@@ -11,12 +11,14 @@ interface EntitiesPanelProps {
     control: Control<ModuleFormValues>;
     entities: Entity[];
     setValue: UseFormSetValue<ModuleFormValues>;
+    getValues?: UseFormGetValues<ModuleFormValues>;
 }
 
 export function EntitiesPanel({
     control,
     entities,
     setValue,
+    getValues,
 }: EntitiesPanelProps) {
     const [selectedEntityId, setSelectedEntityId] = useState<string | null>(
         null,
@@ -52,6 +54,38 @@ export function EntitiesPanel({
         setValue('entities', updated);
         if (selectedEntityId === removedId) {
             setSelectedEntityId(null);
+        }
+
+        // E2: Auto-nettoyage des références cassées
+        if (getValues) {
+            const values = getValues();
+
+            // Nettoyer adminControllers
+            const updatedAdminCtrls = values.adminControllers.map(ctrl => {
+                if (ctrl.entityId === removedId) {
+                    return { ...ctrl, linkedToEntity: false, entityId: '' };
+                }
+                return ctrl;
+            });
+            setValue('adminControllers', updatedAdminCtrls);
+
+            // Nettoyer frontControllers
+            const updatedFrontCtrls = values.frontControllers.map(ctrl => {
+                if (ctrl.entityId === removedId) {
+                    return { ...ctrl, linkedToEntity: false, entityId: '' };
+                }
+                return ctrl;
+            });
+            setValue('frontControllers', updatedFrontCtrls);
+
+            // Nettoyer hooks
+            const updatedHooks = values.hooks.map(hook => {
+                if (hook.entityId === removedId) {
+                    return { ...hook, displayEntity: false, entityId: '' };
+                }
+                return hook;
+            });
+            setValue('hooks', updatedHooks);
         }
     };
 

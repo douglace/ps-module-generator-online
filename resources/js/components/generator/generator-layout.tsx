@@ -262,6 +262,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                         control={form.control}
                         entities={entities}
                         setValue={form.setValue}
+                        getValues={form.getValues}
                     />
                 )
             case "controllers":

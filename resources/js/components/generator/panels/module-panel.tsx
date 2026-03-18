@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Box } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ModulePanelProps {
     control: Control<ModuleFormValues>;
@@ -46,12 +47,15 @@ export function ModulePanel({ control }: ModulePanelProps) {
                                 <Input
                                     placeholder="monmodule"
                                     {...field}
-                                    className="border-zinc-700 bg-zinc-900/50 font-mono text-zinc-200 placeholder:text-zinc-600"
+                                    className={cn(
+                                        "border-zinc-700 bg-zinc-900/50 font-mono text-zinc-200 placeholder:text-zinc-600",
+                                        field.value && !/^[a-z][a-z0-9_]*$/.test(field.value) && "border-red-500/50 focus-visible:ring-red-500/30"
+                                    )}
                                 />
                             </FormControl>
                             <FormDescription className="text-zinc-500">
-                                Uniquement des lettres, chiffres et underscores
-                                (_)
+                                Minuscules, chiffres et underscores uniquement
+                                (ex: mon_module)
                             </FormDescription>
                             <FormMessage />
                         </FormItem>

@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use PrestaShopBundle\Entity\Lang;
 
 /**
  * @ORM\Table()
@@ -16,49 +19,34 @@ class {{ ModuleName }}{{ EntityName }}Lang
      * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}", inversedBy="{{ entityName }}Langs")
      * @ORM\JoinColumn(name="id_{{ moduleName }}_{{ entityName }}", referencedColumnName="id_{{ moduleName }}_{{ entityName }}", nullable=false)
      */
-    private ${{ entityName }};
+    private {{ ModuleName }}{{ EntityName }} ${{ entityName }};
 
     /**
      * @ORM\Id
      * @ORM\ManyToOne(targetEntity="PrestaShopBundle\Entity\Lang")
      * @ORM\JoinColumn(name="id_lang", referencedColumnName="id_lang", nullable=false, onDelete="CASCADE")
      */
-    private $lang;
+    private Lang $lang;
 
     {{ properties }}
 
-    /**
-     * @return mixed
-     */
-    public function get{{ EntityName }}()
+    public function get{{ EntityName }}(): {{ ModuleName }}{{ EntityName }}
     {
         return $this->{{ entityName }};
     }
 
-    /**
-     * @param mixed ${{ entityName }}
-     * @return {{ ModuleName }}{{ EntityName }}Lang
-     */
-    public function set{{ EntityName }}(${{ entityName }})
+    public function set{{ EntityName }}({{ ModuleName }}{{ EntityName }} ${{ entityName }}): self
     {
         $this->{{ entityName }} = ${{ entityName }};
         return $this;
     }
 
-
-    /**
-     * @return mixed
-     */
-    public function getLang()
+    public function getLang(): Lang
     {
         return $this->lang;
     }
 
-    /**
-     * @param mixed $lang
-     * @return {{ ModuleName }}{{ EntityName }}Lang
-     */
-    public function setLang($lang)
+    public function setLang(Lang $lang): self
     {
         $this->lang = $lang;
         return $this;

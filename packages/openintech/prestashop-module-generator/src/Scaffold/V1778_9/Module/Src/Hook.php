@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\Module\Src;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Hook implements ModuleSubInterface
 {
@@ -13,7 +13,7 @@ class Hook implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -21,6 +21,7 @@ class Hook implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
@@ -29,17 +30,18 @@ class Hook implements ModuleSubInterface
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
 
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getAbstractHookStubPath());
-        $stub->setTo($this->getModulePath() . "/Hook");
-        $stub->setName("AbstractHook");
+        $stub->setTo($this->getModulePath().'/Hook');
+        $stub->setName('AbstractHook');
         $stub->setExt('php');
         $stub->setReplaces([
             'AuthorName' => $AuthorName,
-            'ModuleName' => $ModuleName
+            'ModuleName' => $ModuleName,
         ]);
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -49,14 +51,15 @@ class Hook implements ModuleSubInterface
         array $conditions = [],
         bool $canGenerate = true
     ): Stub {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getHookStubPath());
-        $stub->setTo($this->getModulePath() . "/Hook");
+        $stub->setTo($this->getModulePath().'/Hook');
         $stub->setName($hookName);
         $stub->setExt('php');
         $stub->setReplaces($replaces);
         $stub->setConditions($conditions);
         $stub->setCanGenerate($canGenerate);
+
         return $stub;
     }
 
@@ -81,7 +84,7 @@ class Hook implements ModuleSubInterface
                 [
                     'HookName' => $HookName,
                     'ModuleName' => $ModuleName,
-                    'AuthorName' => $AuthorName
+                    'AuthorName' => $AuthorName,
                 ],
                 [],
                 true
@@ -93,22 +96,22 @@ class Hook implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/HookDispatcher.stub';
+        return $this->config->getStubPath().'src/HookDispatcher.stub';
     }
 
     public function getAbstractHookStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Hook/AbstractHook.stub';
+        return $this->config->getStubPath().'src/Hook/AbstractHook.stub';
     }
 
     public function getHookStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Hook/HookName.stub';
+        return $this->config->getStubPath().'src/Hook/HookName.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     public function getName(): string
@@ -125,12 +128,12 @@ class Hook implements ModuleSubInterface
     {
         $hooks = $this->config->getHooks();
 
-        $useHooks = "";
-        $hooksClasses = "";
+        $useHooks = '';
+        $hooksClasses = '';
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
 
-        if (!empty($hooks)) {
+        if (! empty($hooks)) {
             foreach ($hooks as $hook) {
                 $HookName = Str::ucfirst($hook['name']);
                 $useHooks .= <<<EOT
@@ -142,13 +145,11 @@ class Hook implements ModuleSubInterface
             }
         }
 
-
-
         return [
-            "useHooks" => $useHooks,
-            "hooksClasses" => $hooksClasses,
-            "AuthorName" => $AuthorName,
-            "ModuleName" => $ModuleName
+            'useHooks' => $useHooks,
+            'hooksClasses' => $hooksClasses,
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
         ];
     }
 
@@ -170,14 +171,17 @@ class Hook implements ModuleSubInterface
     }
 
     /**
-     * Vérifie s'il y a au moins un feature avec pageType = "product"
+     * Vérifie s'il y a au moins un feature avec pageType = "product" et des champs non-vides
      */
     private function hasCustomProduct(): bool
     {
         $features = $this->config->getFeatures();
 
         foreach ($features as $feature) {
-            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+            if (
+                isset($feature['pageType']) && $feature['pageType'] === 'product'
+                && ! empty($feature['fields'])
+            ) {
                 return true;
             }
         }
@@ -187,6 +191,6 @@ class Hook implements ModuleSubInterface
 
     private function buildHooks(): string
     {
-        return "";
+        return '';
     }
 }

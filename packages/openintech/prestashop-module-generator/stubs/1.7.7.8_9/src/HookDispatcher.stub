@@ -46,7 +46,7 @@ class HookDispatcher
      */
     private function isAvailableHook(string $hookName)
     {
-        $cls = trim($hookName, 'hook');
+        $cls = preg_replace('/^hook/', '', $hookName);
         foreach (self::HOOK_CLASSES as $hook)
         {
             if (str_contains($hook, $cls)) {

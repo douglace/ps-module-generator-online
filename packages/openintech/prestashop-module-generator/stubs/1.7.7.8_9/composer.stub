@@ -1,5 +1,8 @@
 {
     "name": "{{ authorName }}/{{ moduleName }}",
+    "description": "PrestaShop module {{ ModuleName }}",
+    "license": "AFL-3.0",
+    "type": "prestashop-module",
     "autoload": {
         "psr-4": {
             "{{ AuthorName }}\\{{ ModuleName }}\\": "src/"
@@ -11,5 +14,7 @@
             "email": "153075751+{{ authorName }}@users.noreply.github.com"
         }
     ],
-    "require": {}
+    "require": {
+        "php": ">=8.1"
+    }
 }

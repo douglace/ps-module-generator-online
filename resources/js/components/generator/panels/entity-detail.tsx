@@ -16,6 +16,7 @@ import { FieldRow } from '../shared/field-row';
 import { FieldEditor, FieldEditorField } from '../shared/field-editor';
 import { SectionHeader } from '../shared/section-header';
 import { Plus, Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface EntityDetailProps {
     control: Control<ModuleFormValues>;
@@ -114,8 +115,14 @@ export function EntityDetail({
                                     <Input
                                         placeholder="MonEntite"
                                         {...field}
-                                        className="border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                        className={cn(
+                                            "border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600",
+                                            field.value && !/^[A-Z][a-zA-Z0-9]*$/.test(field.value) && "border-red-500/50 focus-visible:ring-red-500/30"
+                                        )}
                                     />
+                                    {field.value && !/^[A-Z][a-zA-Z0-9]*$/.test(field.value) && (
+                                        <p className="text-xs text-red-400">Doit être en PascalCase (ex: MonEntite)</p>
+                                    )}
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

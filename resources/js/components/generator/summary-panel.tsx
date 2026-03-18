@@ -10,6 +10,9 @@ import {
     Puzzle,
     Play,
     Pencil,
+    FolderTree,
+    FileCode,
+    Folder,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -108,6 +111,134 @@ function SummaryItem({
                         {badge}
                     </span>
                 ))}
+        </div>
+    );
+}
+
+function buildFileTree(values: ModuleFormValues): string[] {
+    const { moduleName, entities, adminControllers, frontControllers, hooks, features, tables } = values;
+    if (!moduleName) return [];
+
+    const ModuleName = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
+    const files: string[] = [];
+
+    files.push(`${moduleName}.php`);
+    files.push("composer.json");
+    files.push("README.md");
+
+    // Install
+    files.push("src/Install/Installer.php");
+    if (entities.length > 0 || tables.length > 0) {
+        files.push("src/Install/Database.php");
+    }
+
+    // Entities
+    entities.forEach((entity) => {
+        const name = entity.name || "Entity";
+        files.push(`src/Entity/${ModuleName}${name}.php`);
+        if (entity.isMultilang) {
+            files.push(`src/Entity/${ModuleName}${name}Lang.php`);
+        }
+        files.push(`src/Repository/${name}Repository.php`);
+    });
+
+    // Hooks
+    if (hooks.length > 0 || features.length > 0) {
+        files.push("src/HookDispatcher.php");
+        files.push("src/Hook/AbstractHook.php");
+        hooks.forEach((hook) => {
+            const name = hook.name || "Hook";
+            const hookName = name.charAt(0).toUpperCase() + name.slice(1);
+            files.push(`src/Hook/${hookName}.php`);
+        });
+    }
+
+    // Admin controllers
+    adminControllers.forEach((ctrl) => {
+        const name = ctrl.name || "Controller";
+        files.push(`src/Controller/${name}.php`);
+        if (ctrl.linkedToEntity && ctrl.entityId) {
+            const entity = entities.find(e => e.id === ctrl.entityId);
+            const entityName = entity?.name || "Entity";
+            files.push(`src/Grid/Definition/${entityName}DefinitionFactory.php`);
+            files.push(`src/Grid/Query/${entityName}QueryBuilder.php`);
+            files.push(`src/Grid/Data/Factory/${entityName}GridDataFactory.php`);
+            files.push(`src/Grid/Filters/${entityName}Filters.php`);
+            files.push(`src/Command/Add${entityName}Command.php`);
+            files.push(`src/Command/Edit${entityName}Command.php`);
+            files.push(`src/Command/Delete${entityName}Command.php`);
+            files.push(`src/CommandHandler/Add${entityName}Handler.php`);
+            files.push(`src/CommandHandler/Edit${entityName}Handler.php`);
+            files.push(`src/CommandHandler/Delete${entityName}Handler.php`);
+        }
+        if (ctrl.isConfigController) {
+            files.push(`src/Form/Type/${name}Type.php`);
+            files.push(`src/Form/Provider/${name}DataProvider.php`);
+            files.push(`src/Form/DataHandler/${name}DataHandler.php`);
+        }
+    });
+
+    // Front controllers
+    frontControllers.forEach((ctrl) => {
+        const name = ctrl.name || "Controller";
+        files.push(`controllers/front/${name}.php`);
+    });
+
+    // Config
+    if (adminControllers.length > 0) {
+        files.push("config/admin/services.yml");
+    }
+    if (frontControllers.length > 0) {
+        files.push("config/front/services.yml");
+    }
+    files.push("config/routes/routes.yml");
+
+    // Features (custom product)
+    const hasProductFeature = features.some(f => f.pageType === "product" && f.fields.length > 0);
+    if (hasProductFeature) {
+        files.push(`src/Entity/CustomProduct${ModuleName}.php`);
+        files.push(`src/Entity/CustomProduct${ModuleName}Lang.php`);
+        files.push(`src/Form/Modifier/ProductFormModifier.php`);
+        files.push(`src/Form/Type/CustomProductTabType.php`);
+        files.push("src/Hook/ActionProductFormBuilderModifier.php");
+        files.push("src/Hook/ActionAfterUpdateProductFormHandler.php");
+        files.push("src/Hook/ActionProductGridDefinitionModifier.php");
+        files.push("src/Hook/ActionGetProductPropertiesAfter.php");
+        files.push("src/Hook/FilterProductContent.php");
+    }
+
+    // Views
+    files.push("views/templates/admin/configure.tpl");
+    files.push("views/assets/css/back.css");
+    files.push("views/assets/js/back.js");
+
+    return files.sort();
+}
+
+function FileTreePreview({ files }: { files: string[] }) {
+    if (files.length === 0) return null;
+
+    return (
+        <div className="space-y-2">
+            <div className="flex items-center gap-2 px-2 py-1">
+                <FolderTree className="h-4 w-4 text-zinc-400" />
+                <span className="text-sm font-medium text-foreground">
+                    Fichiers générés
+                </span>
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-zinc-800 px-1.5 text-[11px] font-medium tabular-nums text-zinc-400">
+                    {files.length}
+                </span>
+            </div>
+            <div className="max-h-[200px] overflow-y-auto rounded-md border border-zinc-800 bg-zinc-900/50 p-2">
+                <div className="space-y-0.5 font-mono text-xs text-zinc-400">
+                    {files.map((file) => (
+                        <div key={file} className="flex items-center gap-1.5 py-0.5">
+                            <FileCode className="h-3 w-3 shrink-0 text-zinc-600" />
+                            <span className="truncate">{file}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 }
@@ -291,6 +422,9 @@ export function SummaryPanel({
                             />
                         ))}
                     </SummarySection>
+
+                    {/* E3: Aperçu de la structure de fichiers */}
+                    <FileTreePreview files={buildFileTree(values)} />
                 </div>
 
                 <DialogFooter>

@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\Module\Src\Entity;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Entity implements ModuleSubInterface
 {
@@ -25,7 +25,7 @@ class Entity implements ModuleSubInterface
             $stubs[] = $this->getEntityStub($entity);
 
             // Génération de l'entité langue (uniquement si multilangue)
-            if (!empty($entity['isMultilang'])) {
+            if (! empty($entity['isMultilang'])) {
                 $stubs[] = $this->getEntityLangStub($entity);
             }
         }
@@ -36,10 +36,10 @@ class Entity implements ModuleSubInterface
     public function getEntityStub(array $entity): Stub
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($ModuleName . Str::ucfirst($entity['name']));
+        $stub->setName($ModuleName.Str::ucfirst($entity['name']));
         $stub->setExt('php');
         $isMultistore = isset($entity['isMultistore']) && $entity['isMultistore'];
         $replaces = $this->getBasicReplaces($entity);
@@ -48,7 +48,7 @@ class Entity implements ModuleSubInterface
 
         $stub->setReplaces($replaces);
         $stub->setConditions([
-            'hasLang' => !empty($entity['isMultilang'])
+            'hasLang' => ! empty($entity['isMultilang']),
         ]);
         $stub->setCanGenerate(true);
 
@@ -58,10 +58,10 @@ class Entity implements ModuleSubInterface
     public function getEntityLangStub(array $entity): Stub
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityLangStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($ModuleName . Str::ucfirst($entity['name']) . 'Lang');
+        $stub->setName($ModuleName.Str::ucfirst($entity['name']).'Lang');
         $stub->setExt('php');
         $replaces = $this->getBasicReplaces($entity);
         $replaces['properties'] = $this->generateProperties($entity, true, false);
@@ -69,24 +69,24 @@ class Entity implements ModuleSubInterface
 
         $stub->setReplaces($replaces);
         $stub->setConditions([]);
-        $stub->setCanGenerate(!empty($entity['isMultilang']));
+        $stub->setCanGenerate(! empty($entity['isMultilang']));
 
         return $stub;
     }
 
     protected function getEntityStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Entity/EntityName.stub';
+        return $this->config->getStubPath().'src/Entity/EntityName.stub';
     }
 
     protected function getEntityLangStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Entity/EntityNameLang.stub';
+        return $this->config->getStubPath().'src/Entity/EntityNameLang.stub';
     }
 
     protected function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Entity';
+        return $this->config->getModulePath().'/src/Entity';
     }
 
     protected function getBasicReplaces(array $entity): array
@@ -97,7 +97,7 @@ class Entity implements ModuleSubInterface
         $entityName = Str::camel($entity['name']);
         $entityNameSnakeCase = Str::snake($entity['name']);
         $moduleName = Str::snake($this->config->getModuleName());
-        $tableNameWithPrefix = "ps_" . $moduleName . '_' . $entity['name'];
+        $tableNameWithPrefix = 'ps_'.$moduleName.'_'.$entity['name'];
 
         return [
             'AuthorName' => $AuthorName,
@@ -106,7 +106,7 @@ class Entity implements ModuleSubInterface
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'entityNameSnakeCase' => $entityNameSnakeCase,
-            'tableNameWithPrefix' => $tableNameWithPrefix
+            'tableNameWithPrefix' => $tableNameWithPrefix,
         ];
     }
 
@@ -121,13 +121,13 @@ class Entity implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             // Pour le fichier d'entité principal, on exclut les champs multilingues
             // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
-            $isFieldMultilang = !empty($field['isMultilang']);
+            $isFieldMultilang = ! empty($field['isMultilang']);
 
-            if ($forLang && !$isFieldMultilang) {
+            if ($forLang && ! $isFieldMultilang) {
                 continue;
             }
 
-            if (!$forLang && $isFieldMultilang) {
+            if (! $forLang && $isFieldMultilang) {
                 continue;
             }
 
@@ -138,15 +138,15 @@ class Entity implements ModuleSubInterface
             $properties[] = $this->generateProperty([
                 'name' => 'id_shop',
                 'type' => 'integer',
-                'isMultistore' => true
+                'isMultistore' => true,
             ]);
         }
 
-        if ($hasSortPosition && !$forLang) {
+        if ($hasSortPosition && ! $forLang) {
             $properties[] = $this->generateProperty([
                 'name' => 'position',
                 'type' => 'integer',
-                'isMultistore' => false
+                'isMultistore' => false,
             ]);
         }
 
@@ -161,12 +161,12 @@ class Entity implements ModuleSubInterface
         $phpType = $this->mapTypeToPhpType($type);
         $ormType = $this->mapTypeToOrmType($type);
 
+        $nullable = in_array($type, ['text', 'html']) ? '?' : '';
+
         return "/**
-     * @var {$phpType}
-     *
      * @ORM\Column(name=\"{$name}\", type=\"{$ormType}\")
      */
-    private \${$name};";
+    private {$nullable}{$phpType} \${$name};";
     }
 
     protected function generateGettersAndSetters(array $entity, bool $forLang, bool $isMultistore = false): string
@@ -180,13 +180,13 @@ class Entity implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             // Pour le fichier d'entité principal, on exclut les champs multilingues
             // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
-            $isFieldMultilang = !empty($field['isMultilang']);
+            $isFieldMultilang = ! empty($field['isMultilang']);
 
-            if ($forLang && !$isFieldMultilang) {
+            if ($forLang && ! $isFieldMultilang) {
                 continue;
             }
 
-            if (!$forLang && $isFieldMultilang) {
+            if (! $forLang && $isFieldMultilang) {
                 continue;
             }
 
@@ -197,22 +197,22 @@ class Entity implements ModuleSubInterface
         if ($isMultistore) {
             $methods[] = $this->generateGetter([
                 'name' => 'id_shop',
-                'type' => 'integer'
+                'type' => 'integer',
             ], $entity);
             $methods[] = $this->generateSetter([
                 'name' => 'id_shop',
-                'type' => 'integer'
+                'type' => 'integer',
             ], $entity);
         }
 
-        if ($hasSortPosition && !$forLang) {
+        if ($hasSortPosition && ! $forLang) {
             $methods[] = $this->generateGetter([
                 'name' => 'position',
-                'type' => 'integer'
+                'type' => 'integer',
             ], $entity);
             $methods[] = $this->generateSetter([
                 'name' => 'position',
-                'type' => 'integer'
+                'type' => 'integer',
             ], $entity);
         }
 
@@ -227,10 +227,7 @@ class Entity implements ModuleSubInterface
         $capitalizedName = Str::ucfirst(Str::camel($name));
         $entityName = Str::ucfirst($entity['name']);
 
-        return "/**
-     * @return {$phpType}
-     */
-    public function get{$capitalizedName}()
+        return "public function get{$capitalizedName}(): {$phpType}
     {
         return \$this->{$name};
     }";
@@ -244,13 +241,9 @@ class Entity implements ModuleSubInterface
         $capitalizedName = Str::ucfirst(Str::camel($name));
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $entityName = Str::ucfirst($entity['name']);
-        $returnType = $ModuleName . (empty($field['isMultilang']) ? $entityName : $entityName . "Lang");
+        $returnType = $ModuleName.(empty($field['isMultilang']) ? $entityName : $entityName.'Lang');
 
-        return "/**
-     * @param {$phpType} \${$name}
-     * @return {$returnType}
-     */
-    public function set{$capitalizedName}(\${$name})
+        return "public function set{$capitalizedName}({$phpType} \${$name}): self
     {
         \$this->{$name} = \${$name};
         return \$this;

@@ -2,34 +2,40 @@
 
 namespace OpenInTech\PrestashopModuleGenerator;
 
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\InvalidConfigException;
 
 class ModuleConfig
 {
     private string $moduleName;
+
     private string $authorName;
+
     private string $version;
+
     private string $modulePath;
+
     private string $stubPath;
+
     private array $data;
 
     public function __construct(array $data, array $config = [])
     {
         $this->data = $data;
-        $this->moduleName = $data['moduleName'];
+        $this->moduleName = strtolower($data['moduleName']);
+        $this->data['moduleName'] = $this->moduleName;
         $this->authorName = $data['authorName'] ?? config('prestashop-generator.default_author', 'Dilios');
         $this->version = $data['version'] ?? config('prestashop-generator.default_version', '1.7.7.8_9');
 
         $outputPath = $config['output_path'] ?? config('prestashop-generator.output_path', storage_path('prestashop-modules'));
-        $this->modulePath = $outputPath . '/' . $this->moduleName;
+        $this->modulePath = $outputPath.'/'.$this->moduleName;
 
         $stubsPath = $config['stubs_path'] ?? config('prestashop-generator.stubs_path');
         if ($stubsPath === null) {
-            $stubsPath = dirname(__DIR__) . '/stubs';
+            $stubsPath = dirname(__DIR__).'/stubs';
         }
-        $this->stubPath = rtrim($stubsPath, '/') . '/' . $this->version . '/';
+        $this->stubPath = rtrim($stubsPath, '/').'/'.$this->version.'/';
     }
 
     public static function fromArray(array $data, array $config = []): self
@@ -39,7 +45,7 @@ class ModuleConfig
 
     public static function fromJsonFile(string $path, array $config = []): self
     {
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             throw new InvalidConfigException("Config file not found: {$path}");
         }
 
@@ -47,7 +53,7 @@ class ModuleConfig
         $data = json_decode($json, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidConfigException("Invalid JSON in config file: " . json_last_error_msg());
+            throw new InvalidConfigException('Invalid JSON in config file: '.json_last_error_msg());
         }
 
         return new self($data, $config);
@@ -59,7 +65,67 @@ class ModuleConfig
 
         if ($validator->fails()) {
             throw new InvalidConfigException(
-                "Invalid module configuration: " . implode(', ', $validator->errors()->all())
+                'Invalid module configuration: '.implode(', ', $validator->errors()->all())
+            );
+        }
+
+        $errors = [];
+
+        // B5: Referential integrity — controller entityId must reference an existing entity
+        $entityIds = collect($this->data['entities'] ?? [])->pluck('id')->all();
+
+        foreach ($this->data['adminControllers'] ?? [] as $i => $ctrl) {
+            if (! empty($ctrl['linkedToEntity']) && ! empty($ctrl['entityId'])) {
+                if (! in_array($ctrl['entityId'], $entityIds)) {
+                    $errors[] = "adminControllers.{$i}.entityId references non-existent entity '{$ctrl['entityId']}'";
+                }
+            }
+        }
+        foreach ($this->data['frontControllers'] ?? [] as $i => $ctrl) {
+            if (! empty($ctrl['linkedToEntity']) && ! empty($ctrl['entityId'])) {
+                if (! in_array($ctrl['entityId'], $entityIds)) {
+                    $errors[] = "frontControllers.{$i}.entityId references non-existent entity '{$ctrl['entityId']}'";
+                }
+            }
+        }
+        foreach ($this->data['hooks'] ?? [] as $i => $hook) {
+            if (! empty($hook['displayEntity']) && ! empty($hook['entityId'])) {
+                if (! in_array($hook['entityId'], $entityIds)) {
+                    $errors[] = "hooks.{$i}.entityId references non-existent entity '{$hook['entityId']}'";
+                }
+            }
+        }
+
+        // B6: No duplicate names
+        $entityNames = collect($this->data['entities'] ?? [])->pluck('name')->filter();
+        if ($entityNames->count() !== $entityNames->unique()->count()) {
+            $errors[] = 'Duplicate entity names detected';
+        }
+        $tableNames = collect($this->data['tables'] ?? [])->pluck('name')->filter();
+        if ($tableNames->count() !== $tableNames->unique()->count()) {
+            $errors[] = 'Duplicate table names detected';
+        }
+        $hookNames = collect($this->data['hooks'] ?? [])->pluck('name')->filter();
+        if ($hookNames->count() !== $hookNames->unique()->count()) {
+            $errors[] = 'Duplicate hook names detected';
+        }
+        $featureNames = collect($this->data['features'] ?? [])->pluck('name')->filter();
+        if ($featureNames->count() !== $featureNames->unique()->count()) {
+            $errors[] = 'Duplicate feature names detected';
+        }
+
+        // B7: Custom hook names must follow PrestaShop convention
+        foreach ($this->data['hooks'] ?? [] as $i => $hook) {
+            if (! empty($hook['isCustom']) && ! empty($hook['name'])) {
+                if (! preg_match('/^(display|action)[A-Z][a-zA-Z0-9]*$/', $hook['name'])) {
+                    $errors[] = "hooks.{$i}.name '{$hook['name']}' must start with 'display' or 'action' followed by PascalCase (e.g. displayMyHook)";
+                }
+            }
+        }
+
+        if (! empty($errors)) {
+            throw new InvalidConfigException(
+                'Invalid module configuration: '.implode(', ', $errors)
             );
         }
     }
@@ -67,22 +133,26 @@ class ModuleConfig
     public static function validationRules(): array
     {
         return [
-            'moduleName' => 'required|string|min:3|regex:/^[a-zA-Z0-9_]+$/',
+            // B3: Module name must be lowercase, start with a letter
+            'moduleName' => 'required|string|min:3|regex:/^[a-z][a-z0-9_]*$/',
             'authorName' => 'required|string|min:1',
             'entities' => 'present|array',
             'entities.*.id' => 'required|string',
-            'entities.*.name' => 'required|string|min:1',
+            // B2: Entity names must be PascalCase
+            'entities.*.name' => 'required|string|min:1|regex:/^[A-Z][a-zA-Z0-9]*$/',
             'entities.*.isMultilang' => 'boolean',
             'entities.*.isMultistore' => 'boolean',
             'entities.*.hasMainImage' => 'boolean',
             'entities.*.hasSortPosition' => 'boolean',
             'entities.*.fields' => 'array',
             'entities.*.fields.*.id' => 'required|string',
-            'entities.*.fields.*.name' => 'required|string|min:1',
+            // B1: Field names must be valid PHP identifiers
+            'entities.*.fields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
             'entities.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean,image',
             'entities.*.fields.*.isMultilang' => 'boolean',
             'entities.*.fields.*.isRichText' => 'boolean',
-            'entities.*.fields.*.enumValues' => 'nullable|string',
+            // B4: Enum values required when type is enum
+            'entities.*.fields.*.enumValues' => 'nullable|required_if:entities.*.fields.*.type,enum|string',
             'adminControllers' => 'present|array',
             'adminControllers.*.id' => 'required|string',
             'adminControllers.*.name' => 'required|string|min:1',
@@ -91,11 +161,13 @@ class ModuleConfig
             'adminControllers.*.isConfigController' => 'boolean',
             'adminControllers.*.configFields' => 'present|array',
             'adminControllers.*.configFields.*.id' => 'required|string',
-            'adminControllers.*.configFields.*.name' => 'required|string|min:1',
+            // B1: Config field names must be valid PHP identifiers
+            'adminControllers.*.configFields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
             'adminControllers.*.configFields.*.type' => 'required|string|in:string,text,html,integer,decimal,enum,boolean,image',
             'adminControllers.*.configFields.*.isMultilang' => 'boolean',
             'adminControllers.*.configFields.*.isMultistore' => 'boolean',
-            'adminControllers.*.configFields.*.enumValues' => 'nullable|string',
+            // B4: Enum values required when type is enum
+            'adminControllers.*.configFields.*.enumValues' => 'nullable|required_if:adminControllers.*.configFields.*.type,enum|string',
             'frontControllers' => 'present|array',
             'frontControllers.*.id' => 'required|string',
             'frontControllers.*.name' => 'required|string|min:1',
@@ -103,12 +175,15 @@ class ModuleConfig
             'frontControllers.*.entityId' => 'nullable|string',
             'tables' => 'present|array',
             'tables.*.id' => 'required|string',
-            'tables.*.name' => 'required|string|min:1',
+            // B8: Table names must be snake_case
+            'tables.*.name' => 'required|string|min:1|regex:/^[a-z][a-z0-9_]*$/',
             'tables.*.fields' => 'array',
             'tables.*.fields.*.id' => 'required|string',
-            'tables.*.fields.*.name' => 'required|string|min:1',
+            // B1: Table field names must be valid PHP identifiers
+            'tables.*.fields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
             'tables.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean,image',
-            'tables.*.fields.*.enumValues' => 'nullable|string',
+            // B4: Enum values required when type is enum
+            'tables.*.fields.*.enumValues' => 'nullable|required_if:tables.*.fields.*.type,enum|string',
             'hooks' => 'present|array',
             'hooks.*.id' => 'required|string',
             'hooks.*.name' => 'required|string|min:1',
@@ -122,11 +197,13 @@ class ModuleConfig
             'features.*.isMultistore' => 'boolean',
             'features.*.fields' => 'array',
             'features.*.fields.*.id' => 'required|string',
-            'features.*.fields.*.name' => 'required|string|min:1',
+            // B1: Feature field names must be valid PHP identifiers
+            'features.*.fields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
             'features.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean,image',
             'features.*.fields.*.isRichText' => 'boolean',
             'features.*.fields.*.isLangField' => 'boolean',
-            'features.*.fields.*.enumValues' => 'nullable|string',
+            // B4: Enum values required when type is enum
+            'features.*.fields.*.enumValues' => 'nullable|required_if:features.*.fields.*.type,enum|string',
         ];
     }
 
@@ -158,7 +235,8 @@ class ModuleConfig
     public function hasAdminController(): bool
     {
         $controllers = $this->data['adminControllers'] ?? [];
-        return is_array($controllers) && !empty($controllers);
+
+        return is_array($controllers) && ! empty($controllers);
     }
 
     public function getAdminControllers(): array
@@ -168,7 +246,7 @@ class ModuleConfig
 
     public function hasDatabase(): bool
     {
-        return !empty($this->data['tables']) || !empty($this->data['entities']);
+        return ! empty($this->data['tables']) || ! empty($this->data['entities']);
     }
 
     public function getFrontControllers(): array
@@ -179,17 +257,19 @@ class ModuleConfig
     public function hasFrontControllers(): bool
     {
         $controllers = $this->data['frontControllers'] ?? [];
-        return is_array($controllers) && !empty($controllers);
+
+        return is_array($controllers) && ! empty($controllers);
     }
 
     public function hasAdminServices(): bool
     {
-        return !empty($this->data['adminServices']);
+        return ! empty($this->data['adminServices']);
     }
 
     public function getEntityById($entityId): array
     {
         $entities = $this->getEntities();
+
         return collect($entities)->firstWhere('id', $entityId) ?? [];
     }
 
@@ -215,12 +295,12 @@ class ModuleConfig
 
     public function hasHooks(): bool
     {
-        return !empty($this->getHooks());
+        return ! empty($this->getHooks());
     }
 
     public function hasFeatures(): bool
     {
-        return !empty($this->getFeatures());
+        return ! empty($this->getFeatures());
     }
 
     public function toArray(): array
