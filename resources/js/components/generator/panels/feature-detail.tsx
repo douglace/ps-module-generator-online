@@ -1,41 +1,51 @@
-import { useState } from "react";
-import { Control, UseFormSetValue, useFieldArray } from "react-hook-form";
-import { Plus, Trash2 } from "lucide-react";
-import { v4 as uuidv4 } from "uuid";
+import { useState } from "react"
+import { Control, UseFormSetValue, useFieldArray } from "react-hook-form"
+import { Plus, Trash2, Store } from "lucide-react"
+import { v4 as uuidv4 } from "uuid"
 
+import { cn } from "@/lib/utils"
 import {
     ModuleFormValues,
     Feature,
     FeatureField,
     fieldTypes,
     pageTypes,
-} from "@/components/generator/schema";
-import { SectionHeader } from "@/components/generator/shared/section-header";
-import { FieldRow } from "@/components/generator/shared/field-row";
-import { FieldEditor, type FieldEditorField } from "@/components/generator/shared/field-editor";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
+} from "@/components/generator/schema"
+import {
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/select"
+import { SectionHeader } from "@/components/generator/shared/section-header"
+import { FieldRow } from "@/components/generator/shared/field-row"
+import {
+    FieldEditor,
+    type FieldEditorField,
+} from "@/components/generator/shared/field-editor"
 
 const pageTypeLabels: Record<(typeof pageTypes)[number], string> = {
     product: "Produit",
-};
+}
 
 export interface FeatureDetailProps {
-    control: Control<ModuleFormValues>;
-    featureIndex: number;
-    feature: Feature;
-    setValue: UseFormSetValue<ModuleFormValues>;
-    features: Feature[];
-    onDelete: () => void;
+    control: Control<ModuleFormValues>
+    featureIndex: number
+    feature: Feature
+    setValue: UseFormSetValue<ModuleFormValues>
+    features: Feature[]
+    onDelete: () => void
 }
 
 export function FeatureDetail({
@@ -46,10 +56,12 @@ export function FeatureDetail({
     features,
     onDelete,
 }: FeatureDetailProps) {
-    const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+    const [editingFieldId, setEditingFieldId] = useState<string | null>(
+        null,
+    )
 
-    const basePath = `features.${featureIndex}` as const;
-    const fieldsPath = `features.${featureIndex}.fields` as const;
+    const basePath = `features.${featureIndex}` as const
+    const fieldsPath = `features.${featureIndex}.fields` as const
 
     const {
         fields: featureFields,
@@ -58,18 +70,18 @@ export function FeatureDetail({
     } = useFieldArray({
         control,
         name: fieldsPath,
-    });
+    })
 
     function handleAddField() {
-        const id = uuidv4();
+        const id = uuidv4()
         appendField({
             id,
             name: "",
             type: "string",
             isRichText: false,
             isLangField: false,
-        } as FeatureField);
-        setEditingFieldId(id);
+        } as FeatureField)
+        setEditingFieldId(id)
     }
 
     function handleFieldChange(
@@ -80,29 +92,53 @@ export function FeatureDetail({
             setValue(
                 `${fieldsPath}.${fieldIndex}.${key}` as any,
                 value,
-            );
-        });
+            )
+        })
     }
 
     return (
-        <div className="flex flex-col gap-6 p-6">
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>Nom de la feature</Label>
-                    <Input
-                        value={feature.name}
-                        onChange={(e) =>
-                            setValue(
-                                `${basePath}.name`,
-                                e.target.value,
-                            )
-                        }
-                        placeholder="MaFeature"
+        <div className="p-6">
+            {/* Header: name + delete */}
+            <div className="mb-6 flex items-start justify-between gap-4">
+                <div className="flex-1">
+                    <FormField
+                        control={control}
+                        name={`${basePath}.name` as any}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-zinc-300">
+                                    Nom de la feature
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        placeholder="MaFeature"
+                                        {...field}
+                                        className="border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
                     />
                 </div>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={onDelete}
+                    className="mt-6 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+                >
+                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                    Supprimer
+                </Button>
+            </div>
 
-                <div className="space-y-2">
-                    <Label>Type de page</Label>
+            {/* Options */}
+            <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div>
+                    <label className="mb-1.5 block text-xs text-zinc-500">
+                        Type de page
+                    </label>
                     <Select
                         value={feature.pageType}
                         onValueChange={(value) =>
@@ -112,10 +148,10 @@ export function FeatureDetail({
                             )
                         }
                     >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner un type de page" />
+                        <SelectTrigger className="w-40 border-zinc-700 bg-zinc-900/50 text-zinc-200">
+                            <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="border-zinc-700 bg-zinc-900">
                             {pageTypes.map((pt) => (
                                 <SelectItem key={pt} value={pt}>
                                     {pageTypeLabels[pt] ?? pt}
@@ -125,107 +161,123 @@ export function FeatureDetail({
                     </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id={`${basePath}-isMultistore`}
-                        checked={feature.isMultistore}
-                        onCheckedChange={(checked) =>
-                            setValue(
-                                `${basePath}.isMultistore`,
-                                checked === true,
-                            )
-                        }
-                    />
-                    <Label htmlFor={`${basePath}-isMultistore`}>
-                        Multistore
-                    </Label>
-                </div>
+                <FormField
+                    control={control}
+                    name={`${basePath}.isMultistore` as any}
+                    render={({ field }) => (
+                        <FormItem className="flex items-center gap-2 space-y-0 pt-5">
+                            <FormControl>
+                                <Checkbox
+                                    checked={field.value || false}
+                                    onCheckedChange={field.onChange}
+                                    className="h-3.5 w-3.5 border-zinc-600 data-[state=checked]:border-violet-500 data-[state=checked]:bg-violet-500"
+                                />
+                            </FormControl>
+                            <FormLabel className="cursor-pointer text-sm text-zinc-400">
+                                <Store className="mr-1 inline h-3.5 w-3.5" />
+                                Multistore
+                            </FormLabel>
+                        </FormItem>
+                    )}
+                />
+            </div>
 
-                <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
-                    <SectionHeader
-                        title="Champs"
-                        count={featureFields.length}
-                        actions={
+            {/* Fields section */}
+            <div className="border-t border-zinc-800 pt-6">
+                <SectionHeader
+                    title="Champs"
+                    count={featureFields.length}
+                    actions={
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleAddField}
+                            className="h-7 gap-1.5 text-xs text-zinc-400 hover:text-violet-400"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            Ajouter
+                        </Button>
+                    }
+                />
+
+                <div className="mt-3 space-y-1">
+                    {featureFields.length === 0 ? (
+                        <div className="rounded-md border border-dashed border-zinc-700 px-4 py-6 text-center">
+                            <p className="mb-2 text-sm text-zinc-500">
+                                Aucun champ
+                            </p>
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
                                 onClick={handleAddField}
-                                className="h-7 gap-1 text-xs"
+                                className="text-xs text-violet-400 hover:text-violet-300"
                             >
-                                <Plus className="h-3 w-3" />
-                                Ajouter
+                                Ajouter un champ
                             </Button>
-                        }
-                    />
-
-                    {featureFields.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            Aucun champ. Ajoutez des champs à cette feature.
-                        </p>
-                    )}
-
-                    <div className="space-y-1">
-                        {featureFields.map((field, fieldIndex) =>
-                            editingFieldId === field.id ? (
-                                <FieldEditor
-                                    key={field.id}
-                                    field={feature.fields[fieldIndex]}
-                                    fieldTypes={fieldTypes}
-                                    onChange={(updates) =>
-                                        handleFieldChange(
-                                            fieldIndex,
-                                            updates,
-                                        )
-                                    }
-                                    onClose={() => setEditingFieldId(null)}
-                                    showLangField
-                                    showRichText
-                                />
-                            ) : (
+                        </div>
+                    ) : (
+                        featureFields.map((field, fieldIndex) => (
+                            <div key={field.id}>
                                 <FieldRow
-                                    key={field.id}
                                     name={
-                                        feature.fields[fieldIndex]?.name ||
-                                        "Sans nom"
+                                        feature.fields[fieldIndex]
+                                            ?.name || "(sans nom)"
                                     }
                                     type={
-                                        feature.fields[fieldIndex]?.type ||
-                                        "string"
+                                        feature.fields[fieldIndex]
+                                            ?.type || "string"
                                     }
                                     badges={[
                                         ...(feature.fields[fieldIndex]
                                             ?.isLangField
-                                            ? [{ text: "lang" }]
+                                            ? [{ text: "🌐 lang" }]
                                             : []),
                                         ...(feature.fields[fieldIndex]
                                             ?.isRichText
-                                            ? [{ text: "rich text" }]
+                                            ? [{ text: "✏️ richtext" }]
                                             : []),
                                     ]}
-                                    onRemove={() => removeField(fieldIndex)}
+                                    onRemove={() =>
+                                        removeField(fieldIndex)
+                                    }
                                     onClick={() =>
-                                        setEditingFieldId(field.id)
+                                        setEditingFieldId(
+                                            editingFieldId === field.id
+                                                ? null
+                                                : field.id,
+                                        )
                                     }
                                 />
-                            ),
-                        )}
-                    </div>
+                                {editingFieldId === field.id && (
+                                    <div className="my-1 ml-2">
+                                        <FieldEditor
+                                            field={
+                                                feature.fields[
+                                                    fieldIndex
+                                                ]
+                                            }
+                                            fieldTypes={fieldTypes}
+                                            onChange={(updates) =>
+                                                handleFieldChange(
+                                                    fieldIndex,
+                                                    updates,
+                                                )
+                                            }
+                                            onClose={() =>
+                                                setEditingFieldId(null)
+                                            }
+                                            showLangField
+                                            showRichText
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
-
-            <div className="border-t border-border pt-4">
-                <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={onDelete}
-                    className="gap-1.5"
-                >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Supprimer cette feature
-                </Button>
-            </div>
         </div>
-    );
+    )
 }

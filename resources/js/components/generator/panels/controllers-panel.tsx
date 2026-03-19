@@ -117,7 +117,7 @@ export function ControllersPanel({
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex items-center gap-1 border-b border-border p-2">
+            <div className="flex items-center gap-1 border-b border-zinc-800 p-2">
                 <button
                     type="button"
                     onClick={() => {
@@ -128,11 +128,16 @@ export function ControllersPanel({
                         "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                         controllerTab === "admin"
                             ? "bg-violet-500/10 text-violet-400"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                            : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300",
                     )}
                 >
                     <LayoutDashboard className="h-3.5 w-3.5" />
                     Admin
+                    {adminControllers.length > 0 && (
+                        <span className="ml-0.5 text-xs tabular-nums opacity-60">
+                            {adminControllers.length}
+                        </span>
+                    )}
                 </button>
                 <button
                     type="button"
@@ -144,16 +149,21 @@ export function ControllersPanel({
                         "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                         controllerTab === "front"
                             ? "bg-violet-500/10 text-violet-400"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                            : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300",
                     )}
                 >
                     <Globe className="h-3.5 w-3.5" />
                     Front
+                    {frontControllers.length > 0 && (
+                        <span className="ml-0.5 text-xs tabular-nums opacity-60">
+                            {frontControllers.length}
+                        </span>
+                    )}
                 </button>
             </div>
 
             <div className="flex flex-1 overflow-hidden">
-                <div className="w-64 border-r border-border">
+                <div className="w-64 border-r border-zinc-800 p-3">
                     <ItemList
                         items={currentControllers}
                         selectedId={selectedId}
@@ -187,15 +197,21 @@ export function ControllersPanel({
                             onDelete={handleDelete}
                         />
                     ) : (
-                        <EmptyState
-                            icon={
-                                controllerTab === "admin"
-                                    ? <LayoutDashboard className="h-10 w-10 text-zinc-600" />
-                                    : <Globe className="h-10 w-10 text-zinc-600" />
-                            }
-                            title="Aucun controller sélectionné"
-                            description="Sélectionnez un controller dans la liste ou créez-en un nouveau."
-                        />
+                        <div className="flex h-full items-center justify-center p-6">
+                            <EmptyState
+                                icon={
+                                    controllerTab === "admin"
+                                        ? <LayoutDashboard className="h-10 w-10 text-zinc-600" />
+                                        : <Globe className="h-10 w-10 text-zinc-600" />
+                                }
+                                title="Sélectionnez un controller"
+                                description={`Choisissez un controller ${controllerTab} dans la liste ou créez-en un nouveau.`}
+                                action={{
+                                    label: "Nouveau controller",
+                                    onClick: handleAdd,
+                                }}
+                            />
+                        </div>
                     )}
                 </div>
             </div>

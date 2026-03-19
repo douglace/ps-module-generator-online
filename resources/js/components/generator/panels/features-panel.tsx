@@ -75,7 +75,7 @@ export function FeaturesPanel({
 
     return (
         <div className="flex h-full overflow-hidden">
-            <div className="w-64 border-r border-border">
+            <div className="w-64 shrink-0 border-r border-zinc-800 p-3">
                 <ItemList
                     items={features}
                     selectedId={selectedId}
@@ -83,7 +83,7 @@ export function FeaturesPanel({
                     onAdd={handleAdd}
                     renderItem={renderItem}
                     emptyLabel="Aucune feature"
-                    addLabel="Ajouter une feature"
+                    addLabel="Nouvelle feature"
                 />
             </div>
 
@@ -98,11 +98,17 @@ export function FeaturesPanel({
                         onDelete={handleDelete}
                     />
                 ) : (
-                    <EmptyState
-                        icon={<Puzzle />}
-                        title="Aucune feature sélectionnée"
-                        description="Sélectionnez une feature dans la liste ou créez-en une nouvelle."
-                    />
+                    <div className="flex h-full items-center justify-center p-6">
+                        <EmptyState
+                            icon={<Puzzle className="h-10 w-10 text-zinc-600" />}
+                            title="Sélectionnez une feature"
+                            description="Choisissez une feature dans la liste ou créez-en une nouvelle."
+                            action={{
+                                label: "Nouvelle feature",
+                                onClick: handleAdd,
+                            }}
+                        />
+                    </div>
                 )}
             </div>
         </div>

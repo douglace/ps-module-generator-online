@@ -74,7 +74,7 @@ export function HooksPanel({
 
     return (
         <div className="flex h-full overflow-hidden">
-            <div className="w-64 border-r border-border">
+            <div className="w-64 shrink-0 border-r border-zinc-800 p-3">
                 <ItemList
                     items={hooks}
                     selectedId={selectedId}
@@ -82,7 +82,7 @@ export function HooksPanel({
                     onAdd={handleAdd}
                     renderItem={renderItem}
                     emptyLabel="Aucun hook"
-                    addLabel="Ajouter un hook"
+                    addLabel="Nouveau hook"
                 />
             </div>
 
@@ -97,11 +97,17 @@ export function HooksPanel({
                         onDelete={handleDelete}
                     />
                 ) : (
-                    <EmptyState
-                        icon={<Anchor className="h-10 w-10 text-zinc-600" />}
-                        title="Aucun hook sélectionné"
-                        description="Sélectionnez un hook dans la liste ou créez-en un nouveau."
-                    />
+                    <div className="flex h-full items-center justify-center p-6">
+                        <EmptyState
+                            icon={<Anchor className="h-10 w-10 text-zinc-600" />}
+                            title="Sélectionnez un hook"
+                            description="Choisissez un hook dans la liste ou créez-en un nouveau."
+                            action={{
+                                label: "Nouveau hook",
+                                onClick: handleAdd,
+                            }}
+                        />
+                    </div>
                 )}
             </div>
         </div>
