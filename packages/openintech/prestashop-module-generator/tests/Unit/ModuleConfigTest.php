@@ -17,7 +17,7 @@ it('creates ModuleConfig from array', function () {
 
     expect($config->getModuleName())->toBe('testmodule');
     expect($config->getAuthorName())->toBe('TestAuthor');
-    expect($config->getVersion())->toBe('1.7.7.8_9');
+    expect($config->getVersion())->toBe('9');
 });
 
 it('creates ModuleConfig from JSON file', function () {
@@ -59,13 +59,16 @@ it('returns correct stub path', function () {
         'features' => [],
     ], ['stubs_path' => '/custom/stubs']);
 
-    expect($config->getStubPath())->toBe('/custom/stubs/1.7.7.8_9/');
+    expect($config->getStubPath())->toBe('/custom/stubs/9/');
 });
 
 it('validates successfully with valid data', function () {
     $config = ModuleConfig::fromArray([
         'moduleName' => 'testmodule',
         'authorName' => 'Author',
+        'displayName' => 'Test Module',
+        'description' => 'A test module for validation',
+        'prestashopVersion' => '9',
         'entities' => [],
         'adminControllers' => [],
         'frontControllers' => [],
@@ -82,6 +85,9 @@ it('throws on invalid module name', function () {
     $config = ModuleConfig::fromArray([
         'moduleName' => 'ab',
         'authorName' => 'Author',
+        'displayName' => 'Test Module',
+        'description' => 'A test module for validation',
+        'prestashopVersion' => '9',
         'entities' => [],
         'adminControllers' => [],
         'frontControllers' => [],
