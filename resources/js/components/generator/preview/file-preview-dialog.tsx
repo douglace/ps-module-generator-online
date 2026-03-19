@@ -20,7 +20,10 @@ import { buildVariables, getStubPreview } from "./stub-previews"
 // ---------------------------------------------------------------------------
 
 function detectLanguage(path: string): string {
-    if (path.endsWith(".php")) return "php"
+    // PHP uses "clike" because prism-react-renderer's built-in PHP grammar
+    // treats content outside <?php ?> as markup, resulting in no highlighting.
+    // "clike" correctly highlights keywords, strings, variables, and comments.
+    if (path.endsWith(".php")) return "clike"
     if (path.endsWith(".json")) return "json"
     if (path.endsWith(".yml") || path.endsWith(".yaml")) return "yaml"
     if (path.endsWith(".twig")) return "markup"
