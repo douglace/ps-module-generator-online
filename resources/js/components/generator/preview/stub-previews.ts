@@ -124,6 +124,247 @@ class {EntityName}
 {
 }`
 
+const installerTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Install;
+
+use Module;
+
+class Installer
+{
+    private Module $module;
+
+    public function __construct(Module $module)
+    {
+        $this->module = $module;
+    }
+
+    public function install(): bool
+    {
+        return $this->installDatabase()
+            && $this->registerHooks();
+    }
+
+    private function installDatabase(): bool
+    {
+        return (new Database())->install();
+    }
+
+    private function registerHooks(): bool
+    {
+        // Hooks will be registered here
+        return true;
+    }
+}`
+
+const databaseTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Install;
+
+use Db;
+
+class Database
+{
+    public function install(): bool
+    {
+        return $this->executeSql($this->getInstallSql());
+    }
+
+    public function uninstall(): bool
+    {
+        return $this->executeSql($this->getUninstallSql());
+    }
+
+    private function executeSql(array $queries): bool
+    {
+        foreach ($queries as $query) {
+            if (!Db::getInstance()->execute($query)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function getInstallSql(): array
+    {
+        return [
+            // CREATE TABLE statements will be generated here
+        ];
+    }
+
+    private function getUninstallSql(): array
+    {
+        return [
+            // DROP TABLE statements will be generated here
+        ];
+    }
+}`
+
+const commandHandlerTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\CommandHandler;
+
+use {AuthorName}\\{ModuleName}\\Command\\{prefix}{EntityName}Command;
+use {AuthorName}\\{ModuleName}\\Repository\\{EntityName}Repository;
+
+class {prefix}{EntityName}CommandHandler implements {prefix}{EntityName}CommandHandlerInterface
+{
+    private {EntityName}Repository $repository;
+
+    public function __construct({EntityName}Repository $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    public function handle({prefix}{EntityName}Command $command): void
+    {
+        // Handle the command
+    }
+}`
+
+const hookTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Hook;
+
+class {hookName} extends AbstractHook
+{
+    public function execute(array $params): string
+    {
+        // Hook logic here
+        return '';
+    }
+}`
+
+const hookDispatcherTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName};
+
+class HookDispatcher
+{
+    private array $hooks = [];
+
+    public function dispatch(string $hookName, array $params): string
+    {
+        if (isset($this->hooks[$hookName])) {
+            return $this->hooks[$hookName]->execute($params);
+        }
+        return '';
+    }
+}`
+
+const configCommonTemplate = `services:
+  _defaults:
+    public: true`
+
+const configRoutesTemplate = `# Routes for {moduleName}
+# Entity-specific routes are imported from config/routes/`
+
+const configAdminServicesTemplate = `imports:
+  - { resource: ../common.yml }
+
+services:
+  _defaults:
+    public: true
+
+  # Admin services for {moduleName}
+  # Entity services, form types, grid definitions will be added here`
+
+const configFrontServicesTemplate = `imports:
+  - { resource: ../common.yml }
+
+services:
+  _defaults:
+    public: true
+
+  # Front services for {moduleName}`
+
+const configEntityRoutesTemplate = `{moduleName}_{entityName}_index:
+    path: /{moduleName}/{entityName}/
+    methods: [GET]
+    defaults:
+        _controller: '{AuthorName}\\{ModuleName}\\Controller\\{controllerName}::indexAction'
+
+{moduleName}_{entityName}_create:
+    path: /{moduleName}/{entityName}/create
+    methods: [GET, POST]
+    defaults:
+        _controller: '{AuthorName}\\{ModuleName}\\Controller\\{controllerName}::createAction'
+
+{moduleName}_{entityName}_edit:
+    path: /{moduleName}/{entityName}/{id}/edit
+    methods: [GET, POST]
+    requirements:
+        id: '\\d+'
+    defaults:
+        _controller: '{AuthorName}\\{ModuleName}\\Controller\\{controllerName}::editAction'`
+
+const controllerTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Controller;
+
+use PrestaShopBundle\\Controller\\Admin\\FrameworkBundleAdminController;
+
+class {controllerName} extends FrameworkBundleAdminController
+{
+    public function indexAction()
+    {
+        // Grid listing
+    }
+
+    public function createAction()
+    {
+        // Create form
+    }
+
+    public function editAction(int $id)
+    {
+        // Edit form
+    }
+
+    public function deleteAction(int $id)
+    {
+        // Delete entity
+    }
+}`
+
+const gridDefinitionTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Grid\\Definition;
+
+use PrestaShop\\PrestaShop\\Core\\Grid\\Definition\\GridDefinitionInterface;
+
+class DefinitionFactory implements GridDefinitionInterface
+{
+    // Grid column definitions, filters, bulk actions
+}`
+
+const queryStateTemplate = `<?php
+declare(strict_types=1);
+
+namespace {AuthorName}\\{ModuleName}\\Query;
+
+class Get{EntityName}State
+{
+    private int \${entityName}Id;
+
+    public function __construct(int \${entityName}Id)
+    {
+        \$this->{entityName}Id = \${entityName}Id;
+    }
+
+    public function get{EntityName}Id(): int
+    {
+        return \$this->{entityName}Id;
+    }
+}`
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -178,38 +419,114 @@ export function getStubPreview(
         entityVars.EntityName = extracted.EntityName
     }
 
-    // composer.json
-    if (normPath.endsWith("/composer.json") || normPath === "composer.json") {
+    // --- Config YAML files ---
+    if (normPath === "config/common.yml" || normPath.endsWith("/common.yml")) {
+        return applyVariables(configCommonTemplate, entityVars)
+    }
+    if (normPath === "config/routes.yml" || normPath.endsWith("/config/routes.yml")) {
+        return applyVariables(configRoutesTemplate, entityVars)
+    }
+    if (normPath === "config/admin/services.yml" || normPath.endsWith("/admin/services.yml")) {
+        return applyVariables(configAdminServicesTemplate, entityVars)
+    }
+    if (normPath === "config/front/services.yml" || normPath.endsWith("/front/services.yml")) {
+        return applyVariables(configFrontServicesTemplate, entityVars)
+    }
+    if (/config\/routes\/[a-z].*\.yml$/.test(normPath)) {
+        // Extract controller name from route file context
+        entityVars.controllerName = entityVars.EntityName || "Controller"
+        return applyVariables(configEntityRoutesTemplate, entityVars)
+    }
+
+    // --- composer.json ---
+    if (normPath === "composer.json" || normPath.endsWith("/composer.json")) {
         return applyVariables(composerTemplate, entityVars)
     }
 
+    // --- README.md ---
+    if (normPath === "README.md" || normPath.endsWith("/README.md")) {
+        return `# ${entityVars.ModuleName}\n\n${entityVars.description}\n\n## Installation\n\n1. Upload the module to your PrestaShop modules directory\n2. Install via the Module Manager\n\n## Author\n\n${entityVars.AuthorName}`
+    }
+
+    // --- PHP files (order matters: specific patterns before generic) ---
+
+    // Installer
+    if (/src\/Install\/Installer\.php$/.test(normPath)) {
+        return applyVariables(installerTemplate, entityVars)
+    }
+
+    // Database
+    if (/src\/Install\/Database\.php$/.test(normPath)) {
+        return applyVariables(databaseTemplate, entityVars)
+    }
+
     // Entity file
-    if (/\/src\/Entity\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
+    if (/src\/Entity\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
         return applyVariables(entityTemplate, entityVars)
     }
 
-    // Command file
-    if (/\/src\/Command\/Add[A-Z][a-zA-Z0-9]*Command\.php$/.test(normPath)) {
+    // Command Handler
+    if (/src\/CommandHandler\/[A-Z][a-zA-Z0-9]*CommandHandler\.php$/.test(normPath)) {
+        const handlerMatch = normPath.match(/\/(\w+?)([A-Z][a-zA-Z0-9]*)CommandHandler\.php$/)
+        if (handlerMatch) {
+            entityVars.prefix = handlerMatch[1]
+        }
+        return applyVariables(commandHandlerTemplate, entityVars)
+    }
+
+    // Command file (Add, Edit, Delete, etc.)
+    if (/src\/Command\/[A-Z][a-zA-Z0-9]*Command\.php$/.test(normPath)) {
         return applyVariables(commandTemplate, entityVars)
     }
 
-    // Repository file
-    if (/\/src\/Repository\/[A-Z][a-zA-Z0-9]*Repository\.php$/.test(normPath)) {
+    // Query state
+    if (/src\/Query\/Get[A-Z][a-zA-Z0-9]*State\.php$/.test(normPath)) {
+        return applyVariables(queryStateTemplate, entityVars)
+    }
+
+    // Query handler
+    if (/src\/QueryHandler\//.test(normPath)) {
+        return applyVariables(commandHandlerTemplate, entityVars)
+    }
+
+    // Repository
+    if (/src\/Repository\/[A-Z][a-zA-Z0-9]*Repository\.php$/.test(normPath)) {
         return applyVariables(repositoryTemplate, entityVars)
     }
 
-    // API Resource file
-    if (/\/src\/ApiPlatform\/Resources\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
+    // API Resource
+    if (/src\/ApiPlatform\/Resources\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
         return applyVariables(apiResourceTemplate, entityVars)
     }
 
-    // Main module file (root-level .php that is not inside src/)
-    if (
-        normPath.endsWith(".php") &&
-        !normPath.includes("/src/") &&
-        !normPath.includes("/config/") &&
-        !normPath.includes("/views/")
-    ) {
+    // HookDispatcher
+    if (/src\/HookDispatcher\.php$/.test(normPath)) {
+        return applyVariables(hookDispatcherTemplate, entityVars)
+    }
+
+    // Hook classes
+    if (/src\/Hook\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
+        const hookMatch = normPath.match(/\/Hook\/([A-Z][a-zA-Z0-9]*)\.php$/)
+        entityVars.hookName = hookMatch?.[1] || "HookName"
+        return applyVariables(hookTemplate, entityVars)
+    }
+
+    // Controller
+    if (/src\/Controller\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
+        const ctrlMatch = normPath.match(/\/Controller\/([A-Z][a-zA-Z0-9]*)\.php$/)
+        entityVars.controllerName = ctrlMatch?.[1] || "Controller"
+        return applyVariables(controllerTemplate, entityVars)
+    }
+
+    // Grid/Form/ValueObject generic PHP files
+    if (/src\/(Grid|Form|ValueObject|Uploader|Adapter|Domain|Exception)\//.test(normPath)) {
+        const className = normPath.match(/\/([A-Z][a-zA-Z0-9]*)\.php$/)?.[1] || "Class"
+        const ns = normPath.match(/src\/(.+)\/[^/]+\.php$/)?.[1]?.replace(/\//g, "\\\\") || "Src"
+        return `<?php\ndeclare(strict_types=1);\n\nnamespace ${entityVars.AuthorName}\\\\${entityVars.ModuleName}\\\\${ns};\n\nclass ${className}\n{\n    // Implementation generated by PrestaShop Module Generator\n}`
+    }
+
+    // Main module file — ONLY match root-level modulename.php
+    if (/^[a-z][a-z0-9_]*\.php$/.test(normPath)) {
         return applyVariables(mainModuleTemplate, entityVars)
     }
 
