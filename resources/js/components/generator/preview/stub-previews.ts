@@ -448,6 +448,33 @@ export function getStubPreview(
         return `# ${entityVars.ModuleName}\n\n${entityVars.description}\n\n## Installation\n\n1. Upload the module to your PrestaShop modules directory\n2. Install via the Module Manager\n\n## Author\n\n${entityVars.AuthorName}`
     }
 
+    // --- Asset files ---
+    if (normPath.endsWith("/app.css") || normPath === "views/assets/css/app.css") {
+        return `/**\n * ${entityVars.ModuleName} — Main Stylesheet\n *\n * @author ${entityVars.AuthorName}\n */\n\n.${entityVars.moduleName}-container {\n    /* Module styles */\n}\n\n.${entityVars.moduleName}-header {\n    /* Header styles */\n}\n\n.${entityVars.moduleName}-content {\n    /* Content styles */\n}`
+    }
+
+    if (normPath.endsWith("/app.js") || normPath === "views/assets/js/app.js") {
+        return `/**\n * ${entityVars.ModuleName} — Main JavaScript\n *\n * @author ${entityVars.AuthorName}\n */\n\ndocument.addEventListener('DOMContentLoaded', function () {\n    // Module initialization\n    console.log('${entityVars.ModuleName} module loaded');\n});`
+    }
+
+    // --- Twig templates ---
+    if (normPath.endsWith(".twig")) {
+        const templateName = normPath.match(/\/([^/]+)\.twig$/)?.[1] || "template"
+        if (normPath.includes("configure")) {
+            return `{# ${entityVars.ModuleName} — Configuration template #}\n\n{% extends '@PrestaShop/Admin/layout.html.twig' %}\n\n{% block content %}\n    <div class="${entityVars.moduleName}-configuration">\n        {{ form_start(configurationForm) }}\n            {{ form_widget(configurationForm) }}\n            <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>\n        {{ form_end(configurationForm) }}\n    </div>\n{% endblock %}`
+        }
+        if (normPath.includes("grid")) {
+            return `{# ${entityVars.ModuleName} — Grid template #}\n\n{% extends '@PrestaShop/Admin/layout.html.twig' %}\n\n{% block content %}\n    {% include '@PrestaShop/Admin/Common/Grid/grid_panel.html.twig' with { grid: grid } %}\n{% endblock %}`
+        }
+        if (normPath.includes("hook")) {
+            return `{# ${entityVars.ModuleName} — Hook: ${templateName} #}\n\n<div class="${entityVars.moduleName}-hook ${entityVars.moduleName}-${templateName}">\n    {# Hook content here #}\n</div>`
+        }
+        if (normPath.includes("front")) {
+            return `{# ${entityVars.ModuleName} — Front: ${templateName} #}\n\n<div class="${entityVars.moduleName}-front">\n    <h2>{l s='${entityVars.ModuleName}' mod='${entityVars.moduleName}'}</h2>\n    {# Front content here #}\n</div>`
+        }
+        return `{# ${entityVars.ModuleName} — ${templateName} #}\n\n{% extends '@PrestaShop/Admin/layout.html.twig' %}\n\n{% block content %}\n    {# Template content here #}\n{% endblock %}`
+    }
+
     // --- PHP files (order matters: specific patterns before generic) ---
 
     // Installer
