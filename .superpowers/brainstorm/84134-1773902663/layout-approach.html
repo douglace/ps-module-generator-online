@@ -1,0 +1,62 @@
+<h2>Quelle structure pour le panneau de preview ?</h2>
+<p class="subtitle">Le panneau affichera en temps réel la structure du module généré avec arbre de fichiers + preview du contenu</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Panneau droit collapsible</h3>
+      <p>Un panneau fixe à droite (style VS Code) qui affiche l'arbre de fichiers. Le formulaire garde toute la largeur quand le panneau est fermé. Toggle via un bouton. Le clic sur un fichier ouvre une popup/dialog avec le contenu.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>Toujours visible, feedback immédiat</li>
+          <li>Pas de changement de contexte</li>
+          <li>Pattern familier (IDE)</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Réduit l'espace du formulaire</li>
+          <li>Peut être surchargé sur petit écran</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Sheet/Drawer en bas (style Linear)</h3>
+      <p>Un drawer qui slide depuis le bas de l'écran. Montre l'arbre de fichiers + preview de code dans un split view. Le formulaire garde toute sa largeur. Le drawer se resize en hauteur.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>Formulaire garde 100% de largeur</li>
+          <li>Expérience "reveal" satisfaisante</li>
+          <li>Peut afficher plus de contenu</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Cache le formulaire quand ouvert en grand</li>
+          <li>Plus de friction (ouvrir/fermer)</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Layout 3 colonnes (sidebar + form + preview)</h3>
+      <p>La sidebar nav actuelle reste. Le formulaire au centre. L'arbre de fichiers dans un panneau droit permanent. Le clic sur un fichier remplace le contenu du panneau droit par le code preview. Bouton "retour à l'arbre".</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>Tout visible en permanence</li>
+          <li>Zéro friction</li>
+          <li>UX la plus riche</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Besoin d'un grand écran</li>
+          <li>Plus complexe à implémenter</li>
+          <li>Le formulaire est plus étroit</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<h2>Comment afficher le contenu d'un fichier ?</h2>
+<p class="subtitle">Quand l'utilisateur clique sur un fichier dans l'arbre, comment montrer le code généré ?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Dialog/Modal avec syntax highlighting</h3>
+      <p>Un Dialog centré avec le code coloré (style GitHub). Titre = chemin du fichier. Bouton copier. Se ferme au clic dehors ou Escape. Le panneau droit reste visible derrière.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Inline dans le panneau droit</h3>
+      <p>Le panneau droit bascule entre "arbre" et "code". Un breadcrumb en haut pour revenir à l'arbre. Le code prend tout l'espace du panneau. Transition animée.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Sheet latéral pleine hauteur</h3>
+      <p>Un Sheet qui slide depuis la droite, par-dessus le panneau. Pleine hauteur. Code avec syntax highlighting. Se ferme en swipant ou via bouton X. L'arbre reste en dessous.</p>
+    </div>
+  </div>
+</div>

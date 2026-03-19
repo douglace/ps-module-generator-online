@@ -1,0 +1,60 @@
+<h2>Quand l'arbre de fichiers se met-il à jour ?</h2>
+<p class="subtitle">L'arbre montre la structure du module qui sera généré. Quand doit-il refléter les changements du formulaire ?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Temps réel (réactif)</h3>
+      <p>L'arbre se met à jour instantanément à chaque changement dans le formulaire. Ajouter une entité "Product" ? Le dossier <code>src/Entity/Product.php</code> apparaît immédiatement avec une animation. Supprimer un hook ? Le fichier disparaît.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>Feedback immédiat et satisfaisant</li>
+          <li>L'utilisateur comprend l'impact de chaque choix</li>
+          <li>Effet "wow" garanti</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Plus complexe (calcul de l'arbre côté client)</li>
+          <li>Peut distraire pendant la saisie</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Sur demande (bouton "Prévisualiser")</h3>
+      <p>Un bouton "Prévisualiser la structure" envoie la config au backend qui retourne l'arbre exact. Plus fidèle au résultat final car c'est le vrai Builder qui calcule.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>100% fidèle au résultat réel</li>
+          <li>Moins de complexité frontend</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Pas de feedback immédiat</li>
+          <li>Requête serveur à chaque preview</li>
+          <li>Moins engageant</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Hybride : temps réel + validation serveur</h3>
+      <p>L'arbre se construit en temps réel côté client (estimation). Quand l'utilisateur clique sur un fichier, le contenu est demandé au backend (le vrai stub rendu). Un badge "estimé" sur l'arbre, qui disparaît après la validation serveur.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Avantages</h4><ul>
+          <li>Meilleur des deux mondes</li>
+          <li>Feedback instantané + contenu fidèle</li>
+        </ul></div>
+        <div class="cons"><h4>Inconvénients</h4><ul>
+          <li>Plus complexe à implémenter</li>
+          <li>Possible décalage arbre estimé vs réel</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>
