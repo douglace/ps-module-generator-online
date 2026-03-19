@@ -136,7 +136,7 @@ class CommandHandler implements ModuleSubInterface
     public function getDeleteCommandHandlerStub(array $entity): Stub
     {
         $stub = new Stub();
-        $stub->setFrom($this->getStubPath('DeleteCommandHandler.php'));
+        $stub->setFrom($this->getStubPath('DeleteCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
         $stub->setName('Delete' . Str::ucfirst($entity['name']) . 'CommandHandler');
         $stub->setExt('php');
@@ -149,7 +149,7 @@ class CommandHandler implements ModuleSubInterface
     public function getDeleteCommandHandlerInterfaceStub(array $entity): Stub
     {
         $stub = new Stub();
-        $stub->setFrom($this->getStubPath('DeleteEspritPressCommandHandlerInterface.php'));
+        $stub->setFrom($this->getStubPath('DeleteCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
         $stub->setName('Delete' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
         $stub->setExt('php');

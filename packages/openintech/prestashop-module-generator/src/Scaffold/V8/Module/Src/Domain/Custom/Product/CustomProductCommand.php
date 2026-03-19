@@ -27,7 +27,7 @@ class CustomProductCommand implements ModuleSubInterface
     public function getCustomProductCommandStub(): Stub
     {
         $stub = new Stub();
-        $stub->setFrom($this->getStubPath('CustomProductCommand.php'));
+        $stub->setFrom($this->getStubPath('CustomProductCommand.stub'));
         $stub->setTo($this->getModulePath() . '/Domain/Custom/Product/Command');
         $stub->setName('CustomProductCommand');
         $stub->setExt('php');
