@@ -1,5 +1,5 @@
 import { type UseFormReturn } from "react-hook-form"
-import { Box, Loader2, Save, Zap } from "lucide-react"
+import { Box, Loader2, PanelRightClose, PanelRightOpen, Save, Zap } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,6 +14,8 @@ interface GeneratorHeaderProps {
     onSave: () => void
     onGenerate: () => void
     loading: boolean
+    onTogglePreview?: () => void
+    previewOpen?: boolean
 }
 
 export function GeneratorHeader({
@@ -21,6 +23,8 @@ export function GeneratorHeader({
     onSave,
     onGenerate,
     loading,
+    onTogglePreview,
+    previewOpen,
 }: GeneratorHeaderProps) {
     const moduleName = form.watch("moduleName")
 
@@ -45,6 +49,27 @@ export function GeneratorHeader({
 
             {/* Right: Actions */}
             <div className="flex items-center gap-2">
+                {onTogglePreview && (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={onTogglePreview}
+                                className="hidden lg:inline-flex text-zinc-400 hover:text-zinc-200"
+                            >
+                                {previewOpen ? (
+                                    <PanelRightClose className="h-4 w-4" />
+                                ) : (
+                                    <PanelRightOpen className="h-4 w-4" />
+                                )}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Structure du module</TooltipContent>
+                    </Tooltip>
+                )}
+
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button

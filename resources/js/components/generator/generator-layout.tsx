@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react"
+import { PreviewPanel } from "@/components/generator/preview/preview-panel"
 import { type UseFormReturn } from "react-hook-form"
 import { v4 as uuidv4 } from "uuid"
 import axios from "axios"
@@ -39,17 +40,30 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
     const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
     const [summaryOpen, setSummaryOpen] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [previewOpen, setPreviewOpen] = useState(() => {
+        if (typeof window === "undefined") return true
+        return localStorage.getItem("ps-generator-preview-open") !== "false"
+    })
+
+    const togglePreview = useCallback(() => {
+        setPreviewOpen((prev) => {
+            const next = !prev
+            localStorage.setItem("ps-generator-preview-open", String(next))
+            return next
+        })
+    }, [])
 
     const { addConfig, updateConfig, configExists, getAllConfigs } =
         useModuleConfigStore()
 
-    const prestashopVersion = form.watch("prestashopVersion")
-    const entities = form.watch("entities")
-    const adminControllers = form.watch("adminControllers")
-    const frontControllers = form.watch("frontControllers")
-    const tables = form.watch("tables")
-    const hooks = form.watch("hooks")
-    const features = form.watch("features")
+    const allFormValues = form.watch()
+    const prestashopVersion = allFormValues.prestashopVersion
+    const entities = allFormValues.entities
+    const adminControllers = allFormValues.adminControllers
+    const frontControllers = allFormValues.frontControllers
+    const tables = allFormValues.tables
+    const hooks = allFormValues.hooks
+    const features = allFormValues.features
 
     const handleSave = useCallback(() => {
         const data = form.getValues()
@@ -318,6 +332,8 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     onSave={handleSave}
                     onGenerate={handleGenerate}
                     loading={loading}
+                    onTogglePreview={togglePreview}
+                    previewOpen={previewOpen}
                 />
 
                 <div className="flex flex-1 overflow-hidden">
@@ -345,6 +361,12 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                             </form>
                         </Form>
                     </main>
+
+                    <PreviewPanel
+                        formValues={allFormValues}
+                        prestashopVersion={prestashopVersion}
+                        open={previewOpen}
+                    />
                 </div>
 
                 <CommandPalette
