@@ -31,6 +31,9 @@ export function ModuleForm() {
         defaultValues: {
             moduleName: "",
             authorName: "",
+            displayName: "",
+            description: "",
+            prestashopVersion: "9" as const,
             entities: [],
             adminControllers: [],
             frontControllers: [],

@@ -9,6 +9,14 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 interface BasicInfoTabProps {
     control: Control<ModuleFormValues>
@@ -48,6 +56,74 @@ export function BasicInfoTab({ control }: BasicInfoTabProps) {
                                 </FormControl>
                                 <FormDescription>
                                     L'auteur sera affiché dans les informations du module
+                                </FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+
+                <div className="grid gap-6 sm:grid-cols-2 mt-6">
+                    <FormField
+                        control={control}
+                        name="displayName"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Nom d'affichage</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Mon Super Module" {...field} />
+                                </FormControl>
+                                <FormDescription>
+                                    Le nom qui sera affiché dans le back-office PrestaShop
+                                </FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <FormField
+                        control={control}
+                        name="prestashopVersion"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Version PrestaShop</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner la version" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="8">PrestaShop 8.x</SelectItem>
+                                        <SelectItem value="9">PrestaShop 9.x</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormDescription>
+                                    PS 9 utilise Symfony 6.4, PHP 8 attributes et API Platform
+                                </FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+
+                <div className="mt-6">
+                    <FormField
+                        control={control}
+                        name="description"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Description du module</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        placeholder="Ce module permet de..."
+                                        className="resize-none"
+                                        rows={3}
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    La description affichée dans le gestionnaire de modules
                                 </FormDescription>
                                 <FormMessage />
                             </FormItem>

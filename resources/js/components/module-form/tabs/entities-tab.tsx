@@ -39,6 +39,11 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                 isMultistore: false,
                 hasMainImage: false,
                 hasSortPosition: false,
+                exposeApi: false,
+                apiGet: true,
+                apiCreate: true,
+                apiUpdate: true,
+                apiDelete: true,
                 fields: [],
             },
         ])
