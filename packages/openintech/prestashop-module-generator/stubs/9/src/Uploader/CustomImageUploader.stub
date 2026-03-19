@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Uploader;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Uploader;
 
 use PrestaShop\PrestaShop\Core\Image\Uploader\Exception\UploadedImageConstraintException;
 use PrestaShop\PrestaShop\Core\Image\Uploader\Exception\ImageUploadException;

@@ -1,6 +1,6 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Exception;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Exception;
 
 class CannotAdd{{ EntityName }}Exception extends \Exception
 {

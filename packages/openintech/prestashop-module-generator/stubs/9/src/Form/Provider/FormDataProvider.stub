@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Form\Provider;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\Provider;
 
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
 
 class {{ EntityName }}FormDataProvider implements FormDataProviderInterface
 {

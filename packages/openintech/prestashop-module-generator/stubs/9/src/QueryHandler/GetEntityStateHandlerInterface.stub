@@ -1,8 +1,8 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\QueryHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\QueryHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Query\Get{{ EntityName }}State;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Query\Get{{ EntityName }}State;
 
 interface Get{{ EntityName }}StateHandlerInterface
 {

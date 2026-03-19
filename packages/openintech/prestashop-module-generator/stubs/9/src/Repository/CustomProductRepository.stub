@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Repository;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Repository;
 
 use Doctrine\ORM\EntityRepository;
 

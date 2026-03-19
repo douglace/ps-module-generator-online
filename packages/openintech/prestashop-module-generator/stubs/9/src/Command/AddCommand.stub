@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
 final class Add{{ EntityName }}Command extends Abstract{{ EntityName }}Command {}

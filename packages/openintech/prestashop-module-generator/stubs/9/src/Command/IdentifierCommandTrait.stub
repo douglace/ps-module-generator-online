@@ -1,9 +1,9 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 trait {{ EntityName }}IdentifierCommandTrait
 {

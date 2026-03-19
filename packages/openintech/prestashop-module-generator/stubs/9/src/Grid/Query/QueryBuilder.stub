@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Grid\Query;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Grid\Query;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;

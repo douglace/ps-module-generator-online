@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Grid\Filters;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Grid\Filters;
 
 use PrestaShop\PrestaShop\Core\Search\Filters;
-use {{ AuthorName }}\{{ ModuleName }}\Grid\Definition\Factory\{{ EntityName }}DefinitionFactory;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Grid\Definition\Factory\{{ EntityName }}DefinitionFactory;
 
 class {{ EntityName }}Filters extends Filters
 {

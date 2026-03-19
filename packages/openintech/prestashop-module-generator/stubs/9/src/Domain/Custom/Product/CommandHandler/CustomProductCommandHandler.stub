@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
 
 {{ if hasLang }}
 use PrestaShopBundle\Entity\Repository\LangRepository;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}Lang;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}Lang;
 {{ endif }}
-use {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }};
-use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotSaveCustomProductFieldException;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommandInterface;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }};
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\CannotSaveCustomProductFieldException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\CustomProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 {{ if hasShop }}
 use \Context;

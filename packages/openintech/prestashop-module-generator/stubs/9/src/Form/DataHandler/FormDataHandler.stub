@@ -1,15 +1,15 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Form\DataHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\DataHandler;
 
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataHandler\FormDataHandlerInterface;
 use PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface;
-use {{ AuthorName }}\{{ ModuleName }}\CommandBuilder\{{ EntityName }}CommandBuilderInterface;
+use {{ AuthorName }}\Module\{{ ModuleName }}\CommandBuilder\{{ EntityName }}CommandBuilderInterface;
 {{ if hasImage }}
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 {{ endif }}
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 
 class {{ EntityName }}FormDataHandler implements FormDataHandlerInterface
@@ -57,7 +57,7 @@ class {{ EntityName }}FormDataHandler implements FormDataHandlerInterface
      * @param int ${{ entityName }}Id
      * @param array $data
      * @return mixed
-     * @throws \{{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException
+     * @throws \{{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException
      */
     public function update(${{ entityName }}Id, array $data)
     {

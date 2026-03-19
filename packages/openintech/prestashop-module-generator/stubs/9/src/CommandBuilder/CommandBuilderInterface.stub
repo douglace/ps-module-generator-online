@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandBuilder;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandBuilder;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 interface {{ EntityName }}CommandBuilderInterface
 {

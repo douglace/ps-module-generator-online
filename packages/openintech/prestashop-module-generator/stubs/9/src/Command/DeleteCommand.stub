@@ -1,9 +1,9 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\{{ EntityName }}IdentifierCommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\{{ EntityName }}IdentifierCommandInterface;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 final class Delete{{ EntityName }}Command implements {{ EntityName }}IdentifierCommandInterface
 {

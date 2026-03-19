@@ -1,6 +1,6 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Adapter;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Adapter;
 
 use HelperList;
 use ImageManager;

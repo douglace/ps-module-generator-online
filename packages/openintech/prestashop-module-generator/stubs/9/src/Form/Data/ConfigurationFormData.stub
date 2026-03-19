@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Form\Data;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\Data;
 
 {{ if hasMultiShop }}
 use PrestaShop\PrestaShop\Core\Configuration\AbstractMultistoreConfiguration;
@@ -17,7 +17,7 @@ use PrestaShop\PrestaShop\Core\Configuration\DataConfigurationInterface;
 use PrestaShop\PrestaShop\Core\ConfigurationInterface;
 {{ if hasImageUploader }}
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 {{ endif }}
 
 class {{ ConfigurationFormDataName }}FormData {{ implements }} {{ InterfaceName }}

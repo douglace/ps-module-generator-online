@@ -1,6 +1,6 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
 interface {{ EntityName }}CommandInterface
 {

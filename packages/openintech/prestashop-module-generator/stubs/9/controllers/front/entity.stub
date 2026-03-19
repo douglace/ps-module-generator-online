@@ -1,7 +1,7 @@
 <?php
 
 
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
 
 class {{ moduleName }}{{ entityName }}ModuleFrontController extends ModuleFrontController {
 

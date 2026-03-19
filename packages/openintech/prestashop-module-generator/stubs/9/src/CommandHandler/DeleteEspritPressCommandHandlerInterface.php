@@ -1,8 +1,8 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
 
 interface Delete{{ EntityName }}CommandHandlerInterface
 {

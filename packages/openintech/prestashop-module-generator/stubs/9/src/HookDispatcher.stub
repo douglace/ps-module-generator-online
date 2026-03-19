@@ -1,14 +1,14 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }};
+namespace {{ AuthorName }}\Module\{{ ModuleName }};
 
-use {{ AuthorName }}\{{ ModuleName }}\Hook\AbstractHook;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\AbstractHook;
 {{ if hasCustomProduct }}
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionAfterUpdateProductFormHandler;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionGetProductPropertiesAfter;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductFormBuilderModifier;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\ActionProductGridDefinitionModifier;
-use {{ AuthorName }}\{{ ModuleName }}\Hook\FilterProductContent;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\ActionAfterUpdateProductFormHandler;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\ActionGetProductPropertiesAfter;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\ActionProductFormBuilderModifier;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\ActionProductGridDefinitionModifier;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Hook\FilterProductContent;
 {{ endif }}
 {{ useHooks }}
 use Module;

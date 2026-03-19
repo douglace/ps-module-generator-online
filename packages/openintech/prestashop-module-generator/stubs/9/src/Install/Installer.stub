@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Install;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Install;
 
 use Language;
 use Module;

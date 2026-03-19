@@ -1,12 +1,14 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandHandler;
 
 use Doctrine\ORM\EntityManagerInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotDelete{{ EntityName }}Exception;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\CannotDelete{{ EntityName }}Exception;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsCommandHandler;
 
+#[AsCommandHandler]
 final class Delete{{ EntityName }}CommandHandler implements Delete{{ EntityName }}CommandHandlerInterface
 {
     /**

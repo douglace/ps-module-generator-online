@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Form\Type;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\Type;
 
 {{ imports }}
 use Symfony\Component\Form\FormBuilderInterface;

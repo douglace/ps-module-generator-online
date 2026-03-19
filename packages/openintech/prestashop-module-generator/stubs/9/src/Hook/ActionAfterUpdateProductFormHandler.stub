@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Hook;
 
 use PrestaShop\PrestaShop\Core\Domain\Product\Exception\ProductConstraintException;
-use {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommand;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommand;
 use PrestaShop\PrestaShop\Core\Domain\Product\ValueObject\ProductId;
 use PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface;
 

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use PrestaShopBundle\Entity\Lang;
 
 /**
  * @ORM\Table()
- * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
+ * @ORM\Entity(repositoryClass="{{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
 class {{ ModuleName }}{{ EntityName }}Lang
 {
 
     /**
      * @ORM\Id
-     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}", inversedBy="{{ entityName }}Langs")
+     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\Module\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}", inversedBy="{{ entityName }}Langs")
      * @ORM\JoinColumn(name="id_{{ moduleName }}_{{ entityName }}", referencedColumnName="id_{{ moduleName }}_{{ entityName }}", nullable=false)
      */
     private {{ ModuleName }}{{ EntityName }} ${{ entityName }};

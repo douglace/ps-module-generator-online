@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Form\Type;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\Type;
 
 {{ imports }}
-use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;

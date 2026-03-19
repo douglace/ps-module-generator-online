@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\CommandHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotSaveCustomProductFieldException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\Command\CustomProductCommandInterface;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\CannotSaveCustomProductFieldException;
 
 interface CustomProductCommandHandlerInterface
 {

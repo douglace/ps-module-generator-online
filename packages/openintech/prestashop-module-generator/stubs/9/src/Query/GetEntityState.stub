@@ -1,9 +1,9 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Query;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Query;
 
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 class Get{{ EntityName }}State
 {

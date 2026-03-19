@@ -1,27 +1,25 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Controller;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Controller;
 
 use PrestaShopBundle\Component\CsvResponse;
-use PrestaShopBundle\Security\Annotation\AdminSecurity;
+use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Service\Grid\ResponseBuilder;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 {{ if hasConfigueImage }}
-use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 {{ endif }}
 
 {{ entityImports }}
 
-class {{ ControllerName }} extends FrameworkBundleAdminController
+class {{ ControllerName }} extends PrestaShopAdminController
 {
     {{ if isNotEntity }}
-    /**
-     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function indexAction(Request $request)
     {
         return "Hello world";
@@ -29,9 +27,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
     {{ endif }}
 
     {{ if isConfigurationController }}
-    /**
-     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function indexAction(Request $request)
     {
         $configFormDataHandler = $this->get('{{ moduleName }}.form.{{ controllerNameLower }}_form_data_handler');
@@ -60,9 +56,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
     {{ endif }}
 
     {{ if isEntity }}
-    /**
-     * @AdminSecurity("is_granted('read', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function indexAction(Request $request, {{ EntityName }}Filters $filters)
     {
         $gridFactory = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.grid_factory');
@@ -107,9 +101,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         ];
     }
 
-    /**
-     * @AdminSecurity("is_granted('create', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function createAction(Request $request)
     {
         $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
@@ -133,9 +125,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         ]);
     }
 
-    /**
-     * @AdminSecurity("is_granted('update', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function editAction(${{ entityName }}Id, Request $request)
     {
         $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
@@ -167,9 +157,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
      * @throws CannotDeleteImage{{ EntityName }}Exception
      * @throws InvalidBulkId{{ EntityName }}Exception
      */
-    /**
-     * @AdminSecurity("is_granted('delete', request.get('_legacy_controller'))")
-     */
+    #[IsGranted('ROLE_MOD_MODULE')]
     public function deleteBulkAction(Request $request)
     {
         ${{ entityNamePlural }}ToDelete = $request->request->get('{{ moduleNameLower }}_{{ entityNameLower }}_{{ entityNameLower }}_id');

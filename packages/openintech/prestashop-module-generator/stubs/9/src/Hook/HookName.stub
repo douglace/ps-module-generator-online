@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Hook;
 
 final class {{ HookName }} extends AbstractHook
 {

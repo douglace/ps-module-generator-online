@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Hook;
 
-use {{ AuthorName }}\{{ ModuleName }}\Form\Modifier\ProductFormModifier;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Form\Modifier\ProductFormModifier;
 use PrestaShop\PrestaShop\Core\Domain\Product\ValueObject\ProductId;
 
 final class ActionProductFormBuilderModifier extends AbstractHook

@@ -1,10 +1,10 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\InvalidBulkId{{ EntityName }}Exception;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\InvalidBulkId{{ EntityName }}Exception;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 abstract class AbstractBulk{{ EntityName }}Command
 {

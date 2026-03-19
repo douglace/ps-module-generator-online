@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
 /**
  * @ORM\Table()
- * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository")
+ * @ORM\Entity(repositoryClass="{{ AuthorName }}\Module\{{ ModuleName }}\Repository\CustomProductRepository")
  * @ORM\HasLifecycleCallbacks()
  */
 class CustomProduct{{ ModuleName }}Lang
 {
     /**
      * @ORM\Id
-     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}", inversedBy="customProductLangs")
+     * @ORM\ManyToOne(targetEntity="{{ AuthorName }}\Module\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}", inversedBy="customProductLangs")
      * @ORM\JoinColumn(name="id_custom_product", referencedColumnName="id", nullable=false)
      */
     private $customProduct;

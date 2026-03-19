@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Entity;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * @ORM\Table()
- * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
+ * @ORM\Entity(repositoryClass="{{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository")
  */
 class {{ ModuleName }}{{ EntityName }}
 {

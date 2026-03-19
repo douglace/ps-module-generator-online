@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Exception;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Exception;
 
 class InvalidBulkId{{ EntityName }}Exception extends \Exception
 {

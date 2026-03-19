@@ -1,11 +1,11 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandBuilder;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandBuilder;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Command\{{ EntityName }}CommandInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\{{ EntityName }}CommandInterface;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 class {{ EntityName }}CommandBuilder implements {{ EntityName }}CommandBuilderInterface
 {

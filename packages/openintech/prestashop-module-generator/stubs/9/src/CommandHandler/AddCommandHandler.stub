@@ -2,20 +2,22 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
+use {{ AuthorName }}\Module\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }};
 use Doctrine\ORM\EntityManagerInterface;
-use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
 {{ if useLang }}
 use PrestaShopBundle\Entity\Repository\LangRepository;
 {{ endif }}
-use {{ AuthorName }}\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}Lang;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Entity\{{ ModuleName }}{{ EntityName }}Lang;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\CannotAdd{{ EntityName }}Exception;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsCommandHandler;
 
+#[AsCommandHandler]
 final class Add{{ EntityName }}CommandHandler implements Add{{ EntityName }}CommandHandlerInterface
 {
 

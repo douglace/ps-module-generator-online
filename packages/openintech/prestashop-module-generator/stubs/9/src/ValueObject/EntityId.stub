@@ -1,8 +1,8 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\ValueObject;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject;
 
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
 
 final class {{ EntityName }}Id
 {

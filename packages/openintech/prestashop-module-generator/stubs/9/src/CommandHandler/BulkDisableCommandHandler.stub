@@ -1,13 +1,15 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandHandler;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
-use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDisable{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\BulkDisable{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsCommandHandler;
 
+#[AsCommandHandler]
 final class BulkDisable{{ EntityName }}CommandHandler implements BulkDisable{{ EntityName }}CommandHandlerInterface
 {
 

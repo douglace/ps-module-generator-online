@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Hook;
 
-use {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository;
-use {{ AuthorName }}\{{ ModuleName }}\Uploader\CustomImageUploader;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\CustomProductRepository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 
 final class ActionGetProductPropertiesAfter extends AbstractHook
 {

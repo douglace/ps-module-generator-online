@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Command;
 
 final class Edit{{ EntityName }}Command extends Abstract{{ EntityName }}Command implements {{ EntityName }}IdentifierCommandInterface
 {

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 {{ if hasHooks }}
-use {{ AuthorName }}\{{ ModuleName }}\HookDispatcher;
+use {{ AuthorName }}\Module\{{ ModuleName }}\HookDispatcher;
 {{ endif }}
 
-use {{ AuthorName }}\{{ ModuleName }}\Install\Installer;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Install\Installer;
 use PrestaShop\PrestaShop\Adapter\SymfonyContainer;
 
 if (!defined('_PS_VERSION_')) {

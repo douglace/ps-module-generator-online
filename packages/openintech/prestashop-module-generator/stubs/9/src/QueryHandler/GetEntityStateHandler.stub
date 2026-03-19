@@ -1,11 +1,13 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\QueryHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\QueryHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
-use {{ AuthorName }}\{{ ModuleName }}\Query\Get{{ EntityName }}State;
-use {{ AuthorName }}\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Exception\Invalid{{ EntityName }}IdException;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Query\Get{{ EntityName }}State;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsQueryHandler;
 
+#[AsQueryHandler]
 class Get{{ EntityName }}StateHandler implements Get{{ EntityName }}StateHandlerInterface
 {
     /**

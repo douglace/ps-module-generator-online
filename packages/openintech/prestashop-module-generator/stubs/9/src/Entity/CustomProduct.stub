@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Entity;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 
 /**
  * @ORM\Table()
- * @ORM\Entity(repositoryClass="{{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository")
+ * @ORM\Entity(repositoryClass="{{ AuthorName }}\Module\{{ ModuleName }}\Repository\CustomProductRepository")
  * @ORM\HasLifecycleCallbacks()
  */
 class CustomProduct{{ ModuleName }}
@@ -31,7 +31,7 @@ class CustomProduct{{ ModuleName }}
 
     {{ if hasLang }}
     /**
-     * @ORM\OneToMany(targetEntity="{{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}Lang", cascade={"persist", "remove"}, mappedBy="customProduct")
+     * @ORM\OneToMany(targetEntity="{{ AuthorName }}\Module\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}Lang", cascade={"persist", "remove"}, mappedBy="customProduct")
      */
     private $customProductLangs;
     {{ endif }}

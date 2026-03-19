@@ -1,9 +1,9 @@
 <?php
 
-namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\CommandHandler;
 
-use {{ AuthorName }}\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
-use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
 
 interface Add{{ EntityName }}CommandHandlerInterface
 {

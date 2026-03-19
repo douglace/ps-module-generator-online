@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ AuthorName }}\{{ ModuleName }}\Domain\Custom\Product\Command;
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Domain\Custom\Product\Command;
 
 use PrestaShop\PrestaShop\Core\Domain\Product\ValueObject\ProductId;
 

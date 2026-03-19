@@ -4,10 +4,10 @@ services:
 
   {{ if hasCustomProduct }}
   {{ authorName }}.product.repository.{{ moduleName }}_product_custom:
-    class: {{ AuthorName }}\{{ ModuleName }}\Repository\CustomProductRepository
+    class: {{ AuthorName }}\Module\{{ ModuleName }}\Repository\CustomProductRepository
     public: true
     factory: [ '@doctrine.orm.default_entity_manager', getRepository ]
     arguments:
-      - {{ AuthorName }}\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}
+      - {{ AuthorName }}\Module\{{ ModuleName }}\Entity\CustomProduct{{ ModuleName }}
   {{ endif }}
 
