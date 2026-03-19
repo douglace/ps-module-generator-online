@@ -1,0 +1,24 @@
+#!/bin/sh
+# PHP-FPM Health Check Script
+# Checks if PHP-FPM is responding via FastCGI
+
+set -e
+
+FCGI_CONNECT="${FCGI_CONNECT:-localhost:9000}"
+FCGI_STATUS_PATH="${FCGI_STATUS_PATH:-/ping}"
+
+# Use cgi-fcgi if available, otherwise try curl
+if command -v cgi-fcgi > /dev/null 2>&1; then
+    SCRIPT_NAME="$FCGI_STATUS_PATH" \
+    SCRIPT_FILENAME="$FCGI_STATUS_PATH" \
+    REQUEST_METHOD=GET \
+    cgi-fcgi -bind -connect "$FCGI_CONNECT" 2>/dev/null | grep -q "pong"
+elif command -v curl > /dev/null 2>&1; then
+    # Fallback: just check if the port is open
+    curl -sf "http://127.0.0.1:9000" > /dev/null 2>&1 || nc -z localhost 9000
+else
+    # Last resort: check if process is running
+    pgrep -x php-fpm > /dev/null
+fi
+
+exit $?

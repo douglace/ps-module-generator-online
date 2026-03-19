@@ -14,6 +14,20 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    server: {
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: 'ps-generator.local',
+            protocol: 'wss',
+            clientPort: 443,
+            path: '/__vite_hmr',
+        },
+        watch: {
+            usePolling: true,
+        },
+    },
     esbuild: {
         jsx: 'automatic',
     },

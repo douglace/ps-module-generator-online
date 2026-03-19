@@ -1,0 +1,76 @@
+# =============================================================================
+# PS Module Generator Docker Ignore
+# =============================================================================
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE & Editors
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker compose files (not needed in image)
+docker-compose*.yml
+
+# Dependencies (installed during build)
+node_modules
+vendor
+
+# Environment files (secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Cache & compiled files
+bootstrap/cache/*
+!bootstrap/cache/.gitkeep
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+
+# Testing
+.phpunit.cache
+.phpunit.result.cache
+coverage
+tests/coverage
+
+# Build artifacts
+public/build
+public/hot
+public/storage
+
+# Documentation
+*.md
+!README.md
+docs
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+
+# Misc
+*.sql
+*.sqlite
+*.sqlite-journal
+Thumbs.db
+
+# Generated modules (can be large)
+storage/modules/*
+!storage/modules/.gitkeep
+
+# Firebase
+firebase-debug.log
