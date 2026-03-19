@@ -43,6 +43,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
     const { addConfig, updateConfig, configExists, getAllConfigs } =
         useModuleConfigStore()
 
+    const prestashopVersion = form.watch("prestashopVersion")
     const entities = form.watch("entities")
     const adminControllers = form.watch("adminControllers")
     const frontControllers = form.watch("frontControllers")
@@ -268,6 +269,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                         entities={entities}
                         setValue={form.setValue}
                         getValues={form.getValues}
+                        prestashopVersion={prestashopVersion}
                     />
                 )
             case "controllers":

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Control, UseFormSetValue, UseFormGetValues } from 'react-hook-form';
 import { v4 as uuidv4 } from 'uuid';
-import { Entity, ModuleFormValues } from '../schema';
+import { Entity, ModuleFormValues, PrestashopVersion } from '../schema';
 import { ItemList } from '../shared/item-list';
 import { EmptyState } from '../shared/empty-state';
 import { EntityDetail } from './entity-detail';
@@ -12,6 +12,7 @@ interface EntitiesPanelProps {
     entities: Entity[];
     setValue: UseFormSetValue<ModuleFormValues>;
     getValues?: UseFormGetValues<ModuleFormValues>;
+    prestashopVersion: PrestashopVersion;
 }
 
 export function EntitiesPanel({
@@ -19,6 +20,7 @@ export function EntitiesPanel({
     entities,
     setValue,
     getValues,
+    prestashopVersion,
 }: EntitiesPanelProps) {
     const [selectedEntityId, setSelectedEntityId] = useState<string | null>(
         null,
@@ -135,6 +137,7 @@ export function EntitiesPanel({
                         entity={selectedEntity}
                         setValue={setValue}
                         onDelete={() => removeEntity(selectedIndex)}
+                        prestashopVersion={prestashopVersion}
                     />
                 ) : (
                     <div className="flex h-full items-center justify-center p-6">

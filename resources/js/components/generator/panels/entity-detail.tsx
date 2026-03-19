@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Control, UseFormSetValue, useFieldArray } from 'react-hook-form';
 import { v4 as uuidv4 } from 'uuid';
-import { Entity, EntityField, ModuleFormValues, fieldTypes } from '../schema';
+import { Entity, EntityField, ModuleFormValues, PrestashopVersion, fieldTypes } from '../schema';
 import {
     FormControl,
     FormField,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { FieldRow } from '../shared/field-row';
 import { FieldEditor, FieldEditorField } from '../shared/field-editor';
@@ -24,6 +25,7 @@ interface EntityDetailProps {
     entity: Entity;
     setValue: UseFormSetValue<ModuleFormValues>;
     onDelete: () => void;
+    prestashopVersion: PrestashopVersion;
 }
 
 export function EntityDetail({
@@ -32,6 +34,7 @@ export function EntityDetail({
     entity,
     setValue,
     onDelete,
+    prestashopVersion,
 }: EntityDetailProps) {
     const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
 
@@ -165,6 +168,116 @@ export function EntityDetail({
                     />
                 ))}
             </div>
+
+            {/* API Platform section (PS 9 only) */}
+            {prestashopVersion === '9' && (
+                <div className="mb-6 border-t border-zinc-800 pt-6">
+                    <h4 className="mb-4 text-sm font-medium text-zinc-300">
+                        API Platform (PS 9)
+                    </h4>
+                    <div className="space-y-4">
+                        <FormField
+                            control={control}
+                            name={`entities.${entityIndex}.exposeApi`}
+                            render={({ field }) => (
+                                <FormItem className="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900/50 p-4">
+                                    <div className="space-y-0.5">
+                                        <FormLabel className="text-sm text-zinc-300">
+                                            Exposer via API Platform
+                                        </FormLabel>
+                                        <p className="text-xs text-zinc-500">
+                                            Génère des endpoints REST CRUD pour cette entité
+                                        </p>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                            checked={field.value || false}
+                                            onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                </FormItem>
+                            )}
+                        />
+
+                        {entity.exposeApi && (
+                            <div className="flex flex-wrap gap-x-6 gap-y-3 pl-4">
+                                <FormField
+                                    control={control}
+                                    name={`entities.${entityIndex}.apiGet`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 space-y-0">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value ?? true}
+                                                    onCheckedChange={field.onChange}
+                                                    className="h-3.5 w-3.5 border-zinc-600 data-[state=checked]:border-violet-500 data-[state=checked]:bg-violet-500"
+                                                />
+                                            </FormControl>
+                                            <FormLabel className="cursor-pointer text-sm text-zinc-400">
+                                                GET
+                                            </FormLabel>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={control}
+                                    name={`entities.${entityIndex}.apiCreate`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 space-y-0">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value ?? true}
+                                                    onCheckedChange={field.onChange}
+                                                    className="h-3.5 w-3.5 border-zinc-600 data-[state=checked]:border-violet-500 data-[state=checked]:bg-violet-500"
+                                                />
+                                            </FormControl>
+                                            <FormLabel className="cursor-pointer text-sm text-zinc-400">
+                                                POST
+                                            </FormLabel>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={control}
+                                    name={`entities.${entityIndex}.apiUpdate`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 space-y-0">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value ?? true}
+                                                    onCheckedChange={field.onChange}
+                                                    className="h-3.5 w-3.5 border-zinc-600 data-[state=checked]:border-violet-500 data-[state=checked]:bg-violet-500"
+                                                />
+                                            </FormControl>
+                                            <FormLabel className="cursor-pointer text-sm text-zinc-400">
+                                                PATCH
+                                            </FormLabel>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={control}
+                                    name={`entities.${entityIndex}.apiDelete`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 space-y-0">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value ?? true}
+                                                    onCheckedChange={field.onChange}
+                                                    className="h-3.5 w-3.5 border-zinc-600 data-[state=checked]:border-violet-500 data-[state=checked]:bg-violet-500"
+                                                />
+                                            </FormControl>
+                                            <FormLabel className="cursor-pointer text-sm text-zinc-400">
+                                                DELETE
+                                            </FormLabel>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {/* Fields section */}
             <div className="border-t border-zinc-800 pt-6">

@@ -9,6 +9,14 @@ import {
     FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Box } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -79,6 +87,80 @@ export function ModulePanel({ control }: ModulePanelProps) {
                             </FormControl>
                             <FormDescription className="text-zinc-500">
                                 Affiché dans les informations du module
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={control}
+                    name="displayName"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel className="text-zinc-300">
+                                Nom d'affichage
+                            </FormLabel>
+                            <FormControl>
+                                <Input
+                                    placeholder="Mon Super Module"
+                                    {...field}
+                                    className="border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                />
+                            </FormControl>
+                            <FormDescription className="text-zinc-500">
+                                Le nom affiché dans le back-office PrestaShop
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={control}
+                    name="prestashopVersion"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel className="text-zinc-300">
+                                Version PrestaShop
+                            </FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                    <SelectTrigger className="border-zinc-700 bg-zinc-900/50 text-zinc-200">
+                                        <SelectValue placeholder="Sélectionner la version" />
+                                    </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="border-zinc-700 bg-zinc-900">
+                                    <SelectItem value="8">PrestaShop 8.x</SelectItem>
+                                    <SelectItem value="9">PrestaShop 9.x</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormDescription className="text-zinc-500">
+                                PS 9 : Symfony 6.4, PHP 8 attributes, API Platform
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel className="text-zinc-300">
+                                Description
+                            </FormLabel>
+                            <FormControl>
+                                <Textarea
+                                    placeholder="Ce module permet de..."
+                                    rows={3}
+                                    {...field}
+                                    className="resize-none border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                />
+                            </FormControl>
+                            <FormDescription className="text-zinc-500">
+                                Description affichée dans le gestionnaire de modules
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
