@@ -26,7 +26,15 @@ class ModuleConfig
         $this->moduleName = strtolower($data['moduleName']);
         $this->data['moduleName'] = $this->moduleName;
         $this->authorName = $data['authorName'] ?? config('prestashop-generator.default_author', 'Dilios');
-        $this->version = $data['version'] ?? config('prestashop-generator.default_version', '1.7.7.8_9');
+        $this->version = $data['prestashopVersion'] ?? config('prestashop-generator.default_version', '9');
+
+        // Strip API fields when not PS 9
+        if ($this->version !== '9') {
+            $this->data['entities'] = array_map(function ($entity) {
+                unset($entity['exposeApi'], $entity['apiGet'], $entity['apiCreate'], $entity['apiUpdate'], $entity['apiDelete']);
+                return $entity;
+            }, $this->data['entities'] ?? []);
+        }
 
         $outputPath = $config['output_path'] ?? config('prestashop-generator.output_path', storage_path('prestashop-modules'));
         $this->modulePath = $outputPath.'/'.$this->moduleName;
@@ -136,6 +144,9 @@ class ModuleConfig
             // B3: Module name must be lowercase, start with a letter
             'moduleName' => 'required|string|min:3|regex:/^[a-z][a-z0-9_]*$/',
             'authorName' => 'required|string|min:1',
+            'displayName' => 'required|string|min:3|max:255',
+            'description' => 'required|string|min:10|max:1000',
+            'prestashopVersion' => 'required|string|in:8,9',
             'entities' => 'present|array',
             'entities.*.id' => 'required|string',
             // B2: Entity names must be PascalCase
@@ -144,6 +155,11 @@ class ModuleConfig
             'entities.*.isMultistore' => 'boolean',
             'entities.*.hasMainImage' => 'boolean',
             'entities.*.hasSortPosition' => 'boolean',
+            'entities.*.exposeApi' => ['sometimes', 'boolean'],
+            'entities.*.apiGet' => ['required_if:entities.*.exposeApi,true', 'boolean'],
+            'entities.*.apiCreate' => ['required_if:entities.*.exposeApi,true', 'boolean'],
+            'entities.*.apiUpdate' => ['required_if:entities.*.exposeApi,true', 'boolean'],
+            'entities.*.apiDelete' => ['required_if:entities.*.exposeApi,true', 'boolean'],
             'entities.*.fields' => 'array',
             'entities.*.fields.*.id' => 'required|string',
             // B1: Field names must be valid PHP identifiers
@@ -303,6 +319,31 @@ class ModuleConfig
         return ! empty($this->getFeatures());
     }
 
+    public function hasApiEntities(): bool
+    {
+        if ($this->version !== '9') {
+            return false;
+        }
+
+        foreach ($this->getEntities() as $entity) {
+            if (!empty($entity['exposeApi'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function getDisplayName(): string
+    {
+        return $this->data['displayName'] ?? Str::ucfirst($this->getModuleName());
+    }
+
+    public function getDescription(): string
+    {
+        return $this->data['description'] ?? 'Description du module '.$this->getModuleName();
+    }
+
     public function toArray(): array
     {
         return [
@@ -313,6 +354,8 @@ class ModuleConfig
             'authorName' => Str::lower($this->getAuthorName()),
             'AuthorName' => Str::ucfirst($this->getAuthorName()),
             'authorNameCamelCase' => Str::camel($this->getAuthorName()),
+            'displayName' => $this->data['displayName'] ?? Str::ucfirst($this->getModuleName()),
+            'description' => $this->data['description'] ?? 'Description du module '.$this->getModuleName(),
         ];
     }
 

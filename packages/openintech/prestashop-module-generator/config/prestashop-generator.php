@@ -5,7 +5,7 @@ return [
 
     'stubs_path' => null, // null = use package stubs
 
-    'default_version' => '1.7.7.8_9',
+    'default_version' => '9',
 
     'default_author' => 'Douglace',
 
@@ -14,7 +14,8 @@ return [
     'temp_path' => storage_path('temp'),
 
     'scaffolds' => [
-        '1.7.7.8_9' => \OpenInTech\PrestashopModuleGenerator\Scaffold\V1778_9\Main::class,
+        '8' => \OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Main::class,
+        '9' => \OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Main::class,
     ],
 
     'routes' => [
