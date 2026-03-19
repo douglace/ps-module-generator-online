@@ -1,5 +1,5 @@
 import { type UseFormReturn } from "react-hook-form"
-import { Box, Loader2, PanelRightClose, PanelRightOpen, Save, Zap } from "lucide-react"
+import { Box, Download, Loader2, PanelRightClose, PanelRightOpen, Save, Upload, Zap } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +13,8 @@ interface GeneratorHeaderProps {
     form: UseFormReturn<ModuleFormValues>
     onSave: () => void
     onGenerate: () => void
+    onExport: () => void
+    onImport: () => void
     loading: boolean
     onTogglePreview?: () => void
     previewOpen?: boolean
@@ -22,6 +24,8 @@ export function GeneratorHeader({
     form,
     onSave,
     onGenerate,
+    onExport,
+    onImport,
     loading,
     onTogglePreview,
     previewOpen,
@@ -69,6 +73,36 @@ export function GeneratorHeader({
                         <TooltipContent>Structure du module</TooltipContent>
                     </Tooltip>
                 )}
+
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={onImport}
+                            className="text-zinc-400 hover:text-zinc-200"
+                        >
+                            <Upload className="h-4 w-4" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">Importer config</TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={onExport}
+                            className="text-zinc-400 hover:text-zinc-200"
+                        >
+                            <Download className="h-4 w-4" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">Exporter config</TooltipContent>
+                </Tooltip>
 
                 <Tooltip>
                     <TooltipTrigger asChild>

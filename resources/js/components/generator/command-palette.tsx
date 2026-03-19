@@ -1,6 +1,7 @@
 import {
     Box,
     Database,
+    Download,
     LayoutDashboard,
     Anchor,
     Puzzle,
@@ -9,6 +10,7 @@ import {
     Play,
     Save,
     FileText,
+    Upload,
 } from "lucide-react";
 
 import type { ModuleFormValues } from "@/components/generator/schema";
@@ -146,6 +148,24 @@ export function CommandPalette({
                     >
                         <FileText className="h-4 w-4" />
                         <span>Charger un template</span>
+                    </CommandItem>
+                    <CommandItem
+                        onSelect={() => {
+                            onAction("export");
+                            onOpenChange(false);
+                        }}
+                    >
+                        <Download className="h-4 w-4" />
+                        <span>Exporter config</span>
+                    </CommandItem>
+                    <CommandItem
+                        onSelect={() => {
+                            onAction("import");
+                            onOpenChange(false);
+                        }}
+                    >
+                        <Upload className="h-4 w-4" />
+                        <span>Importer config</span>
                     </CommandItem>
                 </CommandGroup>
 

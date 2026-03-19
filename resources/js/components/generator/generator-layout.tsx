@@ -19,6 +19,7 @@ import { FeaturesPanel } from "@/components/generator/panels/features-panel"
 import { CommandPalette } from "@/components/generator/command-palette"
 import { TemplateBrowser } from "@/components/generator/templates/components/template-browser"
 import { SummaryPanel } from "@/components/generator/summary-panel"
+import { ImportConfigDialog } from "@/components/generator/import-config-dialog"
 import { useKeyboardShortcuts } from "@/components/generator/hooks/use-keyboard-shortcuts"
 import { useModuleConfigStore } from "@/store/module-config-store"
 
@@ -39,6 +40,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
     const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
     const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
     const [summaryOpen, setSummaryOpen] = useState(false)
+    const [importDialogOpen, setImportDialogOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [previewOpen, setPreviewOpen] = useState(() => {
         if (typeof window === "undefined") return true
@@ -145,6 +147,25 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
         }
     }, [form, addConfig])
 
+    const handleExport = useCallback(() => {
+        const data = form.getValues()
+        const json = JSON.stringify(data, null, 2)
+        const blob = new Blob([json], { type: "application/json" })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.href = url
+        link.download = `${data.moduleName || "module"}-config.json`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        URL.revokeObjectURL(url)
+        toast.success("Configuration exportée")
+    }, [form])
+
+    const handleImport = useCallback(() => {
+        setImportDialogOpen(true)
+    }, [])
+
     const handleCommandAction = useCallback(
         (action: string) => {
             switch (action) {
@@ -153,6 +174,12 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     break
                 case "save":
                     handleSave()
+                    break
+                case "export":
+                    handleExport()
+                    break
+                case "import":
+                    handleImport()
                     break
                 case "templates":
                     setTemplatePickerOpen(true)
@@ -235,7 +262,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     break
             }
         },
-        [form, handleGenerate, handleSave],
+        [form, handleGenerate, handleSave, handleExport, handleImport],
     )
 
     const handleLoadConfig = useCallback(
@@ -331,6 +358,8 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     form={form}
                     onSave={handleSave}
                     onGenerate={handleGenerate}
+                    onExport={handleExport}
+                    onImport={handleImport}
                     loading={loading}
                     onTogglePreview={togglePreview}
                     previewOpen={previewOpen}
@@ -397,6 +426,12 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                         setSummaryOpen(false)
                     }}
                     loading={loading}
+                />
+
+                <ImportConfigDialog
+                    open={importDialogOpen}
+                    onOpenChange={setImportDialogOpen}
+                    form={form}
                 />
             </div>
         </TooltipProvider>
