@@ -17,7 +17,7 @@ import { TablesPanel } from "@/components/generator/panels/tables-panel"
 import { HooksPanel } from "@/components/generator/panels/hooks-panel"
 import { FeaturesPanel } from "@/components/generator/panels/features-panel"
 import { CommandPalette } from "@/components/generator/command-palette"
-import { TemplatePicker } from "@/components/generator/template-picker"
+import { TemplateBrowser } from "@/components/generator/templates/components/template-browser"
 import { SummaryPanel } from "@/components/generator/summary-panel"
 import { useKeyboardShortcuts } from "@/components/generator/hooks/use-keyboard-shortcuts"
 import { useModuleConfigStore } from "@/store/module-config-store"
@@ -381,7 +381,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     onLoadConfig={handleLoadConfig}
                 />
 
-                <TemplatePicker
+                <TemplateBrowser
                     open={templatePickerOpen}
                     onOpenChange={setTemplatePickerOpen}
                     onSelect={handleTemplateSelect}
