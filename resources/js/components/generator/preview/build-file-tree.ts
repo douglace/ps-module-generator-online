@@ -52,18 +52,41 @@ function buildFlatFileList(formValues: ModuleFormValues, version: PrestashopVers
 
     if (!moduleName) return files
 
-    // --- Always present ---
+    // --- Always present (minimal) ---
     files.push({ path: `${moduleName}.php` })
     files.push({ path: "composer.json" })
     files.push({ path: "README.md" })
-    files.push({ path: "config/common.yml" })
-    files.push({ path: "config/routes.yml" })
-    files.push({ path: "config/admin/services.yml" })
-    files.push({ path: "config/front/services.yml" })
-    files.push({ path: "src/Install/Installer.php" })
-    files.push({ path: "src/Install/Database.php" })
-    files.push({ path: "views/assets/css/app.css" })
-    files.push({ path: "views/assets/js/app.js" })
+
+    // --- Conditional infrastructure ---
+    const hasEntities = formValues.entities.some((e) => e.name)
+    const hasTables = formValues.tables.some((t) => t.name)
+    const hasAdminControllers = formValues.adminControllers.some((c) => c.name)
+    const hasFrontControllers = formValues.frontControllers.some((c) => c.name)
+    const hasHooksConfigured = formValues.hooks.some((h) => h.name)
+    const hasFeaturesConfigured = formValues.features.some((f) => f.name)
+
+    const needsConfig = hasEntities || hasAdminControllers || hasFrontControllers || hasHooksConfigured || hasFeaturesConfigured
+    const needsDatabase = hasEntities || hasTables
+    const needsAssets = hasEntities || hasAdminControllers || hasFrontControllers || hasHooksConfigured
+
+    if (needsConfig) {
+        files.push({ path: "config/common.yml" })
+        files.push({ path: "config/routes.yml" })
+    }
+    if (hasAdminControllers || hasEntities || hasFeaturesConfigured) {
+        files.push({ path: "config/admin/services.yml" })
+    }
+    if (hasFrontControllers) {
+        files.push({ path: "config/front/services.yml" })
+    }
+    if (needsDatabase) {
+        files.push({ path: "src/Install/Installer.php" })
+        files.push({ path: "src/Install/Database.php" })
+    }
+    if (needsAssets) {
+        files.push({ path: "views/assets/css/app.css" })
+        files.push({ path: "views/assets/js/app.js" })
+    }
 
     // --- Per entity ---
     for (const entity of formValues.entities) {
