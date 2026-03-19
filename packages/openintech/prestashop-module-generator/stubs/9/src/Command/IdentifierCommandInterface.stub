@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Command;
+
+use {{ AuthorName }}\{{ ModuleName }}\ValueObject\{{ EntityName }}Id;
+
+interface {{ EntityName }}IdentifierCommandInterface
+{
+    public function get{{ EntityName }}Id(): {{ EntityName }}Id;
+}

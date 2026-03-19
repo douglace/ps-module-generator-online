@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+
+use {{ AuthorName }}\{{ ModuleName }}\Command\Update{{ EntityName }}PositionCommand;
+
+interface Update{{ EntityName }}PositionCommandHandlerInterface
+{
+    public function handle(Update{{ EntityName }}PositionCommand $command);
+}

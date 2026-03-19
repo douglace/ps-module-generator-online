@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+
+use {{ AuthorName }}\{{ ModuleName }}\Command\BulkDelete{{ EntityName }}Command;
+
+interface BulkDelete{{ EntityName }}CommandHandlerInterface
+{
+    /**
+     * @param BulkDelete{{ EntityName }}Command $command
+     */
+    public function handle(BulkDelete{{ EntityName }}Command $command);
+}

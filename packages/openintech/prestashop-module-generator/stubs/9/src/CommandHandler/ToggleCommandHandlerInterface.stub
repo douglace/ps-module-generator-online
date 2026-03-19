@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ AuthorName }}\{{ ModuleName }}\CommandHandler;
+
+use {{ AuthorName }}\{{ ModuleName }}\Command\Toggle{{ EntityName }}Command;
+
+interface Toggle{{ EntityName }}CommandHandlerInterface
+{
+    public function handle(Toggle{{ EntityName }}Command $command);
+}

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\ApiPlatform\Resources;
+
+use ApiPlatform\Metadata\ApiResource;
+{{ if apiGet }}
+use PrestaShopBundle\ApiPlatform\Metadata\CQRSGet;
+{{ endif }}
+{{ if apiCreate }}
+use PrestaShopBundle\ApiPlatform\Metadata\CQRSCreate;
+{{ endif }}
+{{ if apiUpdate }}
+use PrestaShopBundle\ApiPlatform\Metadata\CQRSPartialUpdate;
+{{ endif }}
+{{ if apiDelete }}
+use PrestaShopBundle\ApiPlatform\Metadata\CQRSDelete;
+{{ endif }}
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Add{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Edit{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Command\Delete{{ EntityName }}Command;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Query\Get{{ EntityName }}ForEditing;
+
+#[ApiResource(
+    operations: [
+{{ if apiGet }}
+        new CQRSGet(
+            uriTemplate: '/{{ moduleName }}/{{ entity_name }}/{{{ entityName }}Id}',
+            CQRSQuery: Get{{ EntityName }}ForEditing::class,
+            scopes: ['{{ moduleName }}_{{ entity_name }}_read']
+        ),
+{{ endif }}
+{{ if apiCreate }}
+        new CQRSCreate(
+            uriTemplate: '/{{ moduleName }}/{{ entity_name }}',
+            CQRSCommand: Add{{ EntityName }}Command::class,
+            scopes: ['{{ moduleName }}_{{ entity_name }}_write']
+        ),
+{{ endif }}
+{{ if apiUpdate }}
+        new CQRSPartialUpdate(
+            uriTemplate: '/{{ moduleName }}/{{ entity_name }}/{{{ entityName }}Id}',
+            CQRSCommand: Edit{{ EntityName }}Command::class,
+            scopes: ['{{ moduleName }}_{{ entity_name }}_write']
+        ),
+{{ endif }}
+{{ if apiDelete }}
+        new CQRSDelete(
+            uriTemplate: '/{{ moduleName }}/{{ entity_name }}/{{{ entityName }}Id}',
+            CQRSCommand: Delete{{ EntityName }}Command::class,
+            scopes: ['{{ moduleName }}_{{ entity_name }}_write']
+        ),
+{{ endif }}
+    ],
+)]
+class {{ EntityName }}
+{
+}

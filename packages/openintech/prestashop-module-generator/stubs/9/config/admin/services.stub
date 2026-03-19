@@ -1,0 +1,17 @@
+imports:
+  - { resource: ../common.yml }
+  {{ entities }}
+
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: true
+
+  {{ AuthorName }}\Module\{{ ModuleName }}\:
+    resource: '../../src/'
+    exclude: '../../src/{Entity}'
+
+  {{ configServiceControllers }}
+
+  {{ customProductServices }}

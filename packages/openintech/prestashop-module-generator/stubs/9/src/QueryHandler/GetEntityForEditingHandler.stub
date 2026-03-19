@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\QueryHandler;
+
+use {{ AuthorName }}\Module\{{ ModuleName }}\Query\Get{{ EntityName }}ForEditing;
+use {{ AuthorName }}\Module\{{ ModuleName }}\Repository\{{ EntityName }}Repository;
+use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsQueryHandler;
+
+#[AsQueryHandler]
+class Get{{ EntityName }}ForEditingHandler
+{
+    public function __construct(
+        private readonly {{ EntityName }}Repository $repository,
+    ) {
+    }
+
+    public function handle(Get{{ EntityName }}ForEditing $query): array
+    {
+        return $this->repository->findOneById($query->get{{ EntityName }}Id());
+    }
+}

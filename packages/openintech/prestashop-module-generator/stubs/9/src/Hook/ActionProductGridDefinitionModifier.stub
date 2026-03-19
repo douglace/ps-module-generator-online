@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Hook;
+
+use PrestaShop\PrestaShop\Core\Grid\Column\ColumnCollection;
+use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\DataColumn;
+use PrestaShop\PrestaShop\Core\Grid\Definition\GridDefinitionInterface;
+use PrestaShop\PrestaShop\Core\Grid\Filter\Filter;
+use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollectionInterface;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+
+final class ActionProductGridDefinitionModifier extends AbstractHook
+{
+
+    public function run()
+    {
+        /**
+         * @var GridDefinitionInterface $definition
+         */
+        $definition = $this->getParam("definition");
+
+        /**
+         * @var ColumnCollection $columns
+         */
+        $columns = $definition->getColumns();
+
+        $filters = $definition->getFilters();
+
+        $this->manageColumns($columns);
+        $this->manageFilters($filters);
+    }
+
+    protected function manageColumns(ColumnCollection $columns): void
+    {
+        // $supplier = (new DataColumn('warehouse_stock'))
+        //     ->setName($this->getModule()->getTranslator()->trans('Qty warehouse', [], 'Modules.Diliosproductsgridexample.Admin'))
+        //     ->setOptions([
+        //         'field' => 'warehouse_stock',
+        //     ]);
+
+        //$columns->addAfter("image", $supplier);
+
+        {{ columns }}
+    }
+
+    protected function manageFilters(FilterCollectionInterface $filters): void
+    {
+        // $supplierFilter = (new Filter('warehouse_stock', TextType::class))
+        //     ->setTypeOptions([
+        //         'required' => false,
+        //         'attr' => [
+        //             'placeholder' => $this->trans('Quantité en entrepot', [], 'Admin.Global'),
+        //         ],
+        //     ])
+        //     ->setAssociatedColumn('warehouse_stock')
+        // ;
+        // $filters->add($supplierFilter);
+        
+        {{ filters }}
+    }
+}

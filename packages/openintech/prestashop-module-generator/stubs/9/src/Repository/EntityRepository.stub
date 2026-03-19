@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Repository;
+
+use Doctrine\DBAL\ConnectionException;
+use Doctrine\DBAL\Exception;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\DBAL\Driver\Statement;
+
+class {{ EntityName }}Repository extends EntityRepository
+{
+    /**
+     * Get front data for {{ EntityName }}
+     *
+     * @param int $id_lang
+     * @param int $limit
+     * @return array
+     */
+    public function getFrontData(int $id_lang, int $limit = 6): array
+    {
+        $qb = $this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}', 'oa')
+            ->select('{{ selectFields }}{{ selectFieldsLang }}')
+            ->setMaxResults($limit);
+
+        {{ if hasMultilang }}
+        $qb->leftJoin(
+            'oa',
+            _DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}_lang',
+            'dcl',
+            'dcl.id_{{ moduleName }}_{{ entity_name }} = oa.id_{{ moduleName }}_{{ entityName }} AND dcl.id_lang = :id_lang'
+        )->setParameter('id_lang', $id_lang);
+        {{ endif }}
+
+        {{ if hasActive }}
+        $qb->andWhere('oa.active = 1');
+        {{ endif }}
+
+        {{ if hasPosition }}
+
+        $qb->orderBy('oa.position', 'ASC');
+
+        {{ endif }}
+
+        {{ if hasPosition === false }}
+
+        $qb->orderBy('oa.id_{{ moduleName }}_{{ entityName }}', 'DESC');
+
+        {{ endif }}
+
+        return $qb->execute()->fetchAllAssociative();
+    }
+
+    /**
+     * Get front {{ EntityName }} by ID
+     *
+     * @param int ${{ entity_name }}_id
+     * @param int $id_lang
+     * @return array|false
+     */
+    public function getFront{{ EntityName }}(int ${{ entity_name }}_id, int $id_lang)
+    {
+        $qb = $this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}', 'oa')
+            ->select('{{ selectFields }}{{ selectFieldsLang }}')
+            ->andWhere('oa.id_{{ moduleName }}_{{ entityName }} = :id_{{ moduleName }}_{{ entity_name }}')
+            ->setParameter('id_{{ moduleName }}_{{ entity_name }}', ${{ entity_name }}_id)
+            ->setMaxResults(1);
+
+        {{ if hasMultilang }}
+        $qb->leftJoin(
+            'oa',
+            _DB_PREFIX_ . '{{ moduleName }}_{{ entity_name }}_lang',
+            'dcl',
+            'dcl.id_{{ moduleName }}_{{ entity_name }} = oa.id_{{ moduleName }}_{{ entityName }} AND dcl.id_lang = :id_lang'
+        )->setParameter('id_lang', $id_lang);
+        {{ endif }}
+
+        ${{ entity_name }} = $qb->execute()->fetchAssociative();
+
+        if (${{ entity_name }}) {
+            ${{ entity_name }}['link'] = \Context::getContext()->link->getModuleLink("{{ moduleName }}", '{{ entity_name }}', [
+                'id' => ${{ entity_name }}['id']
+            ]);
+        }
+
+        return ${{ entity_name }};
+    }
+
+    {{ if hasPosition }}
+    /**
+     * @param array $positionsData
+     * @return void
+     * @throws ConnectionException
+     */
+    public function updatePositions(array $positionsData = []): void
+    {
+        try {
+            $this->_em->getConnection()->beginTransaction();
+
+            $i = 0;
+            foreach ($positionsData['positions'] as $position) {
+                $qb = $this->_em->getConnection()->createQueryBuilder();
+                $qb
+                    ->update(_DB_PREFIX_ . '{{ moduleName }}_{{ entityName }}')
+                    ->set('position', ':position')
+                    ->andWhere('id_{{ moduleName }}_{{ entityName }} = :{{ entityName }}Id')
+                    ->setParameter('{{ entityName }}Id', $position['rowId'])
+                    ->setParameter('position', $i);
+
+                ++$i;
+
+                $qb->execute();
+            }
+            $this->_em->getConnection()->commit();
+        } catch (Exception $e) {
+            $this->_em->getConnection()->rollBack();
+        }
+    }
+
+    {{ endif }}
+
+    {{ customMethods }}
+
+    {{ findByMethods }}
+
+    {{ if hasSearch }}
+    {{ searchMethods }}
+    {{ endif }}
+
+    {{ aggregateMethods }}
+
+    {{ if hasRelations }}
+    {{ relationMethods }}
+    {{ endif }}
+}

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\{{ ModuleName }}\Repository;
+
+use Doctrine\ORM\EntityRepository;
+
+class CustomProductRepository extends EntityRepository
+{
+    public function findByProductId(int $id_lang, int $productId)
+    {
+        $qb = $this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . 'custom_product_{{ moduleName }}', 'cp')
+            ->select('*')
+            {{ if hasLang }}
+            ->leftJoin(
+                'cp',
+                _DB_PREFIX_ . 'custom_product_{{ moduleName }}_lang',
+                'cpl',
+                'cpl.`id_custom_product` = cp.`id` AND cpl.`id_lang` = :lang'
+            )
+            {{ endif }}
+            ->andWhere('cp.id_product = :productId')
+            ->setParameter('productId', $productId)
+            ->setParameter('lang', $productId);
+
+        return $qb->execute()->fetchAssociative();
+    }
+}
