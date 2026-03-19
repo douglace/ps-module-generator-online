@@ -4,6 +4,8 @@ import laravel from 'laravel-vite-plugin';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
+const isDocker = process.env.VITE_DOCKER === 'true';
+
 export default defineConfig({
     plugins: [
         laravel({
@@ -18,15 +20,19 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        hmr: {
-            host: 'ps-generator.local',
-            protocol: 'wss',
-            clientPort: 443,
-            path: '/__vite_hmr',
-        },
-        watch: {
-            usePolling: true,
-        },
+        ...(isDocker
+            ? {
+                  hmr: {
+                      host: 'ps-generator.local',
+                      protocol: 'wss',
+                      clientPort: 443,
+                      path: '/__vite_hmr',
+                  },
+                  watch: {
+                      usePolling: true,
+                  },
+              }
+            : {}),
     },
     esbuild: {
         jsx: 'automatic',
