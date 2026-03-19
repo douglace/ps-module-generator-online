@@ -153,6 +153,11 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                             isMultistore: false,
                             hasMainImage: false,
                             hasSortPosition: false,
+                            exposeApi: false,
+                            apiGet: true,
+                            apiCreate: true,
+                            apiUpdate: true,
+                            apiDelete: true,
                             fields: [],
                         },
                     ])

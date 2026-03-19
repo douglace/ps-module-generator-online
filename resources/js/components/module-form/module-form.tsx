@@ -186,6 +186,7 @@ export function ModuleForm() {
                                 control={form.control}
                                 entities={form.watch("entities")}
                                 setValue={form.setValue}
+                                prestashopVersion={form.watch("prestashopVersion")}
                             />
                         </TabsContent>
 

@@ -2,7 +2,8 @@ import { Control, UseFormSetValue } from "react-hook-form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { v4 as uuidv4 } from "uuid"
 import { PlusCircle, X } from "lucide-react"
-import { Entity, ModuleFormValues } from "../schema"
+import { Entity, ModuleFormValues, PrestashopVersion } from "../schema"
+import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import {
     FormControl,
@@ -25,9 +26,10 @@ interface EntitiesTabProps {
     control: Control<ModuleFormValues>
     entities: Entity[]
     setValue: UseFormSetValue<ModuleFormValues>
+    prestashopVersion: PrestashopVersion
 }
 
-export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
+export function EntitiesTab({ control, entities, setValue, prestashopVersion }: EntitiesTabProps) {
     // Fonction pour ajouter une nouvelle entité
     const addEntity = () => {
         setValue("entities", [
@@ -219,6 +221,101 @@ export function EntitiesTab({ control, entities, setValue }: EntitiesTabProps) {
                                             )}
                                         />
                                     </div>
+
+                                    {prestashopVersion === "9" && (
+                                        <div className="border-t pt-6">
+                                            <h4 className="text-sm font-medium mb-4">API Platform (PS 9)</h4>
+                                            <div className="space-y-4">
+                                                <FormField
+                                                    control={control}
+                                                    name={`entities.${index}.exposeApi`}
+                                                    render={({ field }) => (
+                                                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                                            <div className="space-y-0.5">
+                                                                <FormLabel className="text-base">
+                                                                    Exposer via API Platform
+                                                                </FormLabel>
+                                                                <FormDescription>
+                                                                    Génère des endpoints REST CRUD pour cette entité
+                                                                </FormDescription>
+                                                            </div>
+                                                            <FormControl>
+                                                                <Switch
+                                                                    checked={field.value || false}
+                                                                    onCheckedChange={field.onChange}
+                                                                />
+                                                            </FormControl>
+                                                        </FormItem>
+                                                    )}
+                                                />
+
+                                                {entity.exposeApi && (
+                                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pl-4">
+                                                        <FormField
+                                                            control={control}
+                                                            name={`entities.${index}.apiGet`}
+                                                            render={({ field }) => (
+                                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                                    <FormControl>
+                                                                        <Checkbox
+                                                                            checked={field.value ?? true}
+                                                                            onCheckedChange={field.onChange}
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormLabel>GET</FormLabel>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={control}
+                                                            name={`entities.${index}.apiCreate`}
+                                                            render={({ field }) => (
+                                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                                    <FormControl>
+                                                                        <Checkbox
+                                                                            checked={field.value ?? true}
+                                                                            onCheckedChange={field.onChange}
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormLabel>POST</FormLabel>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={control}
+                                                            name={`entities.${index}.apiUpdate`}
+                                                            render={({ field }) => (
+                                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                                    <FormControl>
+                                                                        <Checkbox
+                                                                            checked={field.value ?? true}
+                                                                            onCheckedChange={field.onChange}
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormLabel>PATCH</FormLabel>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={control}
+                                                            name={`entities.${index}.apiDelete`}
+                                                            render={({ field }) => (
+                                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                                    <FormControl>
+                                                                        <Checkbox
+                                                                            checked={field.value ?? true}
+                                                                            onCheckedChange={field.onChange}
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormLabel>DELETE</FormLabel>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
 
                                     <div className="border-t pt-6">
                                         <EntityFieldForm

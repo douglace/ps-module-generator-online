@@ -31,12 +31,20 @@ function buildBlogTemplate(): ModuleFormValues {
     return {
         moduleName: "myblog",
         authorName: "Author",
+        displayName: "My Blog",
+        description: "A blog module with articles and categories",
+        prestashopVersion: "9",
         entities: [
             {
                 id: articleEntityId,
                 name: "Article",
                 isMultilang: true,
                 isMultistore: false,
+                exposeApi: false,
+                apiGet: true,
+                apiCreate: true,
+                apiUpdate: true,
+                apiDelete: true,
                 fields: [
                     { id: uuidv4(), name: "title", type: "string", isMultilang: true },
                     { id: uuidv4(), name: "content", type: "html", isMultilang: true },
@@ -48,6 +56,11 @@ function buildBlogTemplate(): ModuleFormValues {
                 name: "Category",
                 isMultilang: true,
                 isMultistore: false,
+                exposeApi: false,
+                apiGet: true,
+                apiCreate: true,
+                apiUpdate: true,
+                apiDelete: true,
                 fields: [
                     { id: uuidv4(), name: "name", type: "string", isMultilang: true },
                     { id: uuidv4(), name: "description", type: "text", isMultilang: true },
@@ -91,6 +104,9 @@ function buildEcommerceTemplate(): ModuleFormValues {
     return {
         moduleName: "myproductextension",
         authorName: "Author",
+        displayName: "My Product Extension",
+        description: "Product extension module with custom features",
+        prestashopVersion: "9",
         entities: [],
         adminControllers: [],
         frontControllers: [],
@@ -124,12 +140,20 @@ function buildServiceTemplate(): ModuleFormValues {
     return {
         moduleName: "myservices",
         authorName: "Author",
+        displayName: "My Services",
+        description: "Service management module with front controller",
+        prestashopVersion: "9",
         entities: [
             {
                 id: serviceEntityId,
                 name: "Service",
                 isMultilang: true,
                 isMultistore: false,
+                exposeApi: false,
+                apiGet: true,
+                apiCreate: true,
+                apiUpdate: true,
+                apiDelete: true,
                 fields: [
                     { id: uuidv4(), name: "title", type: "string", isMultilang: true },
                     { id: uuidv4(), name: "description", type: "html", isMultilang: true },
@@ -174,6 +198,9 @@ function buildEmptyTemplate(): ModuleFormValues {
     return {
         moduleName: "mymodule",
         authorName: "Author",
+        displayName: "My Module",
+        description: "A minimal PrestaShop module",
+        prestashopVersion: "9",
         entities: [],
         adminControllers: [],
         frontControllers: [],

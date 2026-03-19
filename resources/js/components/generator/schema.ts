@@ -56,6 +56,11 @@ export const entitySchema = z.object({
     isMultistore: z.boolean().default(false),
     hasMainImage: z.boolean().optional(),
     hasSortPosition: z.boolean().optional(),
+    exposeApi: z.boolean().optional().default(false),
+    apiGet: z.boolean().optional().default(true),
+    apiCreate: z.boolean().optional().default(true),
+    apiUpdate: z.boolean().optional().default(true),
+    apiDelete: z.boolean().optional().default(true),
     fields: z.array(entityFieldSchema).default([]),
 })
 
@@ -190,6 +195,9 @@ export const moduleFormSchema = z.object({
         .min(3, "Le nom du module doit comporter au moins 3 caractères")
         .regex(lowercaseModuleRegex, "Le nom du module doit commencer par une lettre minuscule et ne contenir que des lettres minuscules, chiffres et underscores"),
     authorName: z.string().min(1, "Le nom de l'auteur est requis"),
+    displayName: z.string().min(3, "Le nom d'affichage doit comporter au moins 3 caractères").default(""),
+    description: z.string().min(10, "La description doit comporter au moins 10 caractères").default(""),
+    prestashopVersion: z.enum(["8", "9"]).default("9"),
     entities: z.array(entitySchema).min(0).default([]),
     adminControllers: z.array(adminControllerSchema).min(0).default([]),
     frontControllers: z.array(frontControllerSchema).min(0).default([]),
@@ -324,3 +332,4 @@ export type Hook = z.infer<typeof hookSchema>
 export type FeatureField = z.infer<typeof featureFieldSchema>
 export type Feature = z.infer<typeof featureSchema>
 export type PageType = typeof pageTypes[number]
+export type PrestashopVersion = "8" | "9"
