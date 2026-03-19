@@ -58,17 +58,17 @@ function buildFlatFileList(formValues: ModuleFormValues, version: PrestashopVers
     files.push({ path: "README.md" })
     files.push({ path: "views/assets/css/app.css" })
     files.push({ path: "views/assets/js/app.js" })
+    files.push({ path: "src/Install/Installer.php" })
+    files.push({ path: "src/Install/Database.php" })
 
     // --- Conditional infrastructure ---
     const hasEntities = formValues.entities.some((e) => e.name)
-    const hasTables = formValues.tables.some((t) => t.name)
     const hasAdminControllers = formValues.adminControllers.some((c) => c.name)
     const hasFrontControllers = formValues.frontControllers.some((c) => c.name)
     const hasHooksConfigured = formValues.hooks.some((h) => h.name)
     const hasFeaturesConfigured = formValues.features.some((f) => f.name)
 
     const needsConfig = hasEntities || hasAdminControllers || hasFrontControllers || hasHooksConfigured || hasFeaturesConfigured
-    const needsDatabase = hasEntities || hasTables
     if (needsConfig) {
         files.push({ path: "config/common.yml" })
         files.push({ path: "config/routes.yml" })
@@ -79,11 +79,6 @@ function buildFlatFileList(formValues: ModuleFormValues, version: PrestashopVers
     if (hasFrontControllers) {
         files.push({ path: "config/front/services.yml" })
     }
-    if (needsDatabase) {
-        files.push({ path: "src/Install/Installer.php" })
-        files.push({ path: "src/Install/Database.php" })
-    }
-
     // --- Per entity ---
     for (const entity of formValues.entities) {
         if (!entity.name) continue
