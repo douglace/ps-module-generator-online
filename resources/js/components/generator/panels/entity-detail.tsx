@@ -123,10 +123,10 @@ export function EntityDetail({
                                             field.value && !/^[A-Z][a-zA-Z0-9]*$/.test(field.value) && "border-red-500/50 focus-visible:ring-red-500/30"
                                         )}
                                     />
-                                    {field.value && !/^[A-Z][a-zA-Z0-9]*$/.test(field.value) && (
-                                        <p className="text-xs text-red-400">Doit être en PascalCase (ex: MonEntite)</p>
-                                    )}
                                 </FormControl>
+                                {field.value && !/^[A-Z][a-zA-Z0-9]*$/.test(field.value) && (
+                                    <p className="text-xs text-red-400">Doit être en PascalCase (ex: MonEntite)</p>
+                                )}
                                 <FormMessage />
                             </FormItem>
                         )}
