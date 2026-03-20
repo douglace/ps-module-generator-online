@@ -51,10 +51,10 @@ final class {{ EntityName }}GridDataFactory implements GridDataFactoryInterface
     {
         $data = $this->gridDataFactory->getData($searchCriteria);
 
+        $modifiedRecords = $data->getRecords()->all();
+
         {{ if hasImage }}
-        $modifiedRecords = $this->applyModification(
-            $data->getRecords()->all()
-        );
+        $modifiedRecords = $this->applyModification($modifiedRecords);
         {{ endif }}
 
         return new GridData(

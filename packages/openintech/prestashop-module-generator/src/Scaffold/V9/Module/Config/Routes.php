@@ -182,7 +182,7 @@ class Routes implements ModuleSubInterface
                 $routes .= "  path: /{$moduleName}/configuration\n";
                 $routes .= "  methods: [GET, POST]\n";
                 $routes .= "  defaults:\n";
-                $routes .= "    _controller: '{$AuthorName}\\{$ModuleName}\\Controller\\{$controllerName}::indexAction'\n";
+                $routes .= "    _controller: '{$AuthorName}\\Module\\{$ModuleName}\\Controller\\{$controllerName}::indexAction'\n";
                 $routes .= "    # Needed to work with tab system\n";
                 $routes .= "    _legacy_controller: {$controllerName}\n";
                 $routes .= "    _legacy_link: {$controllerName}";
@@ -193,7 +193,7 @@ class Routes implements ModuleSubInterface
                     $routes .= "  path: /{$moduleName}/{imageName}/delete/image\n";
                     $routes .= "  methods: [POST]\n";
                     $routes .= "  defaults:\n";
-                    $routes .= "    _controller: '{$AuthorName}\\{$ModuleName}\\Controller\\{$controllerName}::deleteImageAction'\n";
+                    $routes .= "    _controller: '{$AuthorName}\\Module\\{$ModuleName}\\Controller\\{$controllerName}::deleteImageAction'\n";
                     $routes .= "    # Needed to work with tab system\n";
                     $routes .= "    _legacy_controller: {$controllerName}\n";
                     $routes .= "    _legacy_link: {$controllerName}\n";

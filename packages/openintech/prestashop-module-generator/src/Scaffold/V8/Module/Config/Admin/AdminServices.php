@@ -84,7 +84,8 @@ class AdminServices implements ModuleSubInterface
                     'AuthorName' => $AuthorName,
                 ],
                 [
-                    'hasImage' => true,
+                    'hasImage' => !empty($entity['hasMainImage']),
+                    'notHasImage' => empty($entity['hasMainImage']),
                     'hasPosition' => $hasPosition,
                     'canActive' => $canActive,
                     'useLang' => $useLang,
@@ -155,7 +156,9 @@ class AdminServices implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return true;
+        return $this->config->hasAdminController()
+            || !empty($this->config->getEntities())
+            || !empty($this->config->getFeatures());
     }
 
     private function buildEntities(): string

@@ -84,7 +84,8 @@ class AdminServices implements ModuleSubInterface
                     'AuthorName' => $AuthorName,
                 ],
                 [
-                    'hasImage' => true,
+                    'hasImage' => !empty($entity['hasMainImage']),
+                    'notHasImage' => empty($entity['hasMainImage']),
                     'hasPosition' => $hasPosition,
                     'canActive' => $canActive,
                     'useLang' => $useLang,

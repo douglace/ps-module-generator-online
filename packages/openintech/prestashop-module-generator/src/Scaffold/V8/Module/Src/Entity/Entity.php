@@ -162,11 +162,27 @@ class Entity implements ModuleSubInterface
         $ormType = $this->mapTypeToOrmType($type);
 
         $nullable = in_array($type, ['text', 'html']) ? '?' : '';
+        $default = $this->getPropertyDefault($phpType, $nullable);
 
         return "/**
      * @ORM\Column(name=\"{$name}\", type=\"{$ormType}\")
      */
-    private {$nullable}{$phpType} \${$name};";
+    private {$nullable}{$phpType} \${$name}{$default};";
+    }
+
+    protected function getPropertyDefault(string $phpType, string $nullable): string
+    {
+        if ($nullable === '?') {
+            return ' = null';
+        }
+
+        return match ($phpType) {
+            'string' => " = ''",
+            'int' => ' = 0',
+            'float' => ' = 0.0',
+            'bool' => ' = false',
+            default => '',
+        };
     }
 
     protected function generateGettersAndSetters(array $entity, bool $forLang, bool $isMultistore = false): string

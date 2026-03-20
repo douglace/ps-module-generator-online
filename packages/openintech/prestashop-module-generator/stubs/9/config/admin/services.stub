@@ -8,9 +8,9 @@ services:
     autoconfigure: true
     public: true
 
-  {{ AuthorName }}\Module\{{ ModuleName }}\:
-    resource: '../../src/'
-    exclude: '../../src/{Entity}'
+  {{ AuthorName }}\Module\{{ ModuleName }}\Controller\:
+    resource: '../../src/Controller/'
+    tags: ['controller.service_arguments']
 
   {{ configServiceControllers }}
 

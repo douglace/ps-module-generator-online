@@ -66,20 +66,23 @@ class Installer implements ModuleSubInterface
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $moduleName = Str::snake($this->config->getModuleName());
+        $displayName = $this->config->getDisplayName();
         $adminControllers = $this->config->getAdminControllers();
         $tabsReplaces = '';
 
         $tabsReplaces .= "    [\n";
         $tabsReplaces .= "        'class_name' => 'Admin{$ModuleName}Controller',\n";
         $tabsReplaces .= "        'parent_class_name' => 'CONFIGURE',\n";
-        $tabsReplaces .= "        'name' => 'Tab {$moduleName}',\n";
-        $tabsReplaces .= "        'wording' => 'Tab {$moduleName}',\n";
+        $tabsReplaces .= "        'name' => '{$displayName}',\n";
+        $tabsReplaces .= "        'wording' => '{$displayName}',\n";
         $tabsReplaces .= "        'wording_domain' => 'Modules.{$ModuleName}.Admin',\n";
         $tabsReplaces .= "    ],\n";
 
         foreach ($adminControllers as $adminController) {
             $className = $adminController['name'];
-            $name = Str::replaceFirst('Admin', '', Str::replaceFirst('Controller', '', $className));
+            $name = !empty($adminController['sidebarTitle'])
+                ? $adminController['sidebarTitle']
+                : Str::replaceFirst('Admin', '', Str::replaceFirst('Controller', '', $className));
 
             $tabsReplaces .= "    [\n";
             $tabsReplaces .= "        'class_name' => '{$className}',\n";
@@ -125,7 +128,7 @@ class Installer implements ModuleSubInterface
 
         if (!empty($entities)) {
             foreach ($entities as $entity) {
-                $tableName = $moduleName . '_' . $entity['name'];
+                $tableName = $moduleName . '_' . Str::lower($entity['name']);
                 $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}` (\n";
                 $queries .= "    `id_" . $tableName . "` INT(11) AUTO_INCREMENT NOT NULL,\n";
 
@@ -303,7 +306,7 @@ class Installer implements ModuleSubInterface
 
         if (!empty($entities)) {
             foreach ($entities as $entity) {
-                $tableName = $moduleName . '_' . $entity['name'];
+                $tableName = $moduleName . '_' . Str::lower($entity['name']);
                 if ($entity['isMultilang']) {
                     $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$tableName}_lang`\";\n";
                 }

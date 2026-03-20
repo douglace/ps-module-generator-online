@@ -108,8 +108,26 @@ class AdminController implements ModuleSubInterface
             'errorMessages' => $this->generateErrorMessages($controller),
             'positionMethods' => $this->generatePositionMethods($controller),
             'imageMethods' => $this->generateImageMethods($controller),
-            'bulkDeleteImageLogic' => $this->generateBulkDeleteImageLogic($controller)
+            'bulkDeleteImageLogic' => $this->generateBulkDeleteImageLogic($controller),
+            'displayName' => $this->config->getDisplayName(),
+            'headerTitle' => $this->getHeaderTitle($controller),
         ];
+    }
+
+    protected function getHeaderTitle(array $controller): string
+    {
+        if (!empty($controller['headerTitle'])) {
+            return $controller['headerTitle'];
+        }
+
+        if (!empty($controller['linkedToEntity']) && !empty($controller['entityId'])) {
+            $entity = $this->config->getEntityById($controller['entityId']);
+            if (!empty($entity)) {
+                return 'Liste des ' . Str::plural(Str::camel($entity['name']));
+            }
+        }
+
+        return $this->config->getDisplayName();
     }
 
     protected function getConditions(array $controller): array
@@ -228,28 +246,28 @@ class AdminController implements ModuleSubInterface
 
         $imports = [];
 
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\BulkDelete{$EntityName}Command;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\BulkDisable{$EntityName}Command;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\BulkEnable{$EntityName}Command;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\Delete{$EntityName}Command;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\CannotDeleteImage{$EntityName}Exception;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\BulkDelete{$EntityName}Command;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\BulkDisable{$EntityName}Command;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\BulkEnable{$EntityName}Command;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\Delete{$EntityName}Command;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Exception\\CannotDeleteImage{$EntityName}Exception;";
 
         if ($hasActive) {
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\Toggle{$EntityName}Command;";
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\CannotToggle{$EntityName}Exception;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\Toggle{$EntityName}Command;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Exception\\CannotToggle{$EntityName}Exception;";
         }
 
         if ($hasPosition) {
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Command\\Update{$EntityName}PositionCommand;";
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\CannotUpdate{$EntityName}PositionException;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Command\\Update{$EntityName}PositionCommand;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Exception\\CannotUpdate{$EntityName}PositionException;";
         }
 
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\Invalid{$EntityName}IdException;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Exception\\InvalidBulkId{$EntityName}Exception;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Grid\\Definition\\Factory\\{$EntityName}DefinitionFactory;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Grid\\Filters\\{$EntityName}Filters;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Query\\Get{$EntityName}State;";
-        $imports[] = "use {$AuthorName}\\{$ModuleName}\\Uploader\\CustomImageUploader;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Exception\\Invalid{$EntityName}IdException;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Exception\\InvalidBulkId{$EntityName}Exception;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Grid\\Definition\\Factory\\{$EntityName}DefinitionFactory;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Grid\\Filters\\{$EntityName}Filters;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Query\\Get{$EntityName}State;";
+        $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Uploader\\CustomImageUploader;";
 
         return implode("\n", $imports);
     }

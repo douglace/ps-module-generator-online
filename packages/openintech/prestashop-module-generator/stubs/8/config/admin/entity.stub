@@ -33,6 +33,7 @@ services:
       - '@{{ moduleName }}.{{ entityName }}.adapter.logo_thumbnail_provider'
   {{ endif }}
 
+  {{ if hasImage }}
   {{ moduleName }}.{{ entityName }}.grid.grid_factory:
     class: 'PrestaShop\PrestaShop\Core\Grid\GridFactory'
     arguments:
@@ -40,6 +41,16 @@ services:
       - '@{{ moduleName }}.{{ entityName }}.grid.data.factory.decorator'
       - '@prestashop.core.grid.filter.form_factory'
       - '@prestashop.core.hook.dispatcher'
+  {{ endif }}
+  {{ if notHasImage }}
+  {{ moduleName }}.{{ entityName }}.grid.grid_factory:
+    class: 'PrestaShop\PrestaShop\Core\Grid\GridFactory'
+    arguments:
+      - '@{{ moduleName }}.{{ entityName }}.grid.definition.factory'
+      - '@{{ moduleName }}.{{ entityName }}.grid.data.factory'
+      - '@prestashop.core.grid.filter.form_factory'
+      - '@prestashop.core.hook.dispatcher'
+  {{ endif }}
 
  # IMAGE PROVIDER
   {{ if hasImage }}
@@ -61,13 +72,6 @@ services:
     tags:
       - { name: form.type }
 
-  {{ moduleName }}.{{ entityName }}.type.crud.configuration:
-    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Type\ConfigurationType'
-    parent: 'form.type.translatable.aware'
-    public: true
-    tags:
-      - { name: form.type }
-
   # FORM
 
   {{ moduleName }}.{{ entityName }}.form.identifiable.object.builder:
@@ -81,26 +85,6 @@ services:
     class: '{{ AuthorName }}\{{ ModuleName }}\Form\Provider\{{ EntityName }}FormDataProvider'
     arguments:
       - '@{{ moduleName }}.{{ entityName }}.repository'
-
-  # FORM CONFIGURATION
-
-  {{ moduleName }}.{{ entityName }}.form.configuration_data_handler:
-    class: 'PrestaShop\PrestaShop\Core\Form\Handler'
-    arguments:
-      - '@form.factory'
-      - '@prestashop.core.hook.dispatcher'
-      - '@{{ moduleName }}.{{ entityName }}.form.configuration_data_provider'
-      - '{{ AuthorName }}\{{ ModuleName }}\Form\Type\ConfigurationType'
-      - 'Configuration'
-
-  {{ moduleName }}.{{ entityName }}.form.configuration_data_provider:
-    class: '{{ AuthorName }}\{{ ModuleName }}\Form\Provider\ConfigurationFormDataProvider'
-    arguments:
-      - '@{{ moduleName }}.{{ entityName }}.form.configuration'
-
-  {{ moduleName }}.{{ entityName }}.form.configuration:
-    class: {{ AuthorName }}\{{ ModuleName }}\Form\Data\ConfigurationFormData
-    arguments: [ '@prestashop.adapter.legacy.configuration' ]
 
   # COMMAND HANDLER
 

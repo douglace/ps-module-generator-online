@@ -137,7 +137,7 @@ class Hook implements ModuleSubInterface
             foreach ($hooks as $hook) {
                 $HookName = Str::ucfirst($hook['name']);
                 $useHooks .= <<<EOT
-                use $AuthorName\\$ModuleName\Hook\\$HookName;
+                use $AuthorName\\Module\\$ModuleName\\Hook\\$HookName;
 
                 EOT;
 
