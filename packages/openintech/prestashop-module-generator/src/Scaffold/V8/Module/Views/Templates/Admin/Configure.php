@@ -72,6 +72,8 @@ class Configure implements ModuleSubInterface
             'authorName' => Str::lower($this->config->getAuthorName()),
             'AuthorName' => Str::ucfirst($this->config->getAuthorName()),
             'authorNameCamelCase' => Str::camel($this->config->getAuthorName()),
+            'displayName' => $this->config->getDisplayName(),
+            'description' => $this->config->getDescription(),
         ];
     }
 
@@ -82,7 +84,7 @@ class Configure implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return $this->hasControllerWithoutEntity();
+        return $this->config->getHasWelcomePage() && $this->hasControllerWithoutEntity();
     }
 
     /**

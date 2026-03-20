@@ -68,16 +68,27 @@ function buildFlatFileList(formValues: ModuleFormValues, version: PrestashopVers
     const hasHooksConfigured = formValues.hooks.some((h) => h.name)
     const hasFeaturesConfigured = formValues.features.some((f) => f.name)
 
-    const needsConfig = hasEntities || hasAdminControllers || hasFrontControllers || hasHooksConfigured || hasFeaturesConfigured
-    if (needsConfig) {
+    if (version === "9") {
+        // V9 always needs config: autowire + auto-discovery in admin/services.yml
         files.push({ path: "config/common.yml" })
         files.push({ path: "config/routes.yml" })
-    }
-    if (hasAdminControllers || hasEntities || hasFeaturesConfigured) {
         files.push({ path: "config/admin/services.yml" })
-    }
-    if (hasFrontControllers) {
-        files.push({ path: "config/front/services.yml" })
+        if (hasFrontControllers) {
+            files.push({ path: "config/front/services.yml" })
+        }
+    } else {
+        // V8: only when there's actual content to configure
+        const needsConfig = hasEntities || hasAdminControllers || hasFrontControllers || hasHooksConfigured || hasFeaturesConfigured
+        if (needsConfig) {
+            files.push({ path: "config/common.yml" })
+            files.push({ path: "config/routes.yml" })
+        }
+        if (hasAdminControllers || hasEntities || hasFeaturesConfigured) {
+            files.push({ path: "config/admin/services.yml" })
+        }
+        if (hasFrontControllers) {
+            files.push({ path: "config/front/services.yml" })
+        }
     }
     // --- Per entity ---
     for (const entity of formValues.entities) {

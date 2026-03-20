@@ -207,20 +207,28 @@ class FormData implements ModuleSubInterface
             $fieldNameCamel = Str::camel($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
 
-            if($field['type'] !== "image") {
-                if (isset($field['isMultistore']) && $field['isMultistore']) {
-                    $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName}, null, \$shopConstraint)) {\n";
-                } else {
-                    $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
-                }
-                $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
-                $getConfiguration .= "        }";
-                $getConfiguration .= "\n";
+            if($field['type'] === "image") {
+                continue;
             }
 
-            
-            
-            
+            if($field['type'] === "boolean") {
+                // Boolean fields: always include, cast to bool to handle 0/false properly
+                if (isset($field['isMultistore']) && $field['isMultistore']) {
+                    $getConfiguration .= "\n        \$return[static::{$constantName}] = (bool) \$this->configuration->get(static::{$constantName}, null, \$shopConstraint);\n";
+                } else {
+                    $getConfiguration .= "\n        \$return[static::{$constantName}] = (bool) \$this->configuration->get(static::{$constantName});\n";
+                }
+                continue;
+            }
+
+            if (isset($field['isMultistore']) && $field['isMultistore']) {
+                $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName}, null, \$shopConstraint)) {\n";
+            } else {
+                $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
+            }
+            $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
+            $getConfiguration .= "        }";
+            $getConfiguration .= "\n";
         }
 
         return $getConfiguration;
@@ -251,6 +259,15 @@ class FormData implements ModuleSubInterface
                 $updateConfiguration .= "\n       \$this->uploadImage(\$configuration[static::{$constantName}], \$destination);";
                 continue;
             } 
+
+            if($field['type'] == "boolean") {
+                if (isset($field['isMultistore']) && $field['isMultistore']) {
+                    $updateConfiguration .= "\n       \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint);";
+                } else {
+                    $updateConfiguration .= "\n       \$this->configuration->set(static::{$constantName}, (int) \$configuration[static::{$constantName}]);";
+                }
+                continue;
+            }
 
             if($field['type'] == "html") {
                 if (isset($field['isMultistore']) && $field['isMultistore']) {

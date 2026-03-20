@@ -151,7 +151,7 @@ class Routes implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return true;
+        return $this->config->hasAdminController();
     }
 
     private function buildRoutes(): string

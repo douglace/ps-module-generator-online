@@ -53,7 +53,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
 
         return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ controllerNameLower }}.html.twig', [
             'enableSidebar' => true,
-            'layoutTitle' => $this->trans('Configuration {{ controllerName }}', 'Modules.{{ ModuleName }}.Admin'),
+            'layoutTitle' => $this->trans('{{ headerTitle }}', 'Modules.{{ ModuleName }}.Admin'),
             'configForm' => $configForm->createView(),
         ]);
     }
@@ -71,7 +71,7 @@ class {{ ControllerName }} extends FrameworkBundleAdminController
         return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameSnakeCase }}.grid.html.twig', [
             'enableSidebar' => true,
             'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
-            'layoutTitle' => $this->trans('Liste des {{ entityNamePlural }}', 'Modules.{{ ModuleName }}.Admin'),
+            'layoutTitle' => $this->trans('{{ headerTitle }}', 'Modules.{{ ModuleName }}.Admin'),
             '{{ entityName }}Grid' => $this->presentGrid($grid),
         ]);
     }

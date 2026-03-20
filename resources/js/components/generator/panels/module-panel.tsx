@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import {
     Select,
     SelectContent,
@@ -17,7 +18,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Box } from 'lucide-react';
+import { Box, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ModulePanelProps {
@@ -163,6 +164,50 @@ export function ModulePanel({ control }: ModulePanelProps) {
                                 Description affichée dans le gestionnaire de modules
                             </FormDescription>
                             <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={control}
+                    name="hasWelcomePage"
+                    render={({ field }) => (
+                        <FormItem>
+                            <div
+                                className={cn(
+                                    'flex items-center justify-between rounded-lg border p-4',
+                                    field.value
+                                        ? 'border-violet-500/30 bg-violet-500/5'
+                                        : 'border-zinc-700 bg-zinc-900/50',
+                                )}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <Home
+                                        className={cn(
+                                            'h-4 w-4',
+                                            field.value
+                                                ? 'text-violet-400'
+                                                : 'text-zinc-500',
+                                        )}
+                                    />
+                                    <div className="space-y-0.5">
+                                        <p className="text-sm text-zinc-300">
+                                            Page de bienvenue
+                                        </p>
+                                        <p className="text-xs text-zinc-500">
+                                            Afficher une page de bienvenue
+                                            quand le module n'a pas de page
+                                            de configuration
+                                        </p>
+                                    </div>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                            </div>
                         </FormItem>
                     )}
                 />

@@ -108,8 +108,26 @@ class AdminController implements ModuleSubInterface
             'errorMessages' => $this->generateErrorMessages($controller),
             'positionMethods' => $this->generatePositionMethods($controller),
             'imageMethods' => $this->generateImageMethods($controller),
-            'bulkDeleteImageLogic' => $this->generateBulkDeleteImageLogic($controller)
+            'bulkDeleteImageLogic' => $this->generateBulkDeleteImageLogic($controller),
+            'displayName' => $this->config->getDisplayName(),
+            'headerTitle' => $this->getHeaderTitle($controller),
         ];
+    }
+
+    protected function getHeaderTitle(array $controller): string
+    {
+        if (!empty($controller['headerTitle'])) {
+            return $controller['headerTitle'];
+        }
+
+        if (!empty($controller['linkedToEntity']) && !empty($controller['entityId'])) {
+            $entity = $this->config->getEntityById($controller['entityId']);
+            if (!empty($entity)) {
+                return 'Liste des ' . Str::plural(Str::camel($entity['name']));
+            }
+        }
+
+        return $this->config->getDisplayName();
     }
 
     protected function getConditions(array $controller): array

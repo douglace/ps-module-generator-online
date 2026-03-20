@@ -198,7 +198,9 @@ EOT;
 
     public function canGenerate(): bool
     {
-        return true;
+        return $this->config->hasFrontControllers()
+            || !empty($this->config->getEntities())
+            || !empty($this->config->getFeatures());
     }
 
     private function buildEntities(): string

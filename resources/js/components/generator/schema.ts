@@ -128,6 +128,8 @@ export const configFieldSchema = z.object({
 export const adminControllerSchema = z.object({
     id: z.string(),
     name: z.string().min(1, "Le nom du controller est requis"),
+    sidebarTitle: z.string().optional(),
+    headerTitle: z.string().optional(),
     linkedToEntity: z.boolean().default(false),
     entityId: z.string().optional(),
     isConfigController: z.boolean().default(false),
@@ -198,6 +200,7 @@ export const moduleFormSchema = z.object({
     displayName: z.string().min(3, "Le nom d'affichage doit comporter au moins 3 caractères").default(""),
     description: z.string().min(10, "La description doit comporter au moins 10 caractères").default(""),
     prestashopVersion: z.enum(["8", "9"]).default("9"),
+    hasWelcomePage: z.boolean().default(true),
     entities: z.array(entitySchema).min(0).default([]),
     adminControllers: z.array(adminControllerSchema).min(0).default([]),
     frontControllers: z.array(frontControllerSchema).min(0).default([]),

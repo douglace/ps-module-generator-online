@@ -147,6 +147,7 @@ class ModuleConfig
             'displayName' => 'required|string|min:3|max:255',
             'description' => 'required|string|min:10|max:1000',
             'prestashopVersion' => 'required|string|in:8,9',
+            'hasWelcomePage' => 'boolean',
             'entities' => 'present|array',
             'entities.*.id' => 'required|string',
             // B2: Entity names must be PascalCase
@@ -175,6 +176,8 @@ class ModuleConfig
             'adminControllers.*.linkedToEntity' => 'boolean',
             'adminControllers.*.entityId' => 'nullable|string',
             'adminControllers.*.isConfigController' => 'boolean',
+            'adminControllers.*.sidebarTitle' => 'nullable|string|max:255',
+            'adminControllers.*.headerTitle' => 'nullable|string|max:255',
             'adminControllers.*.configFields' => 'present|array',
             'adminControllers.*.configFields.*.id' => 'required|string',
             // B1: Config field names must be valid PHP identifiers
@@ -332,6 +335,11 @@ class ModuleConfig
         }
 
         return false;
+    }
+
+    public function getHasWelcomePage(): bool
+    {
+        return (bool) ($this->data['hasWelcomePage'] ?? true);
     }
 
     public function getDisplayName(): string

@@ -116,10 +116,13 @@ class ModuleName implements ModuleSubInterface
     {
         $hasControllerWithEntity = $this->hasControllerWithEntity();
         $hasControllerConfig = $this->hasControllerConfig();
+        $hasWelcomePage = $this->config->getHasWelcomePage();
+
         return [
             'hasControllerWithEntity' => !$hasControllerConfig && $hasControllerWithEntity,
-            'hasNotController' => !$hasControllerConfig && !$hasControllerWithEntity,  
+            'hasNotController' => !$hasControllerConfig && !$hasControllerWithEntity && $hasWelcomePage,
             'hasControllerConfig' => $hasControllerConfig,
+            'hasGetContent' => $hasControllerConfig || $hasControllerWithEntity || $hasWelcomePage,
             'hasHooks' => $this->config->hasHooks() || $this->config->hasFeatures(),
         ];
     }

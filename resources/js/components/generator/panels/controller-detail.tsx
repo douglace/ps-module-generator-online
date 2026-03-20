@@ -208,6 +208,65 @@ export function ControllerDetail({
                 </Button>
             </div>
 
+            {/* Sidebar & Header titles (admin only) */}
+            {isAdmin && (
+                <div className="mb-6 grid grid-cols-2 gap-4">
+                    <FormField
+                        control={control}
+                        name={
+                            `adminControllers.${controllerIndex}.sidebarTitle` as any
+                        }
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-zinc-300">
+                                    Titre sidebar
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        placeholder={
+                                            controller.name
+                                                ? controller.name
+                                                      .replace(/^Admin/, "")
+                                                      .replace(
+                                                          /Controller$/,
+                                                          "",
+                                                      )
+                                                : "Auto"
+                                        }
+                                        {...field}
+                                        value={field.value ?? ""}
+                                        className="border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={control}
+                        name={
+                            `adminControllers.${controllerIndex}.headerTitle` as any
+                        }
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-zinc-300">
+                                    Titre page (header)
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        placeholder="Auto"
+                                        {...field}
+                                        value={field.value ?? ""}
+                                        className="border-zinc-700 bg-zinc-900/50 text-zinc-200 placeholder:text-zinc-600"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+            )}
+
             {/* Entity linking */}
             <div className="mb-6 border-t border-zinc-800 pt-6">
                 <h4 className="mb-4 text-sm font-medium text-zinc-300">

@@ -54,6 +54,7 @@ class {{ ModuleName }} extends Module
             && parent::uninstall();
     }
 
+    {{ if hasGetContent }}
     public function getContent()
     {
         {{ if hasControllerWithEntity }}
@@ -71,11 +72,12 @@ class {{ ModuleName }} extends Module
                 ->generate('{{ moduleName }}_{{ controllerNameLower }}_configuration_form')
         );
         {{ endif }}
-        
+
         {{ if hasNotController }}
         return $this->display(__FILE__, 'views/templates/admin/configure.tpl');
         {{ endif }}
     }
+    {{ endif }}
 
     /** Utilisation de la traduction moderne de prestashop */
     public function isUsingNewTranslationSystem(): bool

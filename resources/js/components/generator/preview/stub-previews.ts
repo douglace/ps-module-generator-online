@@ -38,7 +38,9 @@ function buildMainModulePreview(
     const hasControllerConfig = formValues?.adminControllers?.some(
         (c) => c.name && c.isConfigController,
     ) ?? false
-    const hasNotController = !hasControllerWithEntity && !hasControllerConfig
+    const hasWelcomePage = formValues?.hasWelcomePage ?? true
+    const hasNotController = !hasControllerWithEntity && !hasControllerConfig && hasWelcomePage
+    const hasGetContent = hasControllerConfig || hasControllerWithEntity || hasWelcomePage
 
     // Namespace differs between PS8 and PS9
     const nsPrefix = version === "9"
@@ -53,7 +55,9 @@ function buildMainModulePreview(
         useStatements.push(`use ${nsPrefix}\\HookDispatcher;`)
     }
     useStatements.push(`use ${nsPrefix}\\Install\\Installer;`)
-    useStatements.push(`use PrestaShop\\PrestaShop\\Adapter\\SymfonyContainer;`)
+    if (hasGetContent && (hasControllerConfig || hasControllerWithEntity)) {
+        useStatements.push(`use PrestaShop\\PrestaShop\\Adapter\\SymfonyContainer;`)
+    }
 
     // Build getContent() body
     let getContentBody = ""
@@ -112,6 +116,17 @@ function buildMainModulePreview(
 `
         : ""
 
+    // Build getContent section
+    const getContentSection = hasGetContent
+        ? `
+
+    public function getContent()
+    {
+${getContentBody}
+    }
+`
+        : ""
+
     return `<?php
 declare(strict_types=1);
 
@@ -154,12 +169,7 @@ class ${v.ModuleName} extends Module
         return (new Installer($this))->unInstall()
             && parent::uninstall();
     }
-
-    public function getContent()
-    {
-${getContentBody}
-    }
-
+${getContentSection}
     public function isUsingNewTranslationSystem(): bool
     {
         return true;
@@ -252,15 +262,142 @@ class {EntityName}
 {
 }`
 
-const installerTemplate = `<?php
+function buildInstallerPreview(
+    variables: Record<string, string>,
+    formValues?: ModuleFormValues,
+): string {
+    const v = variables
+    const hasAdminControllers = formValues?.adminControllers?.some((c) => c.name) ?? false
+    const hasDatabase = (formValues?.entities?.some((e) => e.name) ?? false) || (formValues?.tables?.some((t) => t.name) ?? false)
+    const hasProductFeatures = formValues?.features?.some((f) => f.name && f.pageType === "product") ?? false
+    const hooks = formValues?.hooks?.filter((h) => h.name) ?? []
+    const displayName = formValues?.displayName || v.ModuleName
+
+    // Build tabs array
+    let tabsSection = ""
+    if (hasAdminControllers) {
+        const controllers = formValues!.adminControllers.filter((c) => c.name)
+        let tabEntries = `        [\n            'class_name' => 'Admin${v.ModuleName}Controller',\n            'parent_class_name' => 'CONFIGURE',\n            'name' => '${displayName}',\n            'wording' => '${displayName}',\n            'wording_domain' => 'Modules.${v.ModuleName}.Admin',\n        ],\n`
+        for (const ctrl of controllers) {
+            const name = ctrl.sidebarTitle || ctrl.name.replace(/^Admin/, "").replace(/Controller$/, "")
+            tabEntries += `        [\n            'class_name' => '${ctrl.name}',\n            'parent_class_name' => 'Admin${v.ModuleName}Controller',\n            'name' => '${name}',\n            'wording' => '${name}',\n            'wording_domain' => 'Modules.${v.ModuleName}.Admin',\n        ],\n`
+        }
+        tabsSection = `\n    /**\n     * @var array[]\n     */\n    private $tabs = [\n${tabEntries}    ];\n`
+    }
+
+    // Build hooks list
+    let hookNames = ""
+    if (hasProductFeatures) {
+        hookNames += `            'actionGetProductPropertiesAfter',\n            'actionProductFormBuilderModifier',\n            'actionAfterUpdateProductFormHandler',\n            'actionProductGridDefinitionModifier',\n            'filterProductContent',\n`
+    }
+    for (const hook of hooks) {
+        hookNames += `            '${hook.name}',\n`
+    }
+
+    // Build install() body
+    let installBody = `        if (!$this->registerHooks()) {\n            return false;\n        }\n`
+    if (hasAdminControllers) {
+        installBody += `        if (!$this->installTab()) {\n            return false;\n        }\n`
+    }
+    if (hasDatabase) {
+        installBody += `        if (!$this->installDatabase()) {\n            return false;\n        }\n`
+    }
+    installBody += `        return true;`
+
+    // Build uninstall() body
+    let uninstallBody = ""
+    if (hasAdminControllers) {
+        uninstallBody += `        if (!$this->unInstallTab()) {\n            return false;\n        }\n`
+    }
+    if (hasDatabase) {
+        uninstallBody += `        if (!$this->unInstallDatabase()) {\n            return false;\n        }\n`
+    }
+    uninstallBody += `        return true;`
+
+    // Build use statements
+    let useStatements = "use Language;\nuse Module;\nuse Tab;\nuse Db;"
+
+    // Build tab methods
+    let tabMethods = ""
+    if (hasAdminControllers) {
+        tabMethods = `
+
+    protected function installTab(): bool
+    {
+        $languages = Language::getLanguages();
+
+        foreach ($this->tabs as $t) {
+            $exist = Tab::getIdFromClassName($t['class_name']);
+            if(!$exist) {
+                $tab = new Tab();
+                $tab->active = true;
+                $tab->enabled = true;
+                $tab->module = $this->module->name;
+                $tab->class_name = $t['class_name'];
+                $tab->id_parent = (int)Tab::getInstanceFromClassName($t['parent_class_name'])->id;
+
+                foreach ($languages as $language) {
+                    $tab->name[$language['id_lang']] = $t['name'];
+                }
+
+                $tab->wording = $t['wording'] ?? "";
+                $tab->wording_domain = $t['wording_domain'] ?? "";
+                $tab->save();
+            }
+        }
+        return true;
+    }
+
+    protected function unInstallTab(): bool
+    {
+        foreach ($this->tabs as $t) {
+            $id = Tab::getIdFromClassName($t['class_name']);
+            if ($id) {
+                $tab = new Tab($id);
+                $tab->delete();
+            }
+        }
+        return true;
+    }`
+    }
+
+    // Build database methods
+    let dbMethods = ""
+    if (hasDatabase) {
+        dbMethods = `
+
+    public function installDatabase(): bool
+    {
+        return $this->executeQueries(Database::installQueries());
+    }
+
+    public function unInstallDatabase(): bool
+    {
+        return $this->executeQueries(Database::uninstallQueries());
+    }
+
+    protected function executeQueries(array $queries): bool
+    {
+        if (empty($queries)) return true;
+        foreach ($queries as $query) {
+            if(!Db::getInstance()->execute($query)) {
+                return false;
+            }
+        }
+        return true;
+    }`
+    }
+
+    return `<?php
 declare(strict_types=1);
 
-namespace {AuthorName}\\{ModuleName}\\Install;
+namespace ${v.AuthorName}\\${v.ModuleName}\\Install;
 
-use Module;
+${useStatements}
 
 class Installer
 {
+${tabsSection}
     private Module $module;
 
     public function __construct(Module $module)
@@ -270,21 +407,21 @@ class Installer
 
     public function install(): bool
     {
-        return $this->installDatabase()
-            && $this->registerHooks();
+${installBody}
     }
 
-    private function installDatabase(): bool
+    public function unInstall(): bool
     {
-        return (new Database())->install();
+${uninstallBody}
     }
 
-    private function registerHooks(): bool
+    public function registerHooks(): bool
     {
-        // Hooks will be registered here
-        return true;
-    }
+        return $this->module->registerHook([
+${hookNames}        ]);
+    }${tabMethods}${dbMethods}
 }`
+}
 
 const databaseTemplate = `<?php
 declare(strict_types=1);
@@ -402,6 +539,21 @@ services:
   # Admin services for {moduleName}
   # Entity services, form types, grid definitions will be added here`
 
+const configAdminServicesV9Template = `imports:
+  - { resource: ../common.yml }
+
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: true
+
+  {AuthorName}\\Module\\{ModuleName}\\:
+    resource: '../../src/'
+    exclude: '../../src/{Entity,Install}'
+
+  # Admin services for {moduleName}`
+
 const configFrontServicesTemplate = `imports:
   - { resource: ../common.yml }
 
@@ -431,35 +583,109 @@ const configEntityRoutesTemplate = `{moduleName}_{entityName}_index:
     defaults:
         _controller: '{AuthorName}\\{ModuleName}\\Controller\\{controllerName}::editAction'`
 
-const controllerTemplate = `<?php
+function buildControllerPreview(
+    variables: Record<string, string>,
+    controllerName: string,
+    formValues?: ModuleFormValues,
+): string {
+    const v = variables
+    const ctrl = formValues?.adminControllers?.find((c) => c.name === controllerName)
+    const isConfig = ctrl?.isConfigController ?? false
+    const isEntity = ctrl?.linkedToEntity ?? false
+    const displayName = formValues?.displayName || v.ModuleName
+
+    if (isConfig) {
+        const ctrlNameLower = controllerName.toLowerCase()
+        const headerTitle = ctrl?.headerTitle || displayName
+        return `<?php
 declare(strict_types=1);
 
-namespace {AuthorName}\\{ModuleName}\\Controller;
+namespace ${v.AuthorName}\\${v.ModuleName}\\Controller;
+
+use PrestaShopBundle\\Controller\\Admin\\FrameworkBundleAdminController;
+use Symfony\\Component\\HttpFoundation\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
+
+class ${controllerName} extends FrameworkBundleAdminController
+{
+    public function configurationFormAction(Request $request): Response
+    {
+        $configForm = $this->get('${v.moduleName}.form.data_handler')->getForm();
+        $configForm->handleRequest($request);
+
+        if ($configForm->isSubmitted() && $configForm->isValid()) {
+            $errors = $this->get('${v.moduleName}.form.data_handler')->save($configForm->getData());
+            if (empty($errors)) {
+                $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+                return $this->redirectToRoute('${v.moduleName}_${ctrlNameLower}_configuration_form');
+            }
+            $this->flashErrors($errors);
+        }
+
+        return $this->render('@Modules/${v.moduleName}/views/templates/admin/${ctrlNameLower}.html.twig', [
+            'enableSidebar' => true,
+            'layoutTitle' => $this->trans('${headerTitle}', 'Modules.${v.ModuleName}.Admin'),
+            'configForm' => $configForm->createView(),
+        ]);
+    }
+}`
+    }
+
+    if (isEntity && ctrl?.entityId) {
+        const entity = formValues?.entities?.find((e) => e.id === ctrl.entityId)
+        const entityName = entity?.name || "Entity"
+        const entityNameLower = entityName.charAt(0).toLowerCase() + entityName.slice(1)
+        const entityHeaderTitle = ctrl?.headerTitle || `Liste des ${entityName}`
+        return `<?php
+declare(strict_types=1);
+
+namespace ${v.AuthorName}\\${v.ModuleName}\\Controller;
+
+use PrestaShopBundle\\Controller\\Admin\\FrameworkBundleAdminController;
+use Symfony\\Component\\HttpFoundation\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
+use Symfony\\Component\\HttpFoundation\\RedirectResponse;
+
+class ${controllerName} extends FrameworkBundleAdminController
+{
+    public function indexAction(Request $request): Response
+    {
+        // Grid listing for ${entityName}
+        return $this->render('@Modules/${v.moduleName}/views/templates/admin/${entityNameLower}_grid.html.twig', [
+            'enableSidebar' => true,
+            'layoutTitle' => $this->trans('${entityHeaderTitle}', 'Modules.${v.ModuleName}.Admin'),
+        ]);
+    }
+
+    public function createAction(Request $request): Response
+    {
+        // Create form for ${entityName}
+    }
+
+    public function editAction(int $${entityNameLower}Id, Request $request): Response
+    {
+        // Edit form for ${entityName}
+    }
+
+    public function deleteAction(int $${entityNameLower}Id, Request $request): RedirectResponse
+    {
+        // Delete ${entityName}
+    }
+}`
+    }
+
+    return `<?php
+declare(strict_types=1);
+
+namespace ${v.AuthorName}\\${v.ModuleName}\\Controller;
 
 use PrestaShopBundle\\Controller\\Admin\\FrameworkBundleAdminController;
 
-class {controllerName} extends FrameworkBundleAdminController
+class ${controllerName} extends FrameworkBundleAdminController
 {
-    public function indexAction()
-    {
-        // Grid listing
-    }
-
-    public function createAction()
-    {
-        // Create form
-    }
-
-    public function editAction(int $id)
-    {
-        // Edit form
-    }
-
-    public function deleteAction(int $id)
-    {
-        // Delete entity
-    }
+    // Controller actions
 }`
+}
 
 const gridDefinitionTemplate = `<?php
 declare(strict_types=1);
@@ -556,6 +782,10 @@ export function getStubPreview(
         return applyVariables(configRoutesTemplate, entityVars)
     }
     if (normPath === "config/admin/services.yml" || normPath.endsWith("/admin/services.yml")) {
+        const version = formValues?.prestashopVersion ?? "9"
+        if (version === "9") {
+            return applyVariables(configAdminServicesV9Template, entityVars)
+        }
         return applyVariables(configAdminServicesTemplate, entityVars)
     }
     if (normPath === "config/front/services.yml" || normPath.endsWith("/front/services.yml")) {
@@ -608,7 +838,7 @@ export function getStubPreview(
 
     // Installer
     if (/src\/Install\/Installer\.php$/.test(normPath)) {
-        return applyVariables(installerTemplate, entityVars)
+        return buildInstallerPreview(entityVars, formValues)
     }
 
     // Database
@@ -670,8 +900,8 @@ export function getStubPreview(
     // Controller
     if (/src\/Controller\/[A-Z][a-zA-Z0-9]*\.php$/.test(normPath)) {
         const ctrlMatch = normPath.match(/\/Controller\/([A-Z][a-zA-Z0-9]*)\.php$/)
-        entityVars.controllerName = ctrlMatch?.[1] || "Controller"
-        return applyVariables(controllerTemplate, entityVars)
+        const ctrlName = ctrlMatch?.[1] || "Controller"
+        return buildControllerPreview(entityVars, ctrlName, formValues)
     }
 
     // Grid/Form/ValueObject generic PHP files
