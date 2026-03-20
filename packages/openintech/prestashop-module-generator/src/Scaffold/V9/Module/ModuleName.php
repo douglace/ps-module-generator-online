@@ -95,6 +95,8 @@ class ModuleName implements ModuleSubInterface
             'authorName' => Str::lower($this->config->getAuthorName()),
             'AuthorName' => Str::ucfirst($this->config->getAuthorName()),
             'authorNameCamelCase' => Str::camel($this->config->getAuthorName()),
+            'displayName' => $this->config->getDisplayName(),
+            'description' => $this->config->getDescription(),
         ];
 
         // Ajouter entity_name si un contrôleur avec entité existe

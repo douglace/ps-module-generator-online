@@ -62,8 +62,14 @@ function App() {
 const container = document.getElementById('app');
 
 if (container) {
-    const apiUrl = container.getAttribute('data-api-url') || '/prestashop-generator/generate';
-    (window as any).__PS_GENERATOR_API_URL__ = apiUrl;
+    const rawApiUrl = container.getAttribute('data-api-url') || '/prestashop-generator/generate';
+    // Always use relative path to avoid mixed-content issues behind reverse proxies
+    try {
+        const parsed = new URL(rawApiUrl, window.location.origin);
+        (window as any).__PS_GENERATOR_API_URL__ = parsed.pathname;
+    } catch {
+        (window as any).__PS_GENERATOR_API_URL__ = rawApiUrl;
+    }
 
     const root = createRoot(container);
     root.render(<App />);

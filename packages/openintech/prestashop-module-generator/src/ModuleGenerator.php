@@ -14,6 +14,8 @@ class ModuleGenerator
         $builder = new Builder($config, $this->registry);
         $builder->build();
 
+        $this->installComposerDependencies($config->getModulePath());
+
         $zipPath = $this->zip($config);
 
         if (config('prestashop-generator.cleanup_after_zip', true)) {
@@ -41,6 +43,50 @@ class ModuleGenerator
         $config->validate();
 
         return $this->generate($config);
+    }
+
+    private function installComposerDependencies(string $modulePath): void
+    {
+        $composerJson = $modulePath . '/composer.json';
+
+        if (!file_exists($composerJson)) {
+            return;
+        }
+
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ];
+
+        $process = proc_open(
+            ['composer', 'install', '--no-dev', '--no-interaction', '--optimize-autoloader', '--no-scripts'],
+            $descriptors,
+            $pipes,
+            $modulePath,
+        );
+
+        if (!is_resource($process)) {
+            logger()->warning('Could not start composer process for generated module', [
+                'path' => $modulePath,
+            ]);
+            return;
+        }
+
+        fclose($pipes[0]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $exitCode = proc_close($process);
+
+        if ($exitCode !== 0) {
+            logger()->warning('Composer install failed for generated module', [
+                'path' => $modulePath,
+                'exit_code' => $exitCode,
+                'stderr' => $stderr,
+            ]);
+        }
     }
 
     private function zip(ModuleConfig $config): string
@@ -73,11 +119,14 @@ class ModuleGenerator
             \RecursiveIteratorIterator::LEAVES_ONLY
         );
 
+        $moduleName = basename($config->getModuleName());
+
         foreach ($files as $file) {
             if (!$file->isDir()) {
                 $filePath = $file->getRealPath();
                 $relativePath = substr($filePath, strlen($fullPath) + 1);
-                $zip->addFile($filePath, $relativePath);
+                // PrestaShop expects files inside a top-level modulename/ directory
+                $zip->addFile($filePath, $moduleName . '/' . $relativePath);
             }
         }
 

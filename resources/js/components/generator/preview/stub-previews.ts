@@ -18,14 +18,104 @@ export function buildVariables(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Stub templates (simplified, representative previews)
-// ---------------------------------------------------------------------------
+/**
+ * Build the main module PHP file preview with conditional sections
+ * matching the real stubs (8/modulename.stub and 9/modulename.stub).
+ */
+function buildMainModulePreview(
+    variables: Record<string, string>,
+    formValues?: ModuleFormValues,
+): string {
+    const v = variables
+    const version = formValues?.prestashopVersion ?? "9"
+    const hasHooks = formValues?.hooks?.some((h) => h.name) ?? false
+    const hasFeatures = formValues?.features?.some((f) => f.name) ?? false
+    const hasAnyHook = hasHooks || hasFeatures
 
-const mainModuleTemplate = `<?php
+    const hasControllerWithEntity = formValues?.adminControllers?.some(
+        (c) => c.name && c.linkedToEntity && c.entityId,
+    ) ?? false
+    const hasControllerConfig = formValues?.adminControllers?.some(
+        (c) => c.name && c.isConfigController,
+    ) ?? false
+    const hasNotController = !hasControllerWithEntity && !hasControllerConfig
+
+    // Namespace differs between PS8 and PS9
+    const nsPrefix = version === "9"
+        ? `${v.AuthorName}\\Module\\${v.ModuleName}`
+        : `${v.AuthorName}\\${v.ModuleName}`
+
+    const psMinVersion = version === "9" ? "9.0.0" : "8.0.0"
+
+    // Build use statements
+    const useStatements: string[] = []
+    if (hasAnyHook) {
+        useStatements.push(`use ${nsPrefix}\\HookDispatcher;`)
+    }
+    useStatements.push(`use ${nsPrefix}\\Install\\Installer;`)
+    useStatements.push(`use PrestaShop\\PrestaShop\\Adapter\\SymfonyContainer;`)
+
+    // Build getContent() body
+    let getContentBody = ""
+    if (hasControllerWithEntity) {
+        const ctrl = formValues!.adminControllers.find(
+            (c) => c.name && c.linkedToEntity && c.entityId,
+        )
+        const entity = formValues!.entities.find((e) => e.id === ctrl?.entityId)
+        const entitySnake = entity?.name
+            ? entity.name.charAt(0).toLowerCase() + entity.name.slice(1)
+            : "entity"
+        getContentBody = `        Tools::redirectAdmin(
+            SymfonyContainer::getInstance()
+                ->get('router')
+                ->generate('${v.moduleName}_${entitySnake}_index')
+        );`
+    } else if (hasControllerConfig) {
+        const ctrl = formValues!.adminControllers.find(
+            (c) => c.name && c.isConfigController,
+        )
+        const ctrlNameLower = ctrl?.name?.toLowerCase() ?? "config"
+        getContentBody = `        Tools::redirectAdmin(
+            SymfonyContainer::getInstance()
+                ->get('router')
+                ->generate('${v.moduleName}_${ctrlNameLower}_configuration_form')
+        );`
+    } else {
+        getContentBody = `        return $this->display(__FILE__, 'views/templates/admin/configure.tpl');`
+    }
+
+    // Build hooks section
+    const hooksSection = hasAnyHook
+        ? `
+    public function __call(string $hookName, array $arguments)
+    {
+        return $this->getHookDispatcher()
+            ->dispatch($hookName, $arguments[0] ?? []);
+    }
+
+    protected function getHookDispatcher(): HookDispatcher
+    {
+        if (!$this->hookDispatcher) {
+            $this->hookDispatcher = new HookDispatcher($this);
+        }
+        return $this->hookDispatcher;
+    }
+`
+        : ""
+
+    const hookDispatcherProp = hasAnyHook
+        ? `
+    /**
+     * @var HookDispatcher
+     */
+    protected $hookDispatcher;
+`
+        : ""
+
+    return `<?php
 declare(strict_types=1);
 
-use {AuthorName}\\{ModuleName}\\Install\\Installer;
+${useStatements.join("\n")}
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -33,22 +123,60 @@ if (!defined('_PS_VERSION_')) {
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-class {ModuleName} extends Module
-{
+class ${v.ModuleName} extends Module
+{${hookDispatcherProp}
     public function __construct()
     {
-        $this->name = '{moduleName}';
+        $this->name = '${v.moduleName}';
+        $this->tab = 'administration';
         $this->version = '1.0.0';
-        $this->author = '{authorName}';
+        $this->author = '${v.authorName}';
         $this->need_instance = 0;
         $this->bootstrap = true;
 
         parent::__construct();
 
-        $this->displayName = $this->trans('{displayName}', [], 'Modules.{ModuleName}.Admin');
-        $this->description = $this->trans('{description}', [], 'Modules.{ModuleName}.Admin');
+        $this->displayName = $this->trans('${v.displayName}', [], 'Modules.${v.ModuleName}.Admin');
+        $this->description = $this->trans('${v.description}', [], 'Modules.${v.ModuleName}.Admin');
+        $this->ps_versions_compliancy = array('min' => '${psMinVersion}', 'max' => _PS_VERSION_);
+    }
+
+    public function install()
+    {
+        if (!parent::install()) {
+            return false;
+        }
+        return (new Installer($this))->install();
+    }
+
+    public function uninstall()
+    {
+        return (new Installer($this))->unInstall()
+            && parent::uninstall();
+    }
+
+    public function getContent()
+    {
+${getContentBody}
+    }
+
+    public function isUsingNewTranslationSystem(): bool
+    {
+        return true;
+    }
+${hooksSection}
+    public function cacheId($name = null)
+    {
+        return $this->getCacheId($name);
     }
 }`
+}
+
+// ---------------------------------------------------------------------------
+// Stub templates (simplified, representative previews)
+// ---------------------------------------------------------------------------
+
+// mainModuleTemplate is now generated dynamically by buildMainModulePreview()
 
 const composerTemplate = `{
     "name": "{authorName}/{moduleName}",
@@ -403,6 +531,7 @@ export function getStubPreview(
     filePath: string,
     variables: Record<string, string>,
     entityName?: string,
+    formValues?: ModuleFormValues,
 ): string | null {
     const normPath = filePath.replace(/\\/g, "/")
 
@@ -554,7 +683,7 @@ export function getStubPreview(
 
     // Main module file — ONLY match root-level modulename.php
     if (/^[a-z][a-z0-9_]*\.php$/.test(normPath)) {
-        return applyVariables(mainModuleTemplate, entityVars)
+        return buildMainModulePreview(entityVars, formValues)
     }
 
     return null

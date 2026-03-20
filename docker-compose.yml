@@ -28,6 +28,8 @@ services:
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
+      APP_URL: https://ps-generator.local
+      TRUSTED_PROXIES: "*"
       DB_CONNECTION: sqlite
       QUEUE_CONNECTION: database
       CACHE_STORE: database
@@ -88,6 +90,7 @@ services:
       - node-modules:/var/www/html/node_modules
     environment:
       NODE_ENV: development
+      VITE_DOCKER: "true"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:5173"]
       interval: 30s

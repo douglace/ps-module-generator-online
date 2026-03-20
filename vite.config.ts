@@ -22,6 +22,7 @@ export default defineConfig({
         strictPort: true,
         ...(isDocker
             ? {
+                  origin: 'https://ps-generator.local',
                   hmr: {
                       host: 'ps-generator.local',
                       protocol: 'wss',

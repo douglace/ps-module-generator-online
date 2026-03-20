@@ -60,7 +60,7 @@ export function FilePreviewDialog({
     }
 
     const variables = buildVariables(formValues)
-    const code = getStubPreview(node.path, variables)
+    const code = getStubPreview(node.path, variables, undefined, formValues)
     const language = detectLanguage(node.path)
 
     const handleCopy = () => {
