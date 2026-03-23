@@ -1,0 +1,13 @@
+{
+    "moduleName": "mymodule",
+    "authorName": "Author",
+    "displayName": "My Module",
+    "description": "A minimal PrestaShop module",
+    "prestashopVersion": "8",
+    "entities": [],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": []
+}

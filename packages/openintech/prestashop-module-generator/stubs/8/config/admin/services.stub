@@ -6,7 +6,7 @@ services:
   _defaults:
     public: true
 
-  {{ configServiceControllers }}  
+  {{ configServiceControllers }}
 
   {{ customProductServices }}
 

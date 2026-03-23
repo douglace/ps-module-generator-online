@@ -265,7 +265,17 @@ class ModuleConfig
 
     public function hasDatabase(): bool
     {
-        return ! empty($this->data['tables']) || ! empty($this->data['entities']);
+        return ! empty($this->data['tables']) || ! empty($this->data['entities']) || $this->hasProductFeatures();
+    }
+
+    public function hasProductFeatures(): bool
+    {
+        foreach ($this->getFeatures() as $feature) {
+            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getFrontControllers(): array

@@ -8,9 +8,11 @@ services:
     autoconfigure: true
     public: true
 
+  {{ if hasAdminController }}
   {{ AuthorName }}\Module\{{ ModuleName }}\Controller\:
     resource: '../../src/Controller/'
     tags: ['controller.service_arguments']
+  {{ endif }}
 
   {{ configServiceControllers }}
 

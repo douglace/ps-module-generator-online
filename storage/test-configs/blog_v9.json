@@ -1,0 +1,40 @@
+{
+    "moduleName": "myblog",
+    "authorName": "Author",
+    "displayName": "My Blog",
+    "description": "A blog module with articles and categories",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Article",
+            "isMultilang": true,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "content", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "active", "type": "boolean", "isMultilang": false }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "Category",
+            "isMultilang": true,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "name", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "description", "type": "text", "isMultilang": true }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminArticleController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] },
+        { "id": "2", "name": "AdminCategoryController", "linkedToEntity": true, "entityId": "2", "isConfigController": false, "configFields": [] }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": true, "entityId": "1" }
+    ],
+    "features": []
+}

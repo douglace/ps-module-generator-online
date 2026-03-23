@@ -509,7 +509,7 @@ class FormType implements ModuleSubInterface
         if($context === 'configuration') {
             $AuthorName = Str::ucfirst($this->config->getAuthorName());
             $ModuleName = Str::ucfirst($this->config->getModuleName());
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Form\\Data\\{$configurationFormTypeName}FormData;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Form\\Data\\{$configurationFormTypeName}FormData;";
         }
 
         // Imports de base toujours nécessaires
@@ -531,7 +531,7 @@ class FormType implements ModuleSubInterface
             $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\FileType;';
             $AuthorName = Str::ucfirst($this->config->getAuthorName());
             $ModuleName = Str::ucfirst($this->config->getModuleName());
-            $imports[] = "use {$AuthorName}\\{$ModuleName}\\Uploader\\CustomImageUploader;";
+            $imports[] = "use {$AuthorName}\\Module\\{$ModuleName}\\Uploader\\CustomImageUploader;";
         }
 
         // Trier et dédupliquer les imports

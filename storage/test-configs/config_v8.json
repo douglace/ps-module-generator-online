@@ -1,0 +1,26 @@
+{
+    "moduleName": "myconfigmodule",
+    "authorName": "Author",
+    "displayName": "My Config Module",
+    "description": "A PrestaShop module with admin configuration page",
+    "prestashopVersion": "8",
+    "entities": [],
+    "adminControllers": [
+        {
+            "id": "1",
+            "name": "AdminConfigController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "api_key", "type": "string", "isMultilang": false, "isMultistore": false },
+                { "id": "2", "name": "enabled", "type": "boolean", "isMultilang": false, "isMultistore": false },
+                { "id": "3", "name": "logo", "type": "image", "isMultilang": false, "isMultistore": false },
+                { "id": "4", "name": "display_mode", "type": "enum", "isMultilang": false, "isMultistore": false, "enumValues": "grid,list,carousel" }
+            ]
+        }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": []
+}

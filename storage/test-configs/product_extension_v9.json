@@ -1,0 +1,26 @@
+{
+    "moduleName": "myproductextension",
+    "authorName": "Author",
+    "displayName": "My Product Extension",
+    "description": "Product extension module with custom features",
+    "prestashopVersion": "9",
+    "entities": [],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "actionProduct", "isCustom": false, "displayEntity": false }
+    ],
+    "features": [
+        {
+            "id": "1",
+            "name": "ProductExtra",
+            "pageType": "product",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "extra_info", "type": "string" },
+                { "id": "2", "name": "extra_description", "type": "text", "isLangField": true }
+            ]
+        }
+    ]
+}

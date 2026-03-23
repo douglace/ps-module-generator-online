@@ -1,0 +1,20 @@
+{
+    "moduleName": "myhooks",
+    "authorName": "Author",
+    "displayName": "My Hooks Collection",
+    "description": "Module demonstrating multiple display and action hooks patterns",
+    "prestashopVersion": "8",
+    "entities": [],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": false },
+        { "id": "2", "name": "displayHeader", "isCustom": false, "displayEntity": false },
+        { "id": "3", "name": "displayFooter", "isCustom": false, "displayEntity": false },
+        { "id": "4", "name": "displayProductAdditionalInfo", "isCustom": false, "displayEntity": false },
+        { "id": "5", "name": "actionCart", "isCustom": false, "displayEntity": false },
+        { "id": "6", "name": "actionCustomer", "isCustom": false, "displayEntity": false }
+    ],
+    "features": []
+}

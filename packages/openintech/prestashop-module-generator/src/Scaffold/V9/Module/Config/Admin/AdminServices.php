@@ -144,6 +144,7 @@ class AdminServices implements ModuleSubInterface
     public function getConditions(): array
     {
         return [
+            'hasAdminController' => $this->config->hasAdminController(),
             'hasCustomProduct' => $this->hasCustomProduct(),
             'useCustomProductLang' => $this->hasCustomProductLang(),
         ];
@@ -156,7 +157,9 @@ class AdminServices implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return true;
+        return $this->config->hasAdminController()
+            || !empty($this->config->getEntities())
+            || !empty($this->config->getFeatures());
     }
 
     private function buildEntities(): string
@@ -222,7 +225,7 @@ class AdminServices implements ModuleSubInterface
 
             // Service FormType
             $services .= "{$moduleName}.form.type.{$controllerNameLower}:\n";
-            $services .= "    class: '{$AuthorName}\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
+            $services .= "    class: '{$AuthorName}\\Module\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
             $services .= "    parent: 'form.type.translatable.aware'\n";
             $services .= "    public: true\n";
             $services .= "    tags:\n";
@@ -230,7 +233,7 @@ class AdminServices implements ModuleSubInterface
 
             // Service FormDataProvider
             $services .= "  {$moduleName}.form.{$controllerNameLower}_form_data_provider:\n";
-            $services .= "    class: '{$AuthorName}\\{$ModuleName}\\Form\\Provider\\{$PrettyControllerName}FormDataProvider'\n";
+            $services .= "    class: '{$AuthorName}\\Module\\{$ModuleName}\\Form\\Provider\\{$PrettyControllerName}FormDataProvider'\n";
             $services .= "    arguments:\n";
             $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_data_configuration'\n\n";
 
@@ -241,12 +244,12 @@ class AdminServices implements ModuleSubInterface
             $services .= "      - '@form.factory'\n";
             $services .= "      - '@prestashop.core.hook.dispatcher'\n";
             $services .= "      - '@{$moduleName}.form.{$controllerNameLower}_form_data_provider'\n";
-            $services .= "      - '{$AuthorName}\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
+            $services .= "      - '{$AuthorName}\\Module\\{$ModuleName}\\Form\\Type\\{$PrettyControllerName}Type'\n";
             $services .= "      - '{$controllerName}'\n\n";
 
             // Service DataConfiguration
             $services .= "  {$moduleName}.form.{$controllerNameLower}_data_configuration:\n";
-            $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Data\\{$PrettyControllerName}FormData\n";
+            $services .= "    class: {$AuthorName}\\Module\\{$ModuleName}\\Form\\Data\\{$PrettyControllerName}FormData\n";
 
             if($hasMultiShop) {
                 $services .= "    arguments:\n";
@@ -288,16 +291,16 @@ class AdminServices implements ModuleSubInterface
         $services = "";
 
         // ProductFormModifier service
-        $services .= "{$AuthorName}\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier:\n";
+        $services .= "{$AuthorName}\\Module\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier:\n";
         $services .= "    autowire: true\n";
-        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier\n";
+        $services .= "    class: {$AuthorName}\\Module\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier\n";
         $services .= "    arguments:\n";
         $services .= "      \$formBuilderModifier: '@form.form_builder_modifier'\n";
         $services .= "      \$productRepository: '@{$authorName}.product.repository.{$moduleName}_product_custom'\n\n";
 
         // CustomProductTabType service
-        $services .= "  {$AuthorName}\\{$ModuleName}\\Form\\Type\\CustomProductTabType:\n";
-        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Form\\Type\\CustomProductTabType\n";
+        $services .= "  {$AuthorName}\\Module\\{$ModuleName}\\Form\\Type\\CustomProductTabType:\n";
+        $services .= "    class: {$AuthorName}\\Module\\{$ModuleName}\\Form\\Type\\CustomProductTabType\n";
         $services .= "    parent: 'form.type.translatable.aware'\n";
         $services .= "    public: true\n";
         $services .= "    arguments:\n";
@@ -307,7 +310,7 @@ class AdminServices implements ModuleSubInterface
 
         // CommandHandler service
         $services .= "  {$authorName}.product.command_handler.bulk_{$moduleName}_save_handler:\n";
-        $services .= "    class: {$AuthorName}\\{$ModuleName}\\Domain\\Custom\\Product\\CommandHandler\\CustomProductCommandHandler\n";
+        $services .= "    class: {$AuthorName}\\Module\\{$ModuleName}\\Domain\\Custom\\Product\\CommandHandler\\CustomProductCommandHandler\n";
         $services .= "    arguments:\n";
 
         // Condition pour useLang
@@ -319,7 +322,7 @@ class AdminServices implements ModuleSubInterface
         $services .= "      - '@doctrine.orm.default_entity_manager'\n";
         $services .= "    tags:\n";
         $services .= "      - name: tactician.handler\n";
-        $services .= "        command: {$AuthorName}\\{$ModuleName}\\Domain\\Custom\\Product\\Command\\CustomProductCommand";
+        $services .= "        command: {$AuthorName}\\Module\\{$ModuleName}\\Domain\\Custom\\Product\\Command\\CustomProductCommand";
 
         return $services;
     }

@@ -1,0 +1,29 @@
+{
+    "moduleName": "mypayment",
+    "authorName": "Author",
+    "displayName": "My Payment Module",
+    "description": "Payment module with API configuration and order validation",
+    "prestashopVersion": "8",
+    "entities": [],
+    "adminControllers": [
+        {
+            "id": "1",
+            "name": "AdminPaymentConfigController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "api_key", "type": "string", "isMultilang": false, "isMultistore": false },
+                { "id": "2", "name": "api_secret", "type": "string", "isMultilang": false, "isMultistore": false },
+                { "id": "3", "name": "sandbox_mode", "type": "boolean", "isMultilang": false, "isMultistore": false },
+                { "id": "4", "name": "payment_method", "type": "enum", "isMultilang": false, "isMultistore": false, "enumValues": "card,bank_transfer,mobile_money" }
+            ]
+        }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "actionValidateOrder", "isCustom": false, "displayEntity": false },
+        { "id": "2", "name": "displayOrderConfirmation", "isCustom": false, "displayEntity": false }
+    ],
+    "features": []
+}

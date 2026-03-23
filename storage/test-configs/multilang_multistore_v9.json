@@ -1,0 +1,30 @@
+{
+    "moduleName": "mymultilang",
+    "authorName": "Author",
+    "displayName": "My Multilang Module",
+    "description": "Module with multilang and multistore entity to validate lang/shop scaffolding",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Faq",
+            "isMultilang": true,
+            "isMultistore": true,
+            "fields": [
+                { "id": "1", "name": "question", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "answer", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "sort_order", "type": "integer", "isMultilang": false },
+                { "id": "4", "name": "active", "type": "boolean", "isMultilang": false }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminFaqController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": true, "entityId": "1" }
+    ],
+    "features": []
+}

@@ -1,0 +1,47 @@
+{
+    "moduleName": "myapi",
+    "authorName": "Author",
+    "displayName": "My API Module",
+    "description": "API-first module exposing entities via API Platform (PrestaShop 9 only)",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "ProductReview",
+            "isMultilang": false,
+            "isMultistore": false,
+            "exposeApi": true,
+            "apiGet": true,
+            "apiCreate": true,
+            "apiUpdate": true,
+            "apiDelete": true,
+            "fields": [
+                { "id": "1", "name": "product_id", "type": "integer", "isMultilang": false },
+                { "id": "2", "name": "customer_name", "type": "string", "isMultilang": false },
+                { "id": "3", "name": "rating", "type": "integer", "isMultilang": false },
+                { "id": "4", "name": "comment", "type": "text", "isMultilang": false },
+                { "id": "5", "name": "approved", "type": "boolean", "isMultilang": false }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "ReviewCategory",
+            "isMultilang": true,
+            "isMultistore": false,
+            "exposeApi": true,
+            "apiGet": true,
+            "apiCreate": true,
+            "apiUpdate": true,
+            "apiDelete": true,
+            "fields": [
+                { "id": "1", "name": "name", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "slug", "type": "string", "isMultilang": false }
+            ]
+        }
+    ],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": []
+}

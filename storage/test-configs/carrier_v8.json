@@ -1,0 +1,40 @@
+{
+    "moduleName": "mycarrier",
+    "authorName": "Author",
+    "displayName": "My Carrier Module",
+    "description": "Carrier management module with shipping zones and pricing",
+    "prestashopVersion": "8",
+    "entities": [
+        {
+            "id": "1",
+            "name": "CarrierZone",
+            "isMultilang": false,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "zone_name", "type": "string", "isMultilang": false },
+                { "id": "2", "name": "price", "type": "decimal", "isMultilang": false },
+                { "id": "3", "name": "max_weight", "type": "decimal", "isMultilang": false },
+                { "id": "4", "name": "active", "type": "boolean", "isMultilang": false }
+            ]
+        }
+    ],
+    "adminControllers": [
+        {
+            "id": "1",
+            "name": "AdminCarrierConfigController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "carrier_name", "type": "string", "isMultilang": false, "isMultistore": false },
+                { "id": "2", "name": "tracking_url", "type": "string", "isMultilang": false, "isMultistore": false },
+                { "id": "3", "name": "free_shipping_threshold", "type": "decimal", "isMultilang": false, "isMultistore": false }
+            ]
+        }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "actionCart", "isCustom": false, "displayEntity": false }
+    ],
+    "features": []
+}

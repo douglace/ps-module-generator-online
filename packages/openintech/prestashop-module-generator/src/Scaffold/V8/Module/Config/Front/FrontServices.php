@@ -33,7 +33,7 @@ class FrontServices implements ModuleSubInterface
         $stub->setExt('yml');
         $stub->setReplaces($this->getCommonReplaces());
         $stub->setConditions($this->getConditions());
-        $stub->setCanGenerate($this->canGenerate());
+        $stub->setCanGenerate(true);
         return $stub;
     }
 

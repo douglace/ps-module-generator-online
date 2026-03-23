@@ -5,10 +5,11 @@ namespace {{ AuthorName }}\Module\{{ ModuleName }}\Controller;
 use PrestaShopBundle\Component\CsvResponse;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Service\Grid\ResponseBuilder;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\Response;
 
 {{ if hasConfigueImage }}
 use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
@@ -19,18 +20,18 @@ use {{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader;
 class {{ ControllerName }} extends PrestaShopAdminController
 {
     {{ if isNotEntity }}
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function indexAction(Request $request)
+    public function indexAction(Request $request): Response
     {
-        return "Hello world";
+        return new Response("Hello world");
     }
     {{ endif }}
 
     {{ if isConfigurationController }}
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function indexAction(Request $request)
-    {
-        $configFormDataHandler = $this->get('{{ moduleName }}.form.{{ controllerNameLower }}_form_data_handler');
+    public function indexAction(
+        Request $request,
+        #[Autowire(service: '{{ moduleName }}.form.{{ controllerNameLower }}_form_data_handler')]
+        $configFormDataHandler
+    ): Response {
         $configForm = $configFormDataHandler->getForm();
         $configForm->handleRequest($request);
 
@@ -39,7 +40,7 @@ class {{ ControllerName }} extends PrestaShopAdminController
             $errors = $configFormDataHandler->save($configForm->getData());
 
             if (empty($errors)) {
-                $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $this->redirectToRoute('{{ moduleName }}_{{ controllerNameLower }}_configuration_form');
             }
@@ -49,41 +50,41 @@ class {{ ControllerName }} extends PrestaShopAdminController
 
         return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ controllerNameLower }}.html.twig', [
             'enableSidebar' => true,
-            'layoutTitle' => $this->trans('{{ headerTitle }}', 'Modules.{{ ModuleName }}.Admin'),
+            'layoutTitle' => $this->trans('{{ headerTitle }}', [], 'Modules.{{ ModuleName }}.Admin'),
             'configForm' => $configForm->createView(),
         ]);
     }
     {{ endif }}
 
     {{ if isEntity }}
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function indexAction(Request $request, {{ EntityName }}Filters $filters)
-    {
-        $gridFactory = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.grid_factory');
+    public function indexAction(
+        Request $request,
+        {{ EntityName }}Filters $filters,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.grid.grid_factory')]
+        $gridFactory
+    ): Response {
         $grid = $gridFactory->getGrid($filters);
 
         return $this->render('@Modules/{{ moduleName }}/views/templates/admin/{{ entityNameSnakeCase }}.grid.html.twig', [
             'enableSidebar' => true,
             'layoutHeaderToolbarBtn' => $this->getToolbarButtons(),
-            'layoutTitle' => $this->trans('{{ headerTitle }}', 'Modules.{{ ModuleName }}.Admin'),
+            'layoutTitle' => $this->trans('{{ headerTitle }}', [], 'Modules.{{ ModuleName }}.Admin'),
             '{{ entityName }}Grid' => $this->presentGrid($grid),
         ]);
     }
 
     /**
      * Provides filters functionality.
-     *
-     * @param Request $request
-     *
-     * @return RedirectResponse
      */
-    public function searchAction(Request $request): RedirectResponse
-    {
-        /** @var ResponseBuilder $responseBuilder */
-        $responseBuilder = $this->get('prestashop.bundle.grid.response_builder');
-
+    public function searchAction(
+        Request $request,
+        #[Autowire(service: 'prestashop.bundle.grid.response_builder')]
+        ResponseBuilder $responseBuilder,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.grid.definition.factory')]
+        $gridDefinitionFactory
+    ): RedirectResponse {
         return $responseBuilder->buildSearchResponse(
-            $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.grid.definition.factory'),
+            $gridDefinitionFactory,
             $request,
             {{ EntityName }}DefinitionFactory::GRID_ID,
             '{{ moduleName }}_{{ entityNameLower }}_index'
@@ -94,27 +95,29 @@ class {{ ControllerName }} extends PrestaShopAdminController
     {
         return [
             'add' => [
-                'desc' => $this->trans('Add new item', 'Modules.{{ ModuleName }}.Admin'),
+                'desc' => $this->trans('Add new item', [], 'Modules.{{ ModuleName }}.Admin'),
                 'icon' => 'add_circle_outline',
                 'href' => $this->generateUrl('{{ moduleName }}_{{ entityNameLower }}_create'),
             ],
         ];
     }
 
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function createAction(Request $request)
-    {
-        $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
+    public function createAction(
+        Request $request,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder')]
+        $formBuilder,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler')]
+        $formHandler
+    ): Response {
         $form = $formBuilder->getForm();
         $form->handleRequest($request);
 
-        $formHandler = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler');
         $result = $formHandler->handle($form);
 
         if (null !== $result->getIdentifiableObjectId()) {
             $this->addFlash(
                 'success',
-                $this->trans('Successful creation.', 'Admin.Notifications.Success')
+                $this->trans('Successful creation.', [], 'Admin.Notifications.Success')
             );
 
             return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
@@ -125,22 +128,25 @@ class {{ ControllerName }} extends PrestaShopAdminController
         ]);
     }
 
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function editAction(${{ entityName }}Id, Request $request)
-    {
-        $formBuilder = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder');
+    public function editAction(
+        ${{ entityName }}Id,
+        Request $request,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.builder')]
+        $formBuilder,
+        #[Autowire(service: '{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler')]
+        $formHandler
+    ): Response {
         $form = $formBuilder->getFormFor(${{ entityName }}Id, [
             '{{ entityName }}Id' => ${{ entityName }}Id
         ]);
         $form->handleRequest($request);
 
-        $formHandler = $this->get('{{ moduleNameLower }}.{{ entityNameLower }}.form.identifiable.object.handler');
         $result = $formHandler->handleFor(${{ entityName }}Id, $form);
 
         if (null !== $result->getIdentifiableObjectId()) {
             $this->addFlash(
                 'success',
-                $this->trans('Successful creation.', 'Admin.Notifications.Success')
+                $this->trans('Successful update.', [], 'Admin.Notifications.Success')
             );
 
             return $this->redirectToRoute('{{ moduleName }}_{{ entityNameLower }}_index');
@@ -151,14 +157,7 @@ class {{ ControllerName }} extends PrestaShopAdminController
         ]);
     }
 
-    /**
-     * @param Request $request
-     * @return RedirectResponse
-     * @throws CannotDeleteImage{{ EntityName }}Exception
-     * @throws InvalidBulkId{{ EntityName }}Exception
-     */
-    #[IsGranted('ROLE_MOD_MODULE')]
-    public function deleteBulkAction(Request $request)
+    public function deleteBulkAction(Request $request): RedirectResponse
     {
         ${{ entityNamePlural }}ToDelete = $request->request->get('{{ moduleNameLower }}_{{ entityNameLower }}_{{ entityNameLower }}_id');
 
@@ -176,7 +175,7 @@ class {{ ControllerName }} extends PrestaShopAdminController
 
                 $this->addFlash(
                     'success',
-                    $this->trans('The items has been successfully delete.', 'Admin.Notifications.Success')
+                    $this->trans('The items has been successfully delete.', [], 'Admin.Notifications.Success')
                 );
             }
         } catch (Invalid{{ EntityName }}IdException $exception) {
@@ -191,10 +190,6 @@ class {{ ControllerName }} extends PrestaShopAdminController
     {{ endif }}
 
     {{ if hasConfigueImage }}
-    /**
-     * @param int $espritCtaBlogId
-     * @return RedirectResponse
-     */
     public function deleteImageAction(string $imageName): RedirectResponse
     {
         try {
@@ -202,20 +197,20 @@ class {{ ControllerName }} extends PrestaShopAdminController
             if (!file_exists($imgPath)) {
                 throw new \Exception(sprintf(
                     'image with id "%s" does not exist',
-                    $imgPath 
+                    $imgPath
                 ));
             }
 
             if (unlink($imgPath)) {
                 throw new \Exception(sprintf(
                     'Cannot delete image with id "%s"',
-                    $imgPath 
+                    $imgPath
                 ));
             }
 
             $this->addFlash(
                 'success',
-                $this->trans('The image was successfully deleted.', 'Admin.Notifications.Success')
+                $this->trans('The image was successfully deleted.', [], 'Admin.Notifications.Success')
             );
         } catch (\Exception $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages()));

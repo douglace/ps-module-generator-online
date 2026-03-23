@@ -1,0 +1,35 @@
+{
+    "moduleName": "myportfolio",
+    "authorName": "Author",
+    "displayName": "My Portfolio",
+    "description": "A portfolio gallery module with project management",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Project",
+            "isMultilang": true,
+            "isMultistore": false,
+            "hasMainImage": true,
+            "hasSortPosition": true,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "description", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "client_name", "type": "string", "isMultilang": false },
+                { "id": "4", "name": "project_url", "type": "string", "isMultilang": false },
+                { "id": "5", "name": "active", "type": "boolean", "isMultilang": false }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminProjectController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] }
+    ],
+    "frontControllers": [
+        { "id": "1", "name": "PortfolioList", "linkedToEntity": true, "entityId": "1" }
+    ],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": true, "entityId": "1" }
+    ],
+    "features": []
+}

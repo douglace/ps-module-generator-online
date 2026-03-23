@@ -143,6 +143,7 @@ class CustomProductEntity implements ModuleSubInterface
     private function generateProperty(array $field): string
     {
         $name = Str::camel($field['name']);
+        $columnName = Str::snake($field['name']);
         $type = $field['type'];
 
         $phpType = $this->mapTypeToPhpType($type);
@@ -151,7 +152,7 @@ class CustomProductEntity implements ModuleSubInterface
         return "/**
      * @var {$phpType}
      *
-     * @ORM\Column(name=\"{$name}\", type=\"{$ormType}\")
+     * @ORM\Column(name=\"{$columnName}\", type=\"{$ormType}\")
      */
     private \${$name};";
     }

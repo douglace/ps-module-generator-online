@@ -203,7 +203,7 @@ class AdminController implements ModuleSubInterface
             $fieldName = $field['name'];
             $fieldLabel = Str::ucfirst($field['name']);
 
-            $fields[] = "'{$fieldName}' => \$this->trans('{$fieldLabel}', 'Admin.Global'),";
+            $fields[] = "'{$fieldName}' => \$this->trans('{$fieldLabel}', [], 'Admin.Global'),";
         }
 
         return implode("\n            ", $fields);
@@ -327,12 +327,12 @@ class AdminController implements ModuleSubInterface
         }
         $method .= "            \$this->addFlash(\n";
         $method .= "                'success',\n";
-        $method .= "                \$this->trans('Successful deletion.', 'Admin.Notifications.Success')\n";
+        $method .= "                \$this->trans('Successful deletion.', [], 'Admin.Notifications.Success')\n";
         $method .= "            );\n";
         $method .= "        } else {\n";
         $method .= "            \$this->addFlash(\n";
         $method .= "                'error',\n";
-        $method .= "                \$this->trans('Something wen wrong.', 'Admin.Notifications.Success')\n";
+        $method .= "                \$this->trans('Something went wrong.', [], 'Admin.Notifications.Error')\n";
         $method .= "            );\n";
         $method .= "        }\n\n";
         $method .= "        return \$this->redirectToRoute('{$moduleName}_{$entityNameLower}_index');\n";
@@ -364,7 +364,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            );\n\n";
         $methods[] = "            \$this->addFlash(\n";
         $methods[] = "                'success',\n";
-        $methods[] = "                \$this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')\n";
+        $methods[] = "                \$this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success')\n";
         $methods[] = "            );\n";
         $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulkId{$entityName}Exception \$e) {\n";
         $methods[] = "            \$this->addFlash(\n";
@@ -394,7 +394,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            );\n\n";
         $methods[] = "            \$this->addFlash(\n";
         $methods[] = "                'success',\n";
-        $methods[] = "                \$this->trans('The status has been successfully updated.', 'Admin.Notifications.Success')\n";
+        $methods[] = "                \$this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success')\n";
         $methods[] = "            );\n";
         $methods[] = "        } catch (Invalid{$entityName}IdException | InvalidBulkId{$entityName}Exception \$e) {\n";
         $methods[] = "            \$this->addFlash(\n";
@@ -431,7 +431,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            );\n\n";
         $method .= "            \$response = [\n";
         $method .= "                'status' => true,\n";
-        $method .= "                'message' => \$this->trans('The status has been successfully updated.', 'Admin.Notifications.Success'),\n";
+        $method .= "                'message' => \$this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success'),\n";
         $method .= "            ];\n";
         $method .= "        } catch (CannotToggle{$entityName}Exception | Invalid{$entityName}IdException \$e) {\n";
         $method .= "            \$response = [\n";
@@ -463,15 +463,17 @@ class AdminController implements ModuleSubInterface
         $moduleName = Str::lower($this->config->getModuleName());
         $hasLang = !empty($entity['isMultilang']);
 
-        $method = "public function exportAction({$EntityName}Filters \$filters): CsvResponse\n";
-        $method .= "    {\n";
+        $method = "public function exportAction(\n";
+        $method .= "        {$EntityName}Filters \$filters,\n";
+        $method .= "        #[Autowire(service: '{$moduleNameLower}.{$entityName}.grid.grid_factory')]\n";
+        $method .= "        \${$entityName}GridFactory\n";
+        $method .= "    ): CsvResponse {\n";
         $method .= "        \$filters = new {$EntityName}Filters(['limit' => null] + \$filters->all());\n";
-        $method .= "        \${$entityName}GridFactory = \$this->get('{$moduleNameLower}.{$entityName}.grid.grid_factory');\n";
         $method .= "        \${$entityName}Grid = \${$entityName}GridFactory->getGrid(\$filters);\n\n";
         $method .= "        \$headers = [\n";
-        $method .= "            '{$EntityName}Id' => \$this->trans('ID', 'Admin.Global'),\n";
+        $method .= "            '{$EntityName}Id' => \$this->trans('ID', [], 'Admin.Global'),\n";
         if ($hasLang) {
-            $method .= "            'langId' => \$this->trans('Langue', 'Admin.Global'),\n";
+            $method .= "            'langId' => \$this->trans('Langue', [], 'Admin.Global'),\n";
         }
         $method .= "            " . $this->generateExportFields($entity) . "\n";
         $method .= "        ];\n\n";
@@ -513,15 +515,15 @@ class AdminController implements ModuleSubInterface
         $messages = [];
 
         if ($hasImage) {
-            $messages[] = "CannotDeleteImage{$EntityName}Exception::class => \$this->trans('Unable to delete image.', 'Admin.Notifications.Error'),";
+            $messages[] = "CannotDeleteImage{$EntityName}Exception::class => \$this->trans('Unable to delete image.', [], 'Admin.Notifications.Error'),";
         }
 
         if ($hasActive) {
-            $messages[] = "CannotToggle{$EntityName}Exception::class => \$this->trans('Unable to toggle {$EntityName} status.', 'Admin.Notifications.Error'),";
+            $messages[] = "CannotToggle{$EntityName}Exception::class => \$this->trans('Unable to toggle {$EntityName} status.', [], 'Admin.Notifications.Error'),";
         }
 
         if ($hasPosition) {
-            $messages[] = "CannotUpdate{$EntityName}PositionException::class => \$this->trans('Unable to update {$EntityName} position.', 'Admin.Notifications.Error'),";
+            $messages[] = "CannotUpdate{$EntityName}PositionException::class => \$this->trans('Unable to update {$EntityName} position.', [], 'Admin.Notifications.Error'),";
         }
 
         return implode("\n            ", $messages);
@@ -570,7 +572,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            \$this->getCommandBus()->handle(\n";
         $method .= "                new Update{$EntityName}PositionCommand(\$positionsData)\n";
         $method .= "            );\n\n";
-        $method .= "            \$this->addFlash('success', \$this->trans('Successful update.', 'Admin.Notifications.Success'));\n";
+        $method .= "            \$this->addFlash('success', \$this->trans('Successful update.', [], 'Admin.Notifications.Success'));\n";
         $method .= "        } catch (CannotUpdate{$EntityName}PositionException \$e) {\n";
         $method .= "            \$this->addFlash(\n";
         $method .= "                'error',\n";
@@ -612,7 +614,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            \$this->deleteUploadedImage(\${$entityNameLower}Id);\n\n";
         $methods[] = "            \$this->addFlash(\n";
         $methods[] = "                'success',\n";
-        $methods[] = "                \$this->trans('The image was successfully deleted.', 'Admin.Notifications.Success')\n";
+        $methods[] = "                \$this->trans('The image was successfully deleted.', [], 'Admin.Notifications.Success')\n";
         $methods[] = "            );\n";
         $methods[] = "        } catch (CannotDeleteImage{$EntityName}Exception \$e) {\n";
         $methods[] = "            \$this->addFlash('error', \$this->getErrorMessageForException(\$e, \$this->getErrorMessages()));\n";
