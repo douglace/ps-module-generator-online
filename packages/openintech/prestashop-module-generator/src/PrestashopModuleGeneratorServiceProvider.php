@@ -4,6 +4,7 @@ namespace OpenInTech\PrestashopModuleGenerator;
 
 use Illuminate\Support\ServiceProvider;
 use OpenInTech\PrestashopModuleGenerator\Console\GenerateModuleCommand;
+use OpenInTech\PrestashopModuleGenerator\Console\TestTemplateCommand;
 
 class PrestashopModuleGeneratorServiceProvider extends ServiceProvider
 {
@@ -50,6 +51,7 @@ class PrestashopModuleGeneratorServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GenerateModuleCommand::class,
+                TestTemplateCommand::class,
             ]);
         }
     }
