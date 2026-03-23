@@ -22,6 +22,7 @@ import { SummaryPanel } from "@/components/generator/summary-panel"
 import { ImportConfigDialog } from "@/components/generator/import-config-dialog"
 import { useKeyboardShortcuts } from "@/components/generator/hooks/use-keyboard-shortcuts"
 import { useModuleConfigStore } from "@/store/module-config-store"
+import { FullPreviewDialog } from "@/components/generator/preview/full-preview-dialog"
 
 export type Section =
     | "module"
@@ -42,6 +43,9 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
     const [summaryOpen, setSummaryOpen] = useState(false)
     const [importDialogOpen, setImportDialogOpen] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [fullPreviewOpen, setFullPreviewOpen] = useState(false)
+    const [fullPreviewData, setFullPreviewData] = useState<{ moduleName: string; fileCount: number; files: Array<{ path: string; content: string | null; size: number; extension: string }> } | null>(null)
+    const [previewLoading, setPreviewLoading] = useState(false)
     const [previewOpen, setPreviewOpen] = useState(() => {
         if (typeof window === "undefined") return true
         return localStorage.getItem("ps-generator-preview-open") !== "false"
@@ -147,6 +151,33 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
         }
     }, [form, addConfig])
 
+    const handlePreview = useCallback(async () => {
+        const isValid = await form.trigger()
+        if (!isValid) {
+            toast.error("Formulaire invalide", {
+                description: "Veuillez corriger les erreurs avant de prévisualiser.",
+            })
+            return
+        }
+
+        setPreviewLoading(true)
+        const data = form.getValues()
+
+        try {
+            const apiUrl =
+                (window as any).__PS_GENERATOR_API_URL__?.replace('/generate', '/preview') ||
+                "/prestashop-generator/preview"
+            const response = await axios.post(apiUrl, data)
+            setFullPreviewData(response.data)
+            setFullPreviewOpen(true)
+        } catch (error) {
+            console.error("Erreur lors de la prévisualisation:", error)
+            toast.error("Erreur lors de la prévisualisation du module")
+        } finally {
+            setPreviewLoading(false)
+        }
+    }, [form])
+
     const handleExport = useCallback(() => {
         const data = form.getValues()
         const json = JSON.stringify(data, null, 2)
@@ -171,6 +202,9 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
             switch (action) {
                 case "generate":
                     handleGenerate()
+                    break
+                case "preview":
+                    handlePreview()
                     break
                 case "save":
                     handleSave()
@@ -358,9 +392,11 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     form={form}
                     onSave={handleSave}
                     onGenerate={handleGenerate}
+                    onPreview={handlePreview}
                     onExport={handleExport}
                     onImport={handleImport}
                     loading={loading}
+                    previewLoading={previewLoading}
                     onTogglePreview={togglePreview}
                     previewOpen={previewOpen}
                 />
@@ -432,6 +468,12 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     open={importDialogOpen}
                     onOpenChange={setImportDialogOpen}
                     form={form}
+                />
+
+                <FullPreviewDialog
+                    open={fullPreviewOpen}
+                    onOpenChange={setFullPreviewOpen}
+                    data={fullPreviewData}
                 />
             </div>
         </TooltipProvider>

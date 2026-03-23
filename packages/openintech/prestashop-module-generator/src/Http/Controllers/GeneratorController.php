@@ -14,6 +14,58 @@ class GeneratorController extends Controller
         return view('prestashop-generator::generator');
     }
 
+    public function preview(GenerateModuleRequest $request, ModuleGenerator $generator)
+    {
+        $validated = $request->validated();
+        $result = $generator->generateFromArray($validated);
+
+        if (!file_exists($result->zipPath)) {
+            return response()->json(['error' => 'Generation failed'], 500);
+        }
+
+        $files = [];
+        $zip = new \ZipArchive();
+        if ($zip->open($result->zipPath) === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $filename = $zip->getNameIndex($i);
+                // Skip directories
+                if (str_ends_with($filename, '/')) {
+                    continue;
+                }
+
+                $content = $zip->getFromIndex($i);
+                $ext = pathinfo($filename, PATHINFO_EXTENSION);
+
+                // Only include text files, skip binary (vendor, images)
+                $textExts = ['php', 'yml', 'yaml', 'json', 'twig', 'tpl', 'js', 'css', 'md', 'xml', 'txt'];
+                if (in_array($ext, $textExts)) {
+                    $files[] = [
+                        'path' => $filename,
+                        'content' => $content,
+                        'size' => strlen($content),
+                        'extension' => $ext,
+                    ];
+                } else {
+                    $files[] = [
+                        'path' => $filename,
+                        'content' => null,
+                        'size' => strlen($content),
+                        'extension' => $ext,
+                    ];
+                }
+            }
+            $zip->close();
+        }
+
+        @unlink($result->zipPath);
+
+        return response()->json([
+            'moduleName' => $result->moduleName,
+            'fileCount' => count($files),
+            'files' => $files,
+        ]);
+    }
+
     public function generate(GenerateModuleRequest $request, ModuleGenerator $generator)
     {
         $validated = $request->validated();

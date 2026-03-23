@@ -1,5 +1,5 @@
 import { type UseFormReturn } from "react-hook-form"
-import { Box, Download, Loader2, PanelRightClose, PanelRightOpen, Save, Upload, Zap } from "lucide-react"
+import { Box, Download, Eye, Loader2, PanelRightClose, PanelRightOpen, Save, Upload, Zap } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,9 +13,11 @@ interface GeneratorHeaderProps {
     form: UseFormReturn<ModuleFormValues>
     onSave: () => void
     onGenerate: () => void
+    onPreview?: () => void
     onExport: () => void
     onImport: () => void
     loading: boolean
+    previewLoading?: boolean
     onTogglePreview?: () => void
     previewOpen?: boolean
 }
@@ -24,9 +26,11 @@ export function GeneratorHeader({
     form,
     onSave,
     onGenerate,
+    onPreview,
     onExport,
     onImport,
     loading,
+    previewLoading,
     onTogglePreview,
     previewOpen,
 }: GeneratorHeaderProps) {
@@ -124,6 +128,29 @@ export function GeneratorHeader({
                         </kbd>
                     </TooltipContent>
                 </Tooltip>
+
+                {onPreview && (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onPreview}
+                                disabled={previewLoading}
+                                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                            >
+                                {previewLoading ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Eye className="h-4 w-4" />
+                                )}
+                                <span>Preview</span>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">Prévisualiser le code généré</TooltipContent>
+                    </Tooltip>
+                )}
 
                 <Tooltip>
                     <TooltipTrigger asChild>
