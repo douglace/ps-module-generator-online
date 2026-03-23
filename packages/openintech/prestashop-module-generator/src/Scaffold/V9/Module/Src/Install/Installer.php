@@ -61,6 +61,16 @@ class Installer implements ModuleSubInterface
         return true;
     }
 
+    private function entityHasField(array $entity, string $fieldName): bool
+    {
+        foreach ($entity['fields'] ?? [] as $field) {
+            if (($field['name'] ?? '') === $fieldName) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private function isPaymentModule(): bool
     {
         foreach ($this->config->getHooks() as $hook) {
@@ -177,6 +187,16 @@ class Installer implements ModuleSubInterface
                 // Ajouter une clé pour id_shop si multiboutique
                 if (isset($entity['isMultistore']) && $entity['isMultistore']) {
                     $queries .= ",\n    KEY `id_shop` (`id_shop`)";
+                }
+
+                // Index sur active pour filtrage front-office
+                if ($this->entityHasField($entity, 'active')) {
+                    $queries .= ",\n    KEY `active` (`active`)";
+                }
+
+                // Index sur position pour tri
+                if (isset($entity['hasSortPosition']) && $entity['hasSortPosition']) {
+                    $queries .= ",\n    KEY `position` (`position`)";
                 }
 
                 $queries .= "\n";
