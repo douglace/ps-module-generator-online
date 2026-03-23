@@ -23,6 +23,7 @@ import { ImportConfigDialog } from "@/components/generator/import-config-dialog"
 import { useKeyboardShortcuts } from "@/components/generator/hooks/use-keyboard-shortcuts"
 import { useModuleConfigStore } from "@/store/module-config-store"
 import { FullPreviewDialog } from "@/components/generator/preview/full-preview-dialog"
+import { ConfigHistoryDialog } from "@/components/generator/config-history-dialog"
 
 export type Section =
     | "module"
@@ -42,6 +43,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
     const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
     const [summaryOpen, setSummaryOpen] = useState(false)
     const [importDialogOpen, setImportDialogOpen] = useState(false)
+    const [historyOpen, setHistoryOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [fullPreviewOpen, setFullPreviewOpen] = useState(false)
     const [fullPreviewData, setFullPreviewData] = useState<{ moduleName: string; fileCount: number; files: Array<{ path: string; content: string | null; size: number; extension: string }> } | null>(null)
@@ -408,6 +410,7 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                         form={form}
                         onOpenTemplates={() => setTemplatePickerOpen(true)}
                         onOpenSummary={() => setSummaryOpen(true)}
+                        onOpenHistory={() => setHistoryOpen(true)}
                         onOpenCommandPalette={() =>
                             setCommandPaletteOpen(true)
                         }
@@ -474,6 +477,12 @@ export function GeneratorLayout({ form }: GeneratorLayoutProps) {
                     open={fullPreviewOpen}
                     onOpenChange={setFullPreviewOpen}
                     data={fullPreviewData}
+                />
+
+                <ConfigHistoryDialog
+                    open={historyOpen}
+                    onOpenChange={setHistoryOpen}
+                    onLoadConfig={handleLoadConfig}
                 />
             </div>
         </TooltipProvider>

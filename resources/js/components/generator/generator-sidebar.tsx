@@ -8,6 +8,7 @@ import {
     Puzzle,
     Sparkles,
     ListChecks,
+    History,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -21,6 +22,7 @@ interface GeneratorSidebarProps {
     form: UseFormReturn<ModuleFormValues>
     onOpenTemplates: () => void
     onOpenSummary: () => void
+    onOpenHistory?: () => void
     onOpenCommandPalette: () => void
 }
 
@@ -48,6 +50,7 @@ export function GeneratorSidebar({
     form,
     onOpenTemplates,
     onOpenSummary,
+    onOpenHistory,
     onOpenCommandPalette,
 }: GeneratorSidebarProps) {
     const entities = form.watch("entities")
@@ -130,6 +133,17 @@ export function GeneratorSidebar({
                     <ListChecks className="h-4 w-4 shrink-0" />
                     <span>Résumé</span>
                 </button>
+
+                {onOpenHistory && (
+                    <button
+                        type="button"
+                        onClick={onOpenHistory}
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm cursor-pointer transition-colors text-zinc-400 hover:bg-zinc-800/50"
+                    >
+                        <History className="h-4 w-4 shrink-0" />
+                        <span>Historique</span>
+                    </button>
+                )}
             </nav>
 
             <div className="px-4 py-3 border-t border-zinc-800">
