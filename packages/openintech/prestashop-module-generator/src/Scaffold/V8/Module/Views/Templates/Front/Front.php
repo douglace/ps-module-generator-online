@@ -188,11 +188,13 @@ class Front implements ModuleSubInterface
     {
         return [
             'hasImage' => $this->hasImageField($entity),
+            'notHasImage' => !$this->hasImageField($entity),
             'hasMultilang' => $this->hasMultilangField($entity),
             'hasPosition' => $this->hasPositionField($entity),
             'hasActive' => $this->hasActiveField($entity),
             'hasDescription' => $this->hasDescriptionField($entity),
             'hasTitle' => $this->hasTitleField($entity),
+            'notHasTitle' => !$this->hasTitleField($entity),
             'hasDate' => $this->hasDateField($entity),
         ];
     }
@@ -225,26 +227,28 @@ class Front implements ModuleSubInterface
             return '';
         }
 
+        $varName = Str::snake($entity['name']);
         $display = '';
         foreach ($entity['fields'] as $field) {
             if (isset($field['name']) && $field['name'] !== 'id') {
                 $fieldName = $field['name'];
                 $fieldType = $field['type'] ?? 'string';
+                $label = Str::title(str_replace('_', ' ', $fieldName));
 
-                $display .= "    <div class=\"field-{$fieldName}\">\n";
-                $display .= "        <label>" . Str::title(str_replace('_', ' ', $fieldName)) . ":</label>\n";
+                $display .= "          <div class=\"field-{$fieldName} mb-3\">\n";
+                $display .= "            <strong>{$label}:</strong>\n";
 
-                if ($fieldType === 'text') {
-                    $display .= "        <div class=\"content\">{{\$entity.{$fieldName}|nl2br nofilter}}</div>\n";
+                if ($fieldType === 'html' || $fieldType === 'text') {
+                    $display .= "            <div class=\"content\">{\${$varName}.{$fieldName} nofilter}</div>\n";
                 } elseif ($fieldType === 'date') {
-                    $display .= "        <div class=\"content\">{{\$entity.{$fieldName}|date_format:'%d/%m/%Y'}}</div>\n";
+                    $display .= "            <div class=\"content\">{\${$varName}.{$fieldName}|date_format:'%d/%m/%Y'}</div>\n";
                 } elseif ($fieldType === 'boolean') {
-                    $display .= "        <div class=\"content\">{{if \$entity.{$fieldName}}}Oui{{else}}Non{{/if}}</div>\n";
+                    $display .= "            <div class=\"content\">{if \${$varName}.{$fieldName}}{l s='Yes' mod='{$this->config->getModuleName()}'}{else}{l s='No' mod='{$this->config->getModuleName()}'}{/if}</div>\n";
                 } else {
-                    $display .= "        <div class=\"content\">{{\$entity.{$fieldName}}}</div>\n";
+                    $display .= "            <div class=\"content\">{\${$varName}.{$fieldName}|escape:'htmlall':'UTF-8'}</div>\n";
                 }
 
-                $display .= "    </div>\n\n";
+                $display .= "          </div>\n\n";
             }
         }
 

@@ -320,7 +320,7 @@ class AdminController implements ModuleSubInterface
         $method .= "     */\n";
         $method .= "    public function deleteAction(\${$entityNameLower}Id, Request \$request): RedirectResponse\n";
         $method .= "    {\n";
-        $method .= "        \$res = \$this->getCommandBus()->handle(new Delete{$entityName}Command((int) \${$entityNameLower}Id));\n\n";
+        $method .= "        \$res = \$this->dispatchCommand(new Delete{$entityName}Command((int) \${$entityNameLower}Id));\n\n";
         $method .= "        if (\$res) {\n";
         if ($hasImage) {
             $method .= "            \$this->deleteUploadedImage(\${$entityNameLower}Id);\n";
@@ -359,7 +359,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            \${$entityNamePlural}ToEnable = array_map(function (\$item) {\n";
         $methods[] = "                return (int) \$item;\n";
         $methods[] = "            }, \${$entityNamePlural}ToEnable);\n\n";
-        $methods[] = "            \$this->getCommandBus()->handle(\n";
+        $methods[] = "            \$this->dispatchCommand(\n";
         $methods[] = "                new BulkEnable{$entityName}Command(\${$entityNamePlural}ToEnable)\n";
         $methods[] = "            );\n\n";
         $methods[] = "            \$this->addFlash(\n";
@@ -389,7 +389,7 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            \${$entityNamePlural}ToDisable = array_map(function (\$item) {\n";
         $methods[] = "                return (int) \$item;\n";
         $methods[] = "            }, \${$entityNamePlural}ToDisable);\n\n";
-        $methods[] = "            \$this->getCommandBus()->handle(\n";
+        $methods[] = "            \$this->dispatchCommand(\n";
         $methods[] = "                new BulkDisable{$entityName}Command(\${$entityNamePlural}ToDisable)\n";
         $methods[] = "            );\n\n";
         $methods[] = "            \$this->addFlash(\n";
@@ -426,7 +426,7 @@ class AdminController implements ModuleSubInterface
         $method .= "    {\n";
         $method .= "        try {\n";
         $method .= "            \$isEnabled = \$this->getQueryBus()->handle(new Get{$entityName}State((int) \${$entityNameLower}Id));\n\n";
-        $method .= "            \$this->getCommandBus()->handle(\n";
+        $method .= "            \$this->dispatchCommand(\n";
         $method .= "                new Toggle{$entityName}Command((int) \${$entityNameLower}Id, !\$isEnabled)\n";
         $method .= "            );\n\n";
         $method .= "            \$response = [\n";
@@ -569,7 +569,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            'positions' => \$request->request->get('positions', null),\n";
         $method .= "        ];\n\n";
         $method .= "        try {\n";
-        $method .= "            \$this->getCommandBus()->handle(\n";
+        $method .= "            \$this->dispatchCommand(\n";
         $method .= "                new Update{$EntityName}PositionCommand(\$positionsData)\n";
         $method .= "            );\n\n";
         $method .= "            \$this->addFlash('success', \$this->trans('Successful update.', [], 'Admin.Notifications.Success'));\n";

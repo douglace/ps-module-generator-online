@@ -77,6 +77,14 @@
 | 7 | blog | V9 | Controleurs V9 utilisent `$this->get('service')` (deprecie en Symfony 6+), provoque "undefined method get" | `stubs/9/src/Controller/AdminControllerName.stub` + `Scaffold/V9/Controller/AdminController.php` - remplace par `#[Autowire(service: '...')]` | - |
 | 8 | blog | V9 | `$this->trans('...', 'Domain')` mauvaise signature pour PS9 (Symfony 6+ attend array comme 2e argument) | `stubs/9/src/Controller/AdminControllerName.stub` + `Scaffold/V9/Controller/AdminController.php` - ajoute `[]` comme 2e argument | - |
 | 9 | payment | V8/V9 | `common.yml` non genere quand module n'a pas d'entites, mais `services.yml` l'importe toujours | `Scaffold/V8+V9/Module/Config/Front/FrontServices.php` - `setCanGenerate(true)` pour common stub | - |
+| 10 | blog (CRUD) | V9 | Command handlers V9 utilisent tag `tactician.handler` mais PS9 utilise Symfony Messenger | `stubs/9/config/admin/entity.stub` + `AdminServices.php` V9 - remplace tags par `autoconfigure: true` (les handlers ont deja `#[AsCommandHandler]`) | - |
+| 11 | blog (CRUD) | V9 | `$this->getCommandBus()->handle()` n'existe plus en PS9, remplace par `$this->dispatchCommand()` | `stubs/9/src/Controller/AdminControllerName.stub` + `Scaffold/V9/Controller/AdminController.php` | - |
+
+## Sprint 2 — Tests CRUD reels (2026-03-23)
+
+### Tests effectues
+- **PS8 myblog** : Creer article (multilang FR/EN) ✅, Editer titre ✅, Supprimer ✅ (BDD verifiee)
+- **PS9 myblog** : Creer article ✅, Supprimer via dispatchCommand ✅ (BDD verifiee)
 
 ## Resume
 
@@ -85,5 +93,6 @@
 - **Reussis**: 24/24
 - **Echecs**: 0/24
 - **En cours**: 0/24
-- **Corrections appliquees**: 9
-- **Date de fin**: 2026-03-23
+- **Corrections appliquees**: 11
+- **Date de fin Sprint 1**: 2026-03-23
+- **Sprint 2 en cours**: Tests CRUD reels + front-office

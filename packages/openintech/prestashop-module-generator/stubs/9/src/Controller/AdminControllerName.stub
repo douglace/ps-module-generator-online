@@ -167,7 +167,7 @@ class {{ ControllerName }} extends PrestaShopAdminController
                     return (int) $item;
                 }, ${{ entityNamePlural }}ToDelete);
 
-                $this->getCommandBus()->handle(
+                $this->dispatchCommand(
                     new BulkDelete{{ EntityName }}Command(${{ entityNamePlural }}ToDelete)
                 );
 

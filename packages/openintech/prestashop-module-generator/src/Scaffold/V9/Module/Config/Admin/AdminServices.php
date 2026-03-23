@@ -320,9 +320,7 @@ class AdminServices implements ModuleSubInterface
 
         $services .= "      - '@{$authorName}.product.repository.{$moduleName}_product_custom'\n";
         $services .= "      - '@doctrine.orm.default_entity_manager'\n";
-        $services .= "    tags:\n";
-        $services .= "      - name: tactician.handler\n";
-        $services .= "        command: {$AuthorName}\\Module\\{$ModuleName}\\Domain\\Custom\\Product\\Command\\CustomProductCommand";
+        $services .= "    autoconfigure: true";
 
         return $services;
     }

@@ -74,7 +74,13 @@
           {foreach from=${{ entity_name }}s item={{ entity_name }}}
             <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
               <div class="entity-card card h-100">
-                
+                {{ if hasImage }}
+                {if isset(${{ entity_name }}.image) && ${{ entity_name }}.image}
+                <div class="card-img-top-wrapper">
+                  <img src="{${{ entity_name }}.image}" alt="{${{ entity_name }}.title|escape:'htmlall':'UTF-8'}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                </div>
+                {/if}
+                {{ endif }}
                 <div class="card-body">
                   {{ if hasTitle }}
                   <h5 class="card-title">

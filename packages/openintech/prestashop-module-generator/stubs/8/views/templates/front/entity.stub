@@ -1,6 +1,6 @@
 {**
  * {{ ModuleName }} - {{ EntityName }} Detail Template
- * 
+ *
  * @author {{ AuthorName }}
  * @module {{ moduleName }}
  * @version 1.0.0
@@ -9,37 +9,50 @@
 {extends file='page.tpl'}
 
 {block name='page_title'}
-  <h1 class="h1">
-    {{ if hasTitle }}
-    {${{ entity_name }}.title|escape:'htmlall':'UTF-8'}
-    {{ else }}
-    {{ EntityName }} #{${{ entity_name }}.id}
-    {{ endif }}
-  </h1>
+  {{ if hasTitle }}
+  <h1 class="h1">{${{ entity_name }}.title|escape:'htmlall':'UTF-8'}</h1>
+  {{ endif }}
+  {{ if notHasTitle }}
+  <h1 class="h1">{{ EntityName }}</h1>
+  {{ endif }}
 {/block}
 
 {block name='page_content'}
   <div class="{{ moduleName }}-entity-detail">
     <div class="row">
-     
- 
-      
-    </div>
-    
-    <div class="row mt-4">
+      {{ if hasImage }}
+      <div class="col-md-4">
+        {if isset(${{ entity_name }}.image) && ${{ entity_name }}.image}
+          <div class="entity-image mb-3">
+            <img src="{${{ entity_name }}.image}"
+                 alt="{{ EntityName }}"
+                 class="img-fluid rounded">
+          </div>
+        {/if}
+      </div>
+      <div class="col-md-8">
+      {{ endif }}
+      {{ if notHasImage }}
       <div class="col-12">
-        <div class="entity-actions">
-          <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityNamePlural }}')}" class="btn btn-secondary">
-            <i class="material-icons">arrow_back</i>
-            {l s='Back to list' mod='{{ moduleName }}'}
-          </a>
-          
-          {* Boutons d'action supplémentaires si nécessaire *}
-          {hook h='display{{ EntityName }}Actions' entity=${{ entity_name }}}
+      {{ endif }}
+        <div class="entity-content">
+          {{ entityFieldsDisplay }}
+        </div>
+
+        <div class="entity-meta text-muted mt-3">
+          {if isset(${{ entity_name }}.date_add)}
+            <small>{l s='Published on' mod='{{ moduleName }}'} {${{ entity_name }}.date_add|date_format:'%d/%m/%Y'}</small>
+          {/if}
         </div>
       </div>
     </div>
-    
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <a href="{$link->getModuleLink('{{ moduleName }}', '{{ entityNamePlural }}')}" class="btn btn-secondary">
+          {l s='Back to list' mod='{{ moduleName }}'}
+        </a>
+      </div>
+    </div>
   </div>
 {/block}
-
