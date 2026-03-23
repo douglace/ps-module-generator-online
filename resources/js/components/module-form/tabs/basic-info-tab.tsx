@@ -1,4 +1,4 @@
-import { Control } from "react-hook-form"
+import { Control, useWatch } from "react-hook-form"
 import { ModuleFormValues } from "../schema"
 import {
     FormControl,
@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { CheckCircle2, XCircle } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -21,6 +22,32 @@ import {
 
 interface BasicInfoTabProps {
     control: Control<ModuleFormValues>
+}
+
+function ModuleNamePreview({ control }: { control: Control<ModuleFormValues> }) {
+    const moduleName = useWatch({ control, name: "moduleName" })
+    const authorName = useWatch({ control, name: "authorName" })
+    const version = useWatch({ control, name: "prestashopVersion" })
+
+    const isValid = /^[a-z][a-z0-9_]*$/.test(moduleName || "") && (moduleName?.length ?? 0) >= 3
+    const ucModule = moduleName ? moduleName.charAt(0).toUpperCase() + moduleName.slice(1) : "MonModule"
+    const ucAuthor = authorName ? authorName.charAt(0).toUpperCase() + authorName.slice(1) : "Author"
+    const ns = version === "9" ? `${ucAuthor}\\Module\\${ucModule}` : `${ucAuthor}\\${ucModule}`
+
+    if (!moduleName) return null
+
+    return (
+        <div className={`mt-2 text-xs rounded-md px-3 py-2 flex items-center gap-2 ${isValid ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
+            {isValid ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> : <XCircle className="h-3.5 w-3.5 shrink-0" />}
+            <span>
+                {isValid ? (
+                    <>Namespace: <code className="font-mono font-medium">{ns}</code></>
+                ) : (
+                    "Le nom doit commencer par une lettre minuscule, 3 caractères minimum (a-z, 0-9, _)"
+                )}
+            </span>
+        </div>
+    )
 }
 
 export function BasicInfoTab({ control }: BasicInfoTabProps) {
@@ -38,9 +65,7 @@ export function BasicInfoTab({ control }: BasicInfoTabProps) {
                                 <FormControl>
                                     <Input placeholder="monmodule" {...field} />
                                 </FormControl>
-                                <FormDescription>
-                                    Utilisez uniquement des lettres, chiffres et underscores (_)
-                                </FormDescription>
+                                <ModuleNamePreview control={control} />
                                 <FormMessage />
                             </FormItem>
                         )}

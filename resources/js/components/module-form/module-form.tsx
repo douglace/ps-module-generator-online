@@ -27,7 +27,8 @@ export function ModuleForm() {
 
     // Définir le formulaire avec react-hook-form et zod
     const form = useForm<ModuleFormValues>({
-        resolver: zodResolver(moduleFormSchema) as any, // Cast temporaire pour éviter les erreurs TypeScript
+        resolver: zodResolver(moduleFormSchema) as any,
+        mode: "onChange",
         defaultValues: {
             moduleName: "",
             authorName: "",
