@@ -61,6 +61,17 @@ class Installer implements ModuleSubInterface
         return true;
     }
 
+    private function isPaymentModule(): bool
+    {
+        foreach ($this->config->getHooks() as $hook) {
+            $name = strtolower($hook['name'] ?? '');
+            if (str_contains($name, 'payment') || str_contains($name, 'validateorder')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function getInstallerReplaces(): array
     {
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
@@ -95,8 +106,18 @@ class Installer implements ModuleSubInterface
 
         $hooksNames = '';
         $hooks = $this->config->getHooks();
+        $registeredHooks = [];
         foreach ($hooks as $hook) {
             $hooksNames .= "        '{$hook['name']}',\n";
+            $registeredHooks[] = strtolower($hook['name']);
+        }
+
+        if ($this->isPaymentModule()) {
+            foreach (['paymentOptions', 'paymentReturn'] as $paymentHook) {
+                if (!in_array(strtolower($paymentHook), $registeredHooks)) {
+                    $hooksNames .= "        '{$paymentHook}',\n";
+                }
+            }
         }
 
         return [
@@ -346,7 +367,18 @@ class Installer implements ModuleSubInterface
             'hasAdminController' => $this->config->hasAdminController(),
             'hasDatabase' => $this->config->hasDatabase(),
             'hasCustomProduct' => $this->hasCustomProduct(),
+            'hasImage' => $this->hasEntityWithImage(),
         ];
+    }
+
+    private function hasEntityWithImage(): bool
+    {
+        foreach ($this->config->getEntities() as $entity) {
+            if (!empty($entity['hasMainImage'])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getDatabaseConditions(): array

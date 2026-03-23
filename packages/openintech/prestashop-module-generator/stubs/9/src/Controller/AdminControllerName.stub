@@ -193,18 +193,24 @@ class {{ ControllerName }} extends PrestaShopAdminController
     public function deleteImageAction(string $imageName): RedirectResponse
     {
         try {
+            // Prevent path traversal attacks
+            $imageName = basename($imageName);
+            if (!preg_match('/^\d+\.jpg$/', $imageName)) {
+                throw new \Exception('Invalid image name');
+            }
+
             $imgPath = _PS_MODULE_DIR_ . CustomImageUploader::IMAGE_PATH . $imageName;
             if (!file_exists($imgPath)) {
                 throw new \Exception(sprintf(
-                    'image with id "%s" does not exist',
-                    $imgPath
+                    'Image "%s" does not exist',
+                    $imageName
                 ));
             }
 
-            if (unlink($imgPath)) {
+            if (!unlink($imgPath)) {
                 throw new \Exception(sprintf(
-                    'Cannot delete image with id "%s"',
-                    $imgPath
+                    'Cannot delete image "%s"',
+                    $imageName
                 ));
             }
 

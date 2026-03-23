@@ -14,27 +14,58 @@ class FrontController implements ModuleSubInterface
     public function getStubs(): array
     {
         $stubs = [];
+
+        if ($this->isPaymentModule()) {
+            $stubs[] = $this->getPaymentValidationStub();
+        }
+
         $frontControllers = $this->config->getFrontControllers();
 
         if (empty($frontControllers)) {
             return $stubs;
         }
-        
+
         foreach ($frontControllers as $controller) {
             if ($controller['linkedToEntity'] && !empty($controller['entityId'])) {
-                // Si le contrôleur est lié à une entité, générer entity.stub et entityList.stub
                 $entity = $this->config->getEntityById($controller['entityId']);
                 if ($entity) {
                     $stubs[] = $this->getEntityControllerStub($controller, $entity);
                     $stubs[] = $this->getEntityListControllerStub($controller, $entity);
                 }
             } else {
-                // Si le contrôleur n'est lié à aucune entité, générer controller.stub
                 $stubs[] = $this->getBasicControllerStub($controller);
             }
         }
 
         return $stubs;
+    }
+
+    private function isPaymentModule(): bool
+    {
+        foreach ($this->config->getHooks() as $hook) {
+            $name = strtolower($hook['name'] ?? '');
+            if (str_contains($name, 'payment') || str_contains($name, 'validateorder')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function getPaymentValidationStub(): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath('controllers/front/validation.stub'));
+        $stub->setTo($this->getModulePath() . '/controllers/front');
+        $stub->setName('validation');
+        $stub->setExt('php');
+        $stub->setReplaces([
+            'moduleName' => Str::lower($this->config->getModuleName()),
+            'ModuleName' => Str::ucfirst($this->config->getModuleName()),
+            'AuthorName' => Str::ucfirst($this->config->getAuthorName()),
+        ]);
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
     }
 
     /**

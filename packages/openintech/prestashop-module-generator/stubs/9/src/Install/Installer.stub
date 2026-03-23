@@ -64,6 +64,10 @@ class Installer
             }
         {{ endif }}
 
+        {{ if hasImage }}
+        \{{ AuthorName }}\Module\{{ ModuleName }}\Uploader\CustomImageUploader::deleteAllImages();
+        {{ endif }}
+
         return true;
     }
 

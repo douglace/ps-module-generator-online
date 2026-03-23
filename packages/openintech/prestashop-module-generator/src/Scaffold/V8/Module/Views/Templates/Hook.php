@@ -21,11 +21,43 @@ class Hook implements ModuleSubInterface
         }
 
         foreach ($hooks as $hook) {
-            // Génération d'un template pour chaque hook
             $stubs[] = $this->getHookTemplateStub($hook);
         }
 
+        // Payment-specific templates
+        if ($this->isPaymentModule()) {
+            $stubs[] = $this->getPaymentTemplateStub('payment_options');
+            $stubs[] = $this->getPaymentTemplateStub('payment_return');
+        }
+
         return $stubs;
+    }
+
+    private function isPaymentModule(): bool
+    {
+        $hooks = $this->config->getHooks();
+        foreach ($hooks as $hook) {
+            $name = strtolower($hook['name'] ?? '');
+            if (str_contains($name, 'payment') || str_contains($name, 'validateorder')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function getPaymentTemplateStub(string $templateName): Stub
+    {
+        $stub = new Stub();
+        $stub->setFrom($this->config->getStubPath() . "views/templates/hook/{$templateName}.stub");
+        $stub->setTo($this->getTemplatesPath());
+        $stub->setName($templateName);
+        $stub->setExt('tpl');
+        $stub->setReplaces($this->getBasicReplaces() + [
+            'displayName' => $this->config->getDisplayName(),
+        ]);
+        $stub->setConditions([]);
+        $stub->setCanGenerate(true);
+        return $stub;
     }
 
     /**

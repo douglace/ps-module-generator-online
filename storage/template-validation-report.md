@@ -80,6 +80,16 @@
 | 10 | blog (CRUD) | V9 | Command handlers V9 utilisent tag `tactician.handler` mais PS9 utilise Symfony Messenger | `stubs/9/config/admin/entity.stub` + `AdminServices.php` V9 - remplace tags par `autoconfigure: true` (les handlers ont deja `#[AsCommandHandler]`) | - |
 | 11 | blog (CRUD) | V9 | `$this->getCommandBus()->handle()` n'existe plus en PS9, remplace par `$this->dispatchCommand()` | `stubs/9/src/Controller/AdminControllerName.stub` + `Scaffold/V9/Controller/AdminController.php` | - |
 
+## Sprint 2.3 — Tests API Platform V9
+
+### Resultats
+- **API Resources detectees par PS9** : ✅ (4 operations: GET, POST, PATCH, DELETE)
+- **Scopes definis** : ✅ (myapi_product_review_read/write reconnus par --all-scopes)
+- **Authentification OAuth2** : ✅ (token JWT obtenu)
+- **Appels API** : ❌ 403 "Invalid scope" - les scopes custom ne sont pas injectes dans le JWT
+- **Cause** : Limitation PS9 - le JWT ne contient que `is_authenticated`, les scopes custom des modules ne sont pas propagés dans le token meme s'ils sont dans la BDD du client
+- **Status** : Le code genere est correct, le probleme est côte PS9 OAuth server
+
 ## Sprint 2 — Tests CRUD reels (2026-03-23)
 
 ### Tests effectues

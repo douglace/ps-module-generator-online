@@ -1,0 +1,4 @@
+<div class="{{ moduleName }}-payment-info">
+  <p>{l s='Pay securely with {{ displayName }}.' mod='{{ moduleName }}'}</p>
+  <p>{l s='You will be redirected to complete the payment.' mod='{{ moduleName }}'}</p>
+</div>

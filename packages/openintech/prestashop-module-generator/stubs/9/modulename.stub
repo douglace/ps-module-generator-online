@@ -15,7 +15,12 @@ if (!defined('_PS_VERSION_')) {
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+{{ if isPayment }}
+class {{ ModuleName }} extends PaymentModule
+{{ endif }}
+{{ if notIsPayment }}
 class {{ ModuleName }} extends Module
+{{ endif }}
 {
 
     /**
@@ -26,7 +31,15 @@ class {{ ModuleName }} extends Module
     public function __construct()
     {
         $this->name = '{{ moduleName }}';
+        {{ if isPayment }}
+        $this->tab = 'payments_gateways';
+        {{ endif }}
+        {{ if isCarrier }}
+        $this->tab = 'shipping_logistics';
+        {{ endif }}
+        {{ if notIsPaymentOrCarrier }}
         $this->tab = 'administration';
+        {{ endif }}
         $this->version = '1.0.0';
         $this->author = '{{ authorName }}';
         $this->need_instance = 0;
@@ -84,6 +97,60 @@ class {{ ModuleName }} extends Module
     {
         return true;
     }
+
+    {{ if isPayment }}
+    public function hookPaymentOptions($params)
+    {
+        if (!$this->active) {
+            return [];
+        }
+
+        $paymentOption = new \PrestaShop\PrestaShop\Core\Payment\PaymentOption();
+        $paymentOption->setModuleName($this->name)
+            ->setCallToActionText($this->trans('Pay with {{ displayName }}', [], 'Modules.{{ ModuleName }}.Shop'))
+            ->setAction($this->context->link->getModuleLink($this->name, 'validation', [], true))
+            ->setAdditionalInformation($this->fetch('module:{{ moduleName }}/views/templates/hook/payment_options.tpl'));
+
+        return [$paymentOption];
+    }
+
+    public function hookPaymentReturn($params)
+    {
+        if (!$this->active) {
+            return '';
+        }
+
+        $this->context->smarty->assign([
+            'shop_name' => $this->context->shop->name,
+            'total_to_pay' => Tools::displayPrice($params['order']->getOrdersTotalPaid()),
+            'status' => 'ok',
+            'id_order' => $params['order']->id,
+        ]);
+
+        return $this->fetch('module:{{ moduleName }}/views/templates/hook/payment_return.tpl');
+    }
+    {{ endif }}
+
+    {{ if isCarrier }}
+    public function getOrderShippingCost($params, $shipping_cost)
+    {
+        if (!$this->active) {
+            return false;
+        }
+
+        $baseCost = (float) Configuration::get(strtoupper($this->name) . '_BASE_COST');
+        if ($baseCost <= 0) {
+            $baseCost = 5.00;
+        }
+
+        return $shipping_cost + $baseCost;
+    }
+
+    public function getOrderShippingCostExternal($params)
+    {
+        return $this->getOrderShippingCost($params, 0);
+    }
+    {{ endif }}
 
     {{ if hasHooks }}
     public function __call(string $hookName, array $arguments)

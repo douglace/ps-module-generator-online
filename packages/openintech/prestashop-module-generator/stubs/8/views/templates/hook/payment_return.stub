@@ -1,0 +1,23 @@
+<div class="{{ moduleName }}-payment-return">
+  {if $status == 'ok'}
+    <h3>{l s='Your order on %s is complete.' sprintf=[$shop_name] mod='{{ moduleName }}'}</h3>
+    <p>
+      {l s='Amount:' mod='{{ moduleName }}'} <strong>{$total_to_pay}</strong>
+    </p>
+    <p>
+      {l s='Your order reference is:' mod='{{ moduleName }}'} <strong>{$id_order}</strong>
+    </p>
+    <p>
+      {l s='An email has been sent with this information.' mod='{{ moduleName }}'}
+    </p>
+  {else}
+    <h3>{l s='Your order on %s has not been accepted.' sprintf=[$shop_name] mod='{{ moduleName }}'}</h3>
+    <p>
+      {l s='Please, try to order again.' mod='{{ moduleName }}'}
+    </p>
+    <p>
+      {l s='If you have questions, contact our' mod='{{ moduleName }}'}
+      <a href="{$link->getPageLink('contact', true)}">{l s='customer support' mod='{{ moduleName }}'}</a>.
+    </p>
+  {/if}
+</div>

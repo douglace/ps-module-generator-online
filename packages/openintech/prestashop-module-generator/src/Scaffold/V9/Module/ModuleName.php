@@ -117,6 +117,8 @@ class ModuleName implements ModuleSubInterface
         $hasControllerWithEntity = $this->hasControllerWithEntity();
         $hasControllerConfig = $this->hasControllerConfig();
         $hasWelcomePage = $this->config->getHasWelcomePage();
+        $isPayment = $this->isPaymentModule();
+        $isCarrier = $this->isCarrierModule();
 
         return [
             'hasControllerWithEntity' => !$hasControllerConfig && $hasControllerWithEntity,
@@ -124,7 +126,37 @@ class ModuleName implements ModuleSubInterface
             'hasControllerConfig' => $hasControllerConfig,
             'hasGetContent' => $hasControllerConfig || $hasControllerWithEntity || $hasWelcomePage,
             'hasHooks' => $this->config->hasHooks() || $this->config->hasFeatures(),
+            'isPayment' => $isPayment,
+            'notIsPayment' => !$isPayment,
+            'isCarrier' => $isCarrier,
+            'notIsPaymentOrCarrier' => !$isPayment && !$isCarrier,
         ];
+    }
+
+    private function isPaymentModule(): bool
+    {
+        $hooks = $this->config->getHooks();
+        foreach ($hooks as $hook) {
+            $name = strtolower($hook['name'] ?? '');
+            if (str_contains($name, 'payment') || str_contains($name, 'validateorder')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function isCarrierModule(): bool
+    {
+        $hooks = $this->config->getHooks();
+        foreach ($hooks as $hook) {
+            $name = strtolower($hook['name'] ?? '');
+            if (str_contains($name, 'carrier') || str_contains($name, 'shipping')) {
+                return true;
+            }
+        }
+        $desc = strtolower($this->config->getDescription());
+        $moduleName = strtolower($this->config->getModuleName());
+        return str_contains($desc, 'carrier') || str_contains($desc, 'shipping') || str_contains($moduleName, 'carrier');
     }
 
     public function canGenerate(): bool

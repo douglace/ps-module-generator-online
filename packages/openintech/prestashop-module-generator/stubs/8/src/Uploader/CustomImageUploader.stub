@@ -16,32 +16,28 @@ final class CustomImageUploader implements ImageUploaderInterface
 
     protected string $group = "";
 
-    public function setGroup(string $group) {
+    public function setGroup(string $group): self
+    {
         $this->group = $group;
         return $this;
     }
 
     /**
-     * @param ${{ entityName }}Id
-     * @param UploadedFile $image
-     * @return void
-     * @throws ImageUploadException
-     * @throws MemoryLimitException
-     * @throws UploadedImageConstraintException
+     * Upload an image for the given object
      */
-    public function upload($objectId, UploadedFile $image)
+    public function upload($objectId, UploadedFile $image): void
     {
+        $objectId = (int) $objectId;
         $this->checkImageIsAllowedForUpload($image);
         $tempImageName = $this->createTemporaryImage($image);
 
         $this->deleteOldImage($objectId);
-        $destination = _PS_MODULE_DIR_ . self::IMAGE_PATH . ($this->group ? $this->group . '/' : '') . $objectId.'.jpg';
+        $destination = $this->getImagePath($objectId);
 
         $dir = dirname($destination);
         if (!is_dir($dir)) {
-            mkdir($dir, 0777, true);
+            mkdir($dir, 0755, true);
         }
-
 
         $cacheImage = '{{ moduleName }}' . $objectId . '.jpg';
         if (file_exists(_PS_TMP_IMG_DIR_ . $cacheImage)) {
@@ -52,24 +48,66 @@ final class CustomImageUploader implements ImageUploaderInterface
     }
 
     /**
-     * @param $objectId
-     * @return void
+     * Get the full path for an image
      */
-    private function deleteOldImage($objectId)
+    public function getImagePath($objectId): string
     {
-        $destination = _PS_MODULE_DIR_ . self::IMAGE_PATH . $objectId.'.jpg';
+        return _PS_MODULE_DIR_ . self::IMAGE_PATH . ($this->group ? $this->group . '/' : '') . $objectId . '.jpg';
+    }
 
-        if (file_exists($destination)) {
-            unlink($destination);
+    /**
+     * Get the URL for an image
+     */
+    public static function getImageUrl($objectId, string $group = ''): string
+    {
+        $path = _PS_MODULE_DIR_ . self::IMAGE_PATH . ($group ? $group . '/' : '') . $objectId . '.jpg';
+        if (file_exists($path)) {
+            return _MODULE_DIR_ . self::IMAGE_PATH . ($group ? $group . '/' : '') . $objectId . '.jpg';
+        }
+        return '';
+    }
+
+    /**
+     * Delete the image for a given object
+     */
+    public function deleteOldImage($objectId): void
+    {
+        $path = $this->getImagePath($objectId);
+        if (file_exists($path)) {
+            @unlink($path);
         }
     }
 
     /**
-     * @param UploadedFile $image
-     * @return string
-     * @throws ImageUploadException
+     * Delete all images for this module (used during uninstall)
      */
-    protected function createTemporaryImage(UploadedFile $image)
+    public static function deleteAllImages(): void
+    {
+        $dir = _PS_MODULE_DIR_ . self::IMAGE_PATH;
+        if (is_dir($dir)) {
+            $files = glob($dir . '*.jpg');
+            if ($files) {
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
+            }
+            // Also clean subdirectories
+            $subDirs = glob($dir . '*', GLOB_ONLYDIR);
+            if ($subDirs) {
+                foreach ($subDirs as $subDir) {
+                    $subFiles = glob($subDir . '/*.jpg');
+                    if ($subFiles) {
+                        foreach ($subFiles as $file) {
+                            @unlink($file);
+                        }
+                    }
+                    @rmdir($subDir);
+                }
+            }
+        }
+    }
+
+    protected function createTemporaryImage(UploadedFile $image): string
     {
         $temporaryImageName = tempnam(_PS_TMP_IMG_DIR_, 'PS');
 
@@ -80,14 +118,7 @@ final class CustomImageUploader implements ImageUploaderInterface
         return $temporaryImageName;
     }
 
-    /**
-     * @param $temporaryImageName
-     * @param $destination
-     * @return void
-     * @throws ImageUploadException
-     * @throws MemoryLimitException
-     */
-    protected function uploadFromTemp($temporaryImageName, $destination)
+    protected function uploadFromTemp(string $temporaryImageName, string $destination): void
     {
         if (!\ImageManager::checkImageMemoryLimit($temporaryImageName)) {
             throw new MemoryLimitException('Cannot upload image due to memory restrictions');
@@ -97,26 +128,26 @@ final class CustomImageUploader implements ImageUploaderInterface
             throw new ImageUploadException('An error occurred while uploading the image. Check your directory permissions.');
         }
 
-        unlink($temporaryImageName);
+        @unlink($temporaryImageName);
     }
 
-
-    /**
-     * @param UploadedFile $image
-     * @return void
-     * @throws UploadedImageConstraintException
-     */
-    protected function checkImageIsAllowedForUpload(UploadedFile $image)
+    protected function checkImageIsAllowedForUpload(UploadedFile $image): void
     {
         $maxFileSize = \Tools::getMaxUploadSize();
         if ($maxFileSize > 0 && $image->getSize() > $maxFileSize) {
-            throw new UploadedImageConstraintException(sprintf('Max file size allowed is "%s" bytes. Uploaded image size is "%s".', $maxFileSize, $image->getSize()), UploadedImageConstraintException::EXCEEDED_SIZE);
+            throw new UploadedImageConstraintException(
+                sprintf('Max file size allowed is "%s" bytes. Uploaded image size is "%s".', $maxFileSize, $image->getSize()),
+                UploadedImageConstraintException::EXCEEDED_SIZE
+            );
         }
         if (!\ImageManager::isRealImage($image->getPathname(), $image->getClientMimeType())
             || !\ImageManager::isCorrectImageFileExt($image->getClientOriginalName())
-            || preg_match('/\%00/', $image->getClientOriginalName()) // prevent null byte injection
+            || preg_match('/\%00/', $image->getClientOriginalName())
         ) {
-            throw new UploadedImageConstraintException(sprintf('Image format "%s", not recognized, allowed formats are: .gif, .jpg, .png', $image->getClientOriginalExtension()), UploadedImageConstraintException::UNRECOGNIZED_FORMAT);
+            throw new UploadedImageConstraintException(
+                sprintf('Image format "%s", not recognized, allowed formats are: .gif, .jpg, .png, .webp', $image->getClientOriginalExtension()),
+                UploadedImageConstraintException::UNRECOGNIZED_FORMAT
+            );
         }
     }
 }
