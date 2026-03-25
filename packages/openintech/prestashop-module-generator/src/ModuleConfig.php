@@ -404,6 +404,13 @@ class ModuleConfig
         return collect($entities)->firstWhere('id', $entityId) ?? [];
     }
 
+    public function getEntityByName(string $name): ?array
+    {
+        $entities = $this->getEntities();
+
+        return collect($entities)->firstWhere('name', $name);
+    }
+
     public function getEntities(): array
     {
         return $this->data['entities'] ?? [];

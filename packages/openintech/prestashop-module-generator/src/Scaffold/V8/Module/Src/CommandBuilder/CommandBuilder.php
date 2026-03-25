@@ -69,9 +69,18 @@ class CommandBuilder implements ModuleSubInterface
             $fieldName = $field['name'];
             $camelCaseName = Str::ucfirst(Str::camel($fieldName));
 
+            // Repeater sub_entity: skip (handled by Doctrine collection, not command)
+            if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                continue;
+            }
+
             $output .= "        if (isset(\$data['{$fieldName}'])) {\n";
 
-            if ($field['type'] === 'boolean') {
+            if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? '') === 'json') {
+                // Repeater JSON: CollectionType sends array, ensure it's array before setting
+                $output .= "            \$value = \$data['{$fieldName}'];\n";
+                $output .= "            \$command->set" . $camelCaseName . "(is_array(\$value) ? \$value : []);\n";
+            } elseif ($field['type'] === 'boolean') {
                 $output .= "            \$command->set" . $camelCaseName . "((bool) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'integer') {
                 $output .= "            \$command->set" . $camelCaseName . "((int) \$data['{$fieldName}']);\n";
@@ -99,6 +108,18 @@ class CommandBuilder implements ModuleSubInterface
             $output .= "        if (isset(\$data['position'])) {\n";
             $output .= "            \$command->setPosition((int) \$data['position']);\n";
             $output .= "        }\n\n";
+        }
+
+        // Relations ManyToOne
+        foreach ($entity['relations'] ?? [] as $relation) {
+            if ($relation['type'] === 'many_to_one') {
+                $fieldName = 'id_' . $relation['fieldName'];
+                $camelCaseName = Str::ucfirst(Str::camel($fieldName));
+
+                $output .= "        if (isset(\$data['{$fieldName}'])) {\n";
+                $output .= "            \$command->set" . $camelCaseName . "((int) \$data['{$fieldName}']);\n";
+                $output .= "        }\n\n";
+            }
         }
 
         // Supprimer le dernier saut de ligne

@@ -1,0 +1,7 @@
+services:
+  {{ moduleName }}.{{ repeaterName }}.type:
+    class: '{{ AuthorName }}\Module\{{ ModuleName }}\Form\Type\{{ RepeaterTypeName }}Type'
+    parent: 'form.type.translatable.aware'
+    public: true
+    tags:
+      - { name: form.type }

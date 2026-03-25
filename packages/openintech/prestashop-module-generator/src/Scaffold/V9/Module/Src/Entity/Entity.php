@@ -229,6 +229,7 @@ class Entity implements ModuleSubInterface
             'int' => ' = 0',
             'float' => ' = 0.0',
             'bool' => ' = false',
+            'array' => ' = []',
             default => '',
         };
     }
@@ -471,10 +472,12 @@ class Entity implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $parentClass = $ModuleName . $EntityName;
+        $moduleName = Str::snake($this->config->getModuleName());
+        $entityName = Str::camel($entity['name']);
 
         return "/**
      * @ORM\ManyToOne(targetEntity=\"{$parentClass}\", inversedBy=\"\")
-     * @ORM\JoinColumn(name=\"id_parent\", referencedColumnName=\"id_{$ModuleName}{$EntityName}\", nullable=false, onDelete=\"CASCADE\")
+     * @ORM\JoinColumn(name=\"id_parent\", referencedColumnName=\"id_{$moduleName}_{$entityName}\", nullable=false, onDelete=\"CASCADE\")
      */
     private {$parentClass} \$parent;";
     }
@@ -515,11 +518,13 @@ class Entity implements ModuleSubInterface
         $replaces['tableNameWithPrefix'] = 'ps_' . Str::snake($this->config->getModuleName()) . '_' . Str::snake($entity['name']) . '_image';
 
         $parentClass = $ModuleName . $EntityName;
+        $moduleName = Str::snake($this->config->getModuleName());
+        $entityName = Str::camel($entity['name']);
 
         $properties = [];
         $properties[] = "/**
      * @ORM\ManyToOne(targetEntity=\"{$parentClass}\", inversedBy=\"images\")
-     * @ORM\JoinColumn(name=\"id_parent\", referencedColumnName=\"id_{$parentClass}\", nullable=false, onDelete=\"CASCADE\")
+     * @ORM\JoinColumn(name=\"id_parent\", referencedColumnName=\"id_{$moduleName}_{$entityName}\", nullable=false, onDelete=\"CASCADE\")
      */
     private {$parentClass} \$parent;";
         $properties[] = $this->generateProperty(['name' => 'position', 'type' => 'integer']);
@@ -593,11 +598,13 @@ class Entity implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $targetClass = $ModuleName . Str::ucfirst($relation['targetEntity']);
         $fieldName = $relation['fieldName'];
+        $targetModuleName = Str::snake($this->config->getModuleName());
+        $targetEntityName = Str::camel($relation['targetEntity']);
 
         if ($relation['type'] === 'many_to_one') {
             return "/**
      * @ORM\ManyToOne(targetEntity=\"{$targetClass}\")
-     * @ORM\JoinColumn(name=\"id_{$fieldName}\", referencedColumnName=\"id_{$targetClass}\", nullable=true)
+     * @ORM\JoinColumn(name=\"id_{$fieldName}\", referencedColumnName=\"id_{$targetModuleName}_{$targetEntityName}\", nullable=true)
      */
     private ?{$targetClass} \${$fieldName} = null;";
         }

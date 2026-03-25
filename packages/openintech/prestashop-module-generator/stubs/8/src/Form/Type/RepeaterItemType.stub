@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ AuthorName }}\Module\{{ ModuleName }}\Form\Type;
+
+{{ imports }}
+use Symfony\Component\Form\FormBuilderInterface;
+
+class {{ EntityName }}Type extends TranslatorAwareType
+{
+    /**
+     * @param FormBuilderInterface $builder
+     * @param array $options
+     * @return void
+     */
+    public function buildForm(FormBuilderInterface $builder, array $options)
+    {
+        {{ fields }}
+    }
+}

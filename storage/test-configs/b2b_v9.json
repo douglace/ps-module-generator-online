@@ -1,0 +1,88 @@
+{
+    "moduleName": "myb2b",
+    "authorName": "Author",
+    "displayName": "My B2B",
+    "description": "B2B module with quotation system, client features and pricing tiers",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Quotation",
+            "isMultilang": false,
+            "isMultistore": true,
+            "hasSortPosition": false,
+            "fields": [
+                { "id": "1", "name": "reference", "type": "string" },
+                { "id": "2", "name": "total_amount", "type": "decimal" },
+                { "id": "3", "name": "status", "type": "enum", "enumValues": "draft,sent,accepted,rejected,expired" },
+                { "id": "4", "name": "valid_until", "type": "date" },
+                { "id": "5", "name": "notes", "type": "text" },
+                {
+                    "id": "6",
+                    "name": "lines",
+                    "type": "repeater",
+                    "repeaterMode": "sub_entity",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "product_name", "type": "string" },
+                        { "id": "r2", "name": "quantity", "type": "integer" },
+                        { "id": "r3", "name": "unit_price", "type": "decimal" },
+                        { "id": "r4", "name": "discount_percent", "type": "decimal" }
+                    ]
+                }
+            ],
+            "relations": [
+                { "id": "r1", "targetEntity": "CompanyProfile", "type": "many_to_one", "fieldName": "company" }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "CompanyProfile",
+            "isMultilang": false,
+            "isMultistore": false,
+            "hasMainImage": true,
+            "fields": [
+                { "id": "1", "name": "company_name", "type": "string" },
+                { "id": "2", "name": "siret", "type": "string" },
+                { "id": "3", "name": "vat_number", "type": "string" },
+                { "id": "4", "name": "payment_terms", "type": "enum", "enumValues": "immediate,net30,net60,net90" },
+                { "id": "5", "name": "credit_limit", "type": "decimal" },
+                { "id": "6", "name": "approved", "type": "boolean" },
+                {
+                    "id": "7",
+                    "name": "contacts",
+                    "type": "repeater",
+                    "repeaterMode": "json",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "name", "type": "string" },
+                        { "id": "r2", "name": "email", "type": "string" },
+                        { "id": "r3", "name": "phone", "type": "string" }
+                    ]
+                }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminQuotationController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] },
+        { "id": "2", "name": "AdminCompanyController", "linkedToEntity": true, "entityId": "2", "isConfigController": false, "configFields": [] }
+    ],
+    "frontControllers": [
+        { "id": "1", "name": "QuotationRequest", "linkedToEntity": false }
+    ],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayCustomerAccount", "isCustom": false, "displayEntity": false },
+        { "id": "2", "name": "actionValidateOrder", "isCustom": false, "displayEntity": false }
+    ],
+    "features": [
+        {
+            "id": "1",
+            "name": "CustomerB2B",
+            "pageType": "customer",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "company_id", "type": "integer" },
+                { "id": "2", "name": "is_b2b_account", "type": "boolean" }
+            ]
+        }
+    ]
+}

@@ -186,6 +186,14 @@ class Installer implements ModuleSubInterface
                     $queries .= "    `{$field['name']}` {$type}  NULL,\n";
                 }
 
+                // ManyToOne relation FK columns
+                foreach ($entity['relations'] ?? [] as $relation) {
+                    if ($relation['type'] === 'many_to_one') {
+                        $fkName = 'id_' . $relation['fieldName'];
+                        $queries .= "    `{$fkName}` INT(11) NULL,\n";
+                    }
+                }
+
                 $queries .= "    `date_add` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
                 $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
                 $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)";
@@ -203,6 +211,14 @@ class Installer implements ModuleSubInterface
                 // Index sur position pour tri
                 if (isset($entity['hasSortPosition']) && $entity['hasSortPosition']) {
                     $queries .= ",\n    KEY `position` (`position`)";
+                }
+
+                // Index sur FK relations
+                foreach ($entity['relations'] ?? [] as $relation) {
+                    if ($relation['type'] === 'many_to_one') {
+                        $fkName = 'id_' . $relation['fieldName'];
+                        $queries .= ",\n    KEY `{$fkName}` (`{$fkName}`)";
+                    }
                 }
 
                 $queries .= "\n";

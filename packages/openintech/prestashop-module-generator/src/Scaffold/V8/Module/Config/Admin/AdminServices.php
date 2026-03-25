@@ -93,6 +93,28 @@ class AdminServices implements ModuleSubInterface
                 ],
                 true
             );
+
+            // Repeater item type services
+            foreach ($entity['fields'] ?? [] as $field) {
+                if ($field['type'] === 'repeater') {
+                    $childName = $EntityName . Str::ucfirst(Str::camel($field['name']));
+                    $repeaterStub = new Stub();
+                    $repeaterStub->setFrom($this->getRepeaterItemStubPath());
+                    $repeaterStub->setTo($this->getModulePath());
+                    $repeaterStub->setName($entityName . '_' . Str::lower(Str::snake($field['name'])));
+                    $repeaterStub->setExt('yml');
+                    $repeaterStub->setReplaces([
+                        'moduleName' => $moduleName,
+                        'ModuleName' => $ModuleName,
+                        'AuthorName' => $AuthorName,
+                        'repeaterName' => $entityName . '.' . Str::lower(Str::snake($field['name'])),
+                        'RepeaterTypeName' => $childName,
+                    ]);
+                    $repeaterStub->setConditions([]);
+                    $repeaterStub->setCanGenerate(true);
+                    $stubs[] = $repeaterStub;
+                }
+            }
         }
 
         return $stubs;
@@ -106,6 +128,11 @@ class AdminServices implements ModuleSubInterface
     public function getEntityStubPath(): string
     {
         return $this->config->getStubPath() . 'config/admin/entity.stub';
+    }
+
+    public function getRepeaterItemStubPath(): string
+    {
+        return $this->config->getStubPath() . 'config/admin/repeater_item.stub';
     }
 
     public function getModulePath(): string
@@ -167,7 +194,7 @@ class AdminServices implements ModuleSubInterface
             return "";
         }
 
-        $entities = "";
+        $imports = [];
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
@@ -182,17 +209,31 @@ class AdminServices implements ModuleSubInterface
             }
 
             $entityName = Str::lower($entity['name']);
+            $imports[] = $entityName;
 
-            // Ajouter un saut de ligne si ce n'est pas le premier import
-            if (!empty($entities)) {
-                $entities .= "\n";
-                $entities .= "  - { resource: ./$entityName.yml }";
-            } else {
-                $entities .= "- { resource: ./" . $entityName . ".yml}";
+            // Ajouter les imports pour les repeater items
+            foreach ($entity['fields'] ?? [] as $field) {
+                if ($field['type'] === 'repeater') {
+                    $repeaterName = $entityName . '_' . Str::lower(Str::snake($field['name']));
+                    $imports[] = $repeaterName;
+                }
             }
         }
 
-        return $entities;
+        if (empty($imports)) {
+            return "";
+        }
+
+        $result = "";
+        foreach ($imports as $i => $name) {
+            if ($i === 0) {
+                $result .= "- { resource: ./{$name}.yml}";
+            } else {
+                $result .= "\n  - { resource: ./{$name}.yml }";
+            }
+        }
+
+        return $result;
     }
 
     private function buildConfigServices(): string

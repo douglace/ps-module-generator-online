@@ -1,0 +1,97 @@
+{
+    "moduleName": "advancedblog",
+    "authorName": "Author",
+    "displayName": "Advanced Blog",
+    "description": "Full-featured blog with gallery, front display, relations and import export",
+    "prestashopVersion": "8",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Post",
+            "isMultilang": true,
+            "isMultistore": false,
+            "hasMainImage": true,
+            "hasImageGallery": true,
+            "galleryHasLegend": false,
+            "hasSortPosition": true,
+            "hasImportExport": true,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "content", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "excerpt", "type": "text", "isMultilang": true },
+                { "id": "4", "name": "published_at", "type": "date" },
+                { "id": "5", "name": "status", "type": "enum", "enumValues": "draft,published,scheduled" },
+                { "id": "6", "name": "active", "type": "boolean" }
+            ],
+            "relations": [
+                { "id": "r1", "targetEntity": "BlogCategory", "type": "many_to_one", "fieldName": "blog_category" },
+                { "id": "r2", "targetEntity": "BlogTag", "type": "many_to_many", "fieldName": "blog_tags" }
+            ],
+            "frontDisplay": {
+                "hasHookDisplay": true,
+                "hookDisplayLayout": "grid",
+                "hookDisplayLimit": 3,
+                "hookDisplayShowImage": true,
+                "hasDedicatedPage": true,
+                "dedicatedPagePagination": true,
+                "dedicatedPageItemsPerPage": 10,
+                "hasWidget": true,
+                "widgetCacheTtl": 1800,
+                "hasSeoUrls": true
+            }
+        },
+        {
+            "id": "2",
+            "name": "BlogCategory",
+            "isMultilang": true,
+            "isMultistore": false,
+            "hasSortPosition": true,
+            "fields": [
+                { "id": "1", "name": "name", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "description", "type": "text", "isMultilang": true },
+                { "id": "3", "name": "active", "type": "boolean" }
+            ],
+            "frontDisplay": {
+                "hasDedicatedPage": true,
+                "dedicatedPagePagination": false,
+                "hasSeoUrls": true
+            }
+        },
+        {
+            "id": "3",
+            "name": "BlogTag",
+            "isMultilang": true,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "name", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "slug", "type": "string" }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminPostController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] },
+        { "id": "2", "name": "AdminBlogCategoryController", "linkedToEntity": true, "entityId": "2", "isConfigController": false, "configFields": [] },
+        {
+            "id": "3",
+            "name": "AdminBlogSettingsController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "blog_title", "type": "string", "isMultilang": true, "isMultistore": false },
+                { "id": "2", "name": "posts_per_page", "type": "integer", "isMultilang": false, "isMultistore": false },
+                { "id": "3", "name": "enable_comments", "type": "boolean", "isMultilang": false, "isMultistore": false }
+            ]
+        }
+    ],
+    "frontControllers": [
+        { "id": "1", "name": "PostList", "linkedToEntity": true, "entityId": "1" },
+        { "id": "2", "name": "PostDetail", "linkedToEntity": true, "entityId": "1" },
+        { "id": "3", "name": "CategoryPosts", "linkedToEntity": true, "entityId": "2" }
+    ],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": true, "entityId": "1" },
+        { "id": "2", "name": "displayLeftColumn", "isCustom": false, "displayEntity": true, "entityId": "2" }
+    ],
+    "features": []
+}

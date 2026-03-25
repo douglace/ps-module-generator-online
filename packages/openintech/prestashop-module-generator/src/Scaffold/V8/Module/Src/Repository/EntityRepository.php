@@ -95,7 +95,11 @@ class EntityRepository implements ModuleSubInterface
         $fields = ["oa.id_{$moduleName}_{$entity['name']}"];
 
         foreach ($entity['fields'] as $field) {
-            if (!$field['isMultilang'] && $field['name'] !== 'id') {
+            // Skip repeater sub_entity fields (they are relations, not columns)
+            if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                continue;
+            }
+            if (!($field['isMultilang'] ?? false) && $field['name'] !== 'id') {
                 $fields[] = "oa.{$field['name']}";
             }
         }
@@ -108,7 +112,10 @@ class EntityRepository implements ModuleSubInterface
         $fields = [];
 
         foreach ($entity['fields'] as $field) {
-            if ($field['isMultilang']) {
+            if ($field['type'] === 'repeater') {
+                continue;
+            }
+            if ($field['isMultilang'] ?? false) {
                 $fields[] = "dcl.{$field['name']}";
             }
         }
@@ -124,7 +131,7 @@ class EntityRepository implements ModuleSubInterface
         $moduleName = Str::snake($this->config->getModuleName());
 
         foreach ($entity['fields'] as $field) {
-            if ($field['name'] === 'id' || $field['isMultilang']) {
+            if ($field['name'] === 'id' || ($field['isMultilang'] ?? false) || $field['type'] === 'repeater') {
                 continue;
             }
 
@@ -247,7 +254,7 @@ class EntityRepository implements ModuleSubInterface
 
         $searchConditions = [];
         foreach ($searchableFields as $field) {
-            if ($field['isMultilang']) {
+            if ($field['isMultilang'] ?? false) {
                 $searchConditions[] = "dcl.{$field['name']} LIKE :search";
             } else {
                 $searchConditions[] = "oa.{$field['name']} LIKE :search";
@@ -348,9 +355,65 @@ class EntityRepository implements ModuleSubInterface
 
     private function generateRelationMethods(array $entity): string
     {
-        // Pour l'instant, méthodes basiques de relation
-        // Peut être étendu selon les besoins spécifiques
-        return '';
+        $methods = [];
+        $moduleName = Str::snake($this->config->getModuleName());
+        $entityName = Str::ucfirst($entity['name']);
+        $entity_name = Str::snake($entity['name']);
+        $hasMultilang = $this->hasMultilangFields($entity);
+
+        // Générer une méthode getChoices() pour permettre aux autres formulaires
+        // de proposer cette entité dans un dropdown
+        $labelField = $this->getFirstStringField($entity);
+        if ($labelField) {
+            $isLabelMultilang = $labelField['isMultilang'] ?? false;
+            $labelColumn = $isLabelMultilang ? "dcl.{$labelField['name']}" : "oa.{$labelField['name']}";
+
+            $methods[] = "
+    /**
+     * Get {$entityName} choices for form dropdowns
+     *
+     * @return array
+     */
+    public function get{$entityName}Choices(): array
+    {
+        \$qb = \$this->_em->getConnection()->createQueryBuilder()
+            ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
+            ->select('oa.id_{$moduleName}_{$entity_name}, {$labelColumn}');" .
+            ($isLabelMultilang ? "
+
+        \$qb->leftJoin(
+            'oa',
+            _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
+            'dcl',
+            'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
+        )->setParameter('id_lang', \\Context::getContext()->language->id);" : "") . "
+
+        \$results = \$qb->executeQuery()->fetchAllAssociative();
+        \$choices = [];
+        foreach (\$results as \$row) {
+            \$choices[\$row['{$labelField['name']}']] = (int) \$row['id_{$moduleName}_{$entity_name}'];
+        }
+        return \$choices;
+    }";
+        }
+
+        return implode("\n", $methods);
+    }
+
+    private function getFirstStringField(array $entity): ?array
+    {
+        foreach ($entity['fields'] as $field) {
+            if (in_array($field['type'], ['string']) && $field['name'] !== 'id') {
+                return $field;
+            }
+        }
+        // Fallback: any text field
+        foreach ($entity['fields'] as $field) {
+            if (in_array($field['type'], ['string', 'text']) && $field['name'] !== 'id') {
+                return $field;
+            }
+        }
+        return null;
     }
 
     private function getPhpType(string $type): string

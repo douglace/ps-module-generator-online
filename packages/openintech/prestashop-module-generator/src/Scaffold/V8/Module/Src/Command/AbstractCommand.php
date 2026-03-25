@@ -178,6 +178,16 @@ class AbstractCommand implements ModuleSubInterface
             $properties .= "    private \$position;\n\n";
         }
 
+        foreach ($entity['relations'] ?? [] as $relation) {
+            if ($relation['type'] === 'many_to_one') {
+                $fieldName = 'id_' . $relation['fieldName'];
+                $properties .= "    /**\n";
+                $properties .= "     * @var int|null\n";
+                $properties .= "     */\n";
+                $properties .= "    private \${$fieldName};\n\n";
+            }
+        }
+
         return $properties;
     }
 
@@ -229,6 +239,17 @@ class AbstractCommand implements ModuleSubInterface
             $getters .= "    {\n";
             $getters .= "        return \$this->position;\n";
             $getters .= "    }\n\n";
+        }
+
+        foreach ($entity['relations'] ?? [] as $relation) {
+            if ($relation['type'] === 'many_to_one') {
+                $fieldName = 'id_' . $relation['fieldName'];
+                $methodName = 'get' . Str::ucfirst(Str::camel($fieldName));
+                $getters .= "    public function {$methodName}()\n";
+                $getters .= "    {\n";
+                $getters .= "        return \$this->{$fieldName};\n";
+                $getters .= "    }\n\n";
+            }
         }
 
         return $getters;
@@ -284,6 +305,18 @@ class AbstractCommand implements ModuleSubInterface
             $setters .= "        \$this->position = \$position;\n";
             $setters .= "        return \$this;\n";
             $setters .= "    }\n\n";
+        }
+
+        foreach ($entity['relations'] ?? [] as $relation) {
+            if ($relation['type'] === 'many_to_one') {
+                $fieldName = 'id_' . $relation['fieldName'];
+                $methodName = 'set' . Str::ucfirst(Str::camel($fieldName));
+                $setters .= "    public function {$methodName}(\${$fieldName}): {$EntityName}CommandInterface\n";
+                $setters .= "    {\n";
+                $setters .= "        \$this->{$fieldName} = \${$fieldName};\n";
+                $setters .= "        return \$this;\n";
+                $setters .= "    }\n\n";
+            }
         }
 
         return $setters;
@@ -367,6 +400,17 @@ class AbstractCommand implements ModuleSubInterface
             $methods .= "     */\n";
             $methods .= "    public function setPosition(int \${$name}): {$EntityName}CommandInterface;\n\n";
         }
+
+        foreach ($entity['relations'] ?? [] as $relation) {
+            if ($relation['type'] === 'many_to_one') {
+                $fieldName = 'id_' . $relation['fieldName'];
+                $getMethod = 'get' . Str::ucfirst(Str::camel($fieldName));
+                $setMethod = 'set' . Str::ucfirst(Str::camel($fieldName));
+                $methods .= "    public function {$getMethod}();\n\n";
+                $methods .= "    public function {$setMethod}(\${$fieldName}): {$EntityName}CommandInterface;\n\n";
+            }
+        }
+
         return $methods;
     }
 

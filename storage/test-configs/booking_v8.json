@@ -1,0 +1,115 @@
+{
+    "moduleName": "mybooking",
+    "authorName": "Author",
+    "displayName": "My Booking",
+    "description": "Booking and reservation module with time slots and customer features",
+    "prestashopVersion": "8",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Service",
+            "isMultilang": true,
+            "isMultistore": true,
+            "hasMainImage": true,
+            "hasSortPosition": true,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "description", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "duration_minutes", "type": "integer" },
+                { "id": "4", "name": "price", "type": "decimal" },
+                { "id": "5", "name": "active", "type": "boolean" },
+                {
+                    "id": "6",
+                    "name": "time_slots",
+                    "type": "repeater",
+                    "repeaterMode": "json",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "day_of_week", "type": "enum", "enumValues": "monday,tuesday,wednesday,thursday,friday,saturday,sunday" },
+                        { "id": "r2", "name": "start_time", "type": "string" },
+                        { "id": "r3", "name": "end_time", "type": "string" }
+                    ]
+                }
+            ],
+            "frontDisplay": {
+                "hasDedicatedPage": true,
+                "dedicatedPagePagination": true,
+                "dedicatedPageItemsPerPage": 9,
+                "hasWidget": true,
+                "widgetCacheTtl": 600
+            }
+        },
+        {
+            "id": "2",
+            "name": "Reservation",
+            "isMultilang": false,
+            "isMultistore": true,
+            "hasImportExport": true,
+            "fields": [
+                { "id": "1", "name": "customer_name", "type": "string" },
+                { "id": "2", "name": "customer_email", "type": "string" },
+                { "id": "3", "name": "reservation_date", "type": "date" },
+                { "id": "4", "name": "time_slot", "type": "string" },
+                { "id": "5", "name": "status", "type": "enum", "enumValues": "pending,confirmed,cancelled,completed" },
+                { "id": "6", "name": "notes", "type": "text" }
+            ],
+            "relations": [
+                { "id": "r1", "targetEntity": "Service", "type": "many_to_one", "fieldName": "service" }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminServiceController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] },
+        { "id": "2", "name": "AdminReservationController", "linkedToEntity": true, "entityId": "2", "isConfigController": false, "configFields": [] },
+        {
+            "id": "3",
+            "name": "AdminBookingConfigController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "booking_email", "type": "string", "isMultilang": false, "isMultistore": true },
+                { "id": "2", "name": "auto_confirm", "type": "boolean", "isMultilang": false, "isMultistore": false }
+            ]
+        }
+    ],
+    "frontControllers": [
+        { "id": "1", "name": "ServiceList", "linkedToEntity": true, "entityId": "1" },
+        { "id": "2", "name": "BookingForm", "linkedToEntity": true, "entityId": "2" }
+    ],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayProductAdditionalInfo", "isCustom": false, "displayEntity": true, "entityId": "1" },
+        { "id": "2", "name": "displayCustomerAccount", "isCustom": false, "displayEntity": false }
+    ],
+    "features": [
+        {
+            "id": "1",
+            "name": "ProductBooking",
+            "pageType": "product",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "is_bookable", "type": "boolean" },
+                { "id": "2", "name": "booking_service_id", "type": "integer" }
+            ]
+        }
+    ],
+    "emailTemplates": [
+        {
+            "id": "1",
+            "name": "booking_confirmation",
+            "subject": "Reservation confirmee: {service_name}",
+            "variables": [
+                { "name": "service_name" },
+                { "name": "reservation_date" },
+                { "name": "customer_name" }
+            ]
+        }
+    ],
+    "cronJobs": [
+        { "id": "1", "name": "send_reminders", "description": "Envoie des rappels 24h avant", "frequency": "0 9 * * *" }
+    ],
+    "consoleCommands": [],
+    "dashboardWidgets": [
+        { "id": "1", "name": "TodayReservations", "type": "counter", "linkedEntity": "2" },
+        { "id": "2", "name": "RecentBookings", "type": "recent_list", "linkedEntity": "2" }
+    ]
+}

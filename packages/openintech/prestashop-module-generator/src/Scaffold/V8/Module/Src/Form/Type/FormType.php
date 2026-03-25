@@ -21,9 +21,9 @@ class FormType implements ModuleSubInterface
             foreach ($entities as $entity) {
                 $stubs[] = $this->getFormTypeStub($entity);
 
-                // Générer les RepeaterItemType pour les repeater sub_entity
+                // Générer les RepeaterItemType pour TOUS les repeaters (sub_entity ET json)
                 foreach ($entity['fields'] ?? [] as $field) {
-                    if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                    if ($field['type'] === 'repeater') {
                         $stubs[] = $this->getRepeaterItemFormTypeStub($entity, $field);
                     }
                 }
@@ -79,26 +79,40 @@ class FormType implements ModuleSubInterface
 
     public function getRepeaterItemFormTypeStub(array $entity, array $field): Stub
     {
+        $AuthorName = Str::ucfirst($this->config->getAuthorName());
+        $ModuleName = Str::ucfirst($this->config->getModuleName());
+        $moduleName = Str::lower($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $ChildName = Str::ucfirst(Str::camel($field['name']));
+        $fullName = $EntityName . $ChildName;
 
-        // Build a virtual entity for the repeater item using sub-fields
-        $virtualEntity = [
-            'name' => $EntityName . $ChildName,
-            'fields' => $field['repeaterFields'] ?? [],
-            'hasMainImage' => false,
-        ];
+        $subFields = $field['repeaterFields'] ?? [];
+        $fields = $this->generateFormFields($subFields, 'entity', '', '', $fullName);
+        $imports = $this->generateImports($subFields, 'entity', '', false);
 
         $stub = new Stub();
-        $stub->setFrom($this->getStubPath());
+        $stub->setFrom($this->getRepeaterItemStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($EntityName . $ChildName . 'Type');
+        $stub->setName($fullName . 'Type');
         $stub->setExt('php');
-        $stub->setReplaces($this->getFormTypeReplaces($virtualEntity));
-        $stub->setConditions(['hasImage' => false]);
+        $stub->setReplaces([
+            'AuthorName' => $AuthorName,
+            'ModuleName' => $ModuleName,
+            'moduleName' => $moduleName,
+            'EntityName' => $fullName,
+            'entityName' => Str::camel($entity['name']) . $ChildName,
+            'fields' => $fields,
+            'imports' => $imports,
+        ]);
+        $stub->setConditions([]);
         $stub->setCanGenerate(true);
 
         return $stub;
+    }
+
+    private function getRepeaterItemStubPath(): string
+    {
+        return $this->config->getStubPath() . 'src/Form/Type/RepeaterItemType.stub';
     }
 
     private function getStubPath(): string
@@ -124,13 +138,28 @@ class FormType implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
         $hasImage = $this->hasImageUploader($entity);
-        $fields = $this->generateFormFields($entity['fields'], 'entity');
+        $fields = $this->generateFormFields($entity['fields'], 'entity', '', '', $EntityName);
+
+        // Ajouter les champs de relation ManyToOne
+        $relationFields = $this->generateRelationFields($entity);
+        if (!empty($relationFields)) {
+            $fields .= "\n\n        " . $relationFields;
+        }
+
         $imports = $this->generateImports(
-            $entity['fields'], 
+            $entity['fields'],
             'entity',
             '',
             $hasImage
         );
+
+        // Ajouter l'import ChoiceType si des relations existent
+        if (!empty($entity['relations'])) {
+            $choiceImport = 'use Symfony\Component\Form\Extension\Core\Type\ChoiceType;';
+            if (!str_contains($imports, $choiceImport)) {
+                $imports .= "\n" . $choiceImport;
+            }
+        }
 
         return [
             'AuthorName' => $AuthorName,
@@ -227,12 +256,12 @@ class FormType implements ModuleSubInterface
         return false;
     }
 
-    private function generateFormFields(array $fields, string $context = 'entity', string $configurationFormTypeName = '', string $controllerName = ''): string
+    private function generateFormFields(array $fields, string $context = 'entity', string $configurationFormTypeName = '', string $controllerName = '', string $entityName = ''): string
     {
         $fieldCodes = [];
 
         foreach ($fields as $field) {
-            $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName, $controllerName);
+            $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName, $controllerName, $entityName);
             if (!empty($fieldCode)) {
                 $fieldCodes[] = $fieldCode;
             }
@@ -241,7 +270,7 @@ class FormType implements ModuleSubInterface
         return implode("\n\n        ", $fieldCodes);
     }
 
-    private function generateFormField(array $field, string $context = 'entity', string $configurationFormTypeName = '', string $originalControllerName = ''): string
+    private function generateFormField(array $field, string $context = 'entity', string $configurationFormTypeName = '', string $originalControllerName = '', string $entityName = ''): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
@@ -263,7 +292,7 @@ class FormType implements ModuleSubInterface
 
         // Cas spécial pour les champs de type "repeater"
         if ($fieldType === 'repeater') {
-            return $this->generateRepeaterField($field, $context);
+            return $this->generateRepeaterField($field, $context, $entityName);
         }
 
         // Cas spécial pour les champs de type "image"
@@ -398,27 +427,14 @@ class FormType implements ModuleSubInterface
         return $code;
     }
 
-    private function generateRepeaterField(array $field, string $context): string
+    private function generateRepeaterField(array $field, string $context, string $entityName = ''): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $fieldName = "'" . $field['name'] . "'";
-        $repeaterMode = $field['repeaterMode'] ?? 'sub_entity';
+        $childTypeName = $entityName . Str::ucfirst(Str::camel($field['name'])) . 'Type';
 
-        if ($repeaterMode === 'json') {
-            // JSON mode: simple TextareaType with JSON data
-            $code = "\$builder->add({$fieldName}, TextareaType::class, [";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
-            $code .= "\n            'required' => false,";
-            $code .= "\n            'attr' => ['class' => 'js-repeater-json', 'rows' => 5],";
-            $code .= "\n        ]);";
-            return $code;
-        }
-
-        // Sub-entity mode: CollectionType with embedded form type
-        // Find the parent entity name from context
-        $childTypeName = Str::ucfirst(Str::camel($field['name'])) . 'Type';
-        $AuthorName = Str::ucfirst($this->config->getAuthorName());
-
+        // Both modes (sub_entity AND json) use CollectionType for proper UX
+        // The difference is only in storage (table vs JSON column), not in the form
         $code = "\$builder->add({$fieldName}, CollectionType::class, [";
         $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
         $code .= "\n            'entry_type' => {$childTypeName}::class,";
@@ -648,7 +664,6 @@ class FormType implements ModuleSubInterface
                     break;
                 case 'repeater':
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\CollectionType;';
-                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextareaType;';
                     break;
             }
         }
@@ -659,5 +674,72 @@ class FormType implements ModuleSubInterface
         }
 
         return $imports;
+    }
+
+    private function generateRelationFields(array $entity): string
+    {
+        $relations = $entity['relations'] ?? [];
+        if (empty($relations)) {
+            return '';
+        }
+
+        $ModuleName = Str::ucfirst($this->config->getModuleName());
+        $moduleName = Str::snake($this->config->getModuleName());
+        $fieldCodes = [];
+
+        foreach ($relations as $relation) {
+            if ($relation['type'] !== 'many_to_one') {
+                continue;
+            }
+
+            $fieldName = 'id_' . $relation['fieldName'];
+            $targetEntityName = Str::snake($relation['targetEntity']);
+            $label = Str::title(str_replace('_', ' ', $relation['fieldName']));
+
+            // Chercher le premier champ string de l'entité cible pour le label du dropdown
+            $targetEntity = $this->config->getEntityByName($relation['targetEntity']);
+            $labelField = 'id_' . $moduleName . '_' . $targetEntityName;
+            $isTargetMultilang = false;
+            if ($targetEntity) {
+                foreach ($targetEntity['fields'] ?? [] as $f) {
+                    if (in_array($f['type'], ['string']) && ($f['name'] ?? '') !== 'id') {
+                        $labelField = $f['name'];
+                        $isTargetMultilang = !empty($f['isMultilang']);
+                        break;
+                    }
+                }
+            }
+
+            $tableName = $moduleName . '_' . $targetEntityName;
+            $pkColumn = 'id_' . $moduleName . '_' . $targetEntityName;
+
+            // Générer le code inline pour charger les choices via Db::getInstance()
+            $code = "// Relation: {$relation['fieldName']} -> {$relation['targetEntity']}\n";
+
+            if ($isTargetMultilang) {
+                $code .= "        \$sql{$relation['fieldName']} = 'SELECT rel.{$pkColumn}, rl.{$labelField} FROM ' . _DB_PREFIX_ . '{$tableName} rel';\n";
+                $code .= "        \$sql{$relation['fieldName']} .= ' LEFT JOIN ' . _DB_PREFIX_ . '{$tableName}_lang rl ON rl.{$pkColumn} = rel.{$pkColumn} AND rl.id_lang = ' . (int) \\Context::getContext()->language->id;\n";
+            } else {
+                $code .= "        \$sql{$relation['fieldName']} = 'SELECT rel.{$pkColumn}, rel.{$labelField} FROM ' . _DB_PREFIX_ . '{$tableName} rel';\n";
+            }
+
+            $code .= "        \${$relation['fieldName']}Choices = [];\n";
+            $code .= "        \${$relation['fieldName']}Rows = \\Db::getInstance()->executeS(\$sql{$relation['fieldName']});\n";
+            $code .= "        if (\${$relation['fieldName']}Rows) {\n";
+            $code .= "            foreach (\${$relation['fieldName']}Rows as \$row) {\n";
+            $code .= "                \${$relation['fieldName']}Choices[\$row['{$labelField}']] = (int) \$row['{$pkColumn}'];\n";
+            $code .= "            }\n";
+            $code .= "        }\n\n";
+
+            $code .= "        \$builder->add('{$fieldName}', ChoiceType::class, [\n";
+            $code .= "            'label' => \$this->trans('{$label}', 'Modules.{$ModuleName}.Admin'),\n";
+            $code .= "            'required' => false,\n";
+            $code .= "            'choices' => \${$relation['fieldName']}Choices,\n";
+            $code .= "        ]);";
+
+            $fieldCodes[] = $code;
+        }
+
+        return implode("\n\n        ", $fieldCodes);
     }
 }

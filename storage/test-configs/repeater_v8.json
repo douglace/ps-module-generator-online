@@ -1,0 +1,57 @@
+{
+    "moduleName": "myfaq",
+    "authorName": "Author",
+    "displayName": "My FAQ",
+    "description": "FAQ module with repeater fields for questions and answers",
+    "prestashopVersion": "8",
+    "entities": [
+        {
+            "id": "1",
+            "name": "FaqCategory",
+            "isMultilang": true,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "active", "type": "boolean" },
+                {
+                    "id": "3",
+                    "name": "questions",
+                    "type": "repeater",
+                    "repeaterMode": "sub_entity",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "question", "type": "string", "isMultilang": true },
+                        { "id": "r2", "name": "answer", "type": "text", "isMultilang": true },
+                        { "id": "r3", "name": "is_featured", "type": "boolean" }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "QuickLink",
+            "isMultilang": false,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "label", "type": "string" },
+                {
+                    "id": "2",
+                    "name": "links",
+                    "type": "repeater",
+                    "repeaterMode": "json",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "url", "type": "string" },
+                        { "id": "r2", "name": "title", "type": "string" },
+                        { "id": "r3", "name": "open_new_tab", "type": "boolean" }
+                    ]
+                }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminFaqCategoryController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] }
+    ],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": []
+}

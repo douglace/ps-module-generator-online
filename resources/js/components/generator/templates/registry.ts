@@ -3,6 +3,7 @@ import { contentTemplates } from "./definitions/content-templates"
 import { commerceTemplates } from "./definitions/commerce-templates"
 import { integrationTemplates } from "./definitions/integration-templates"
 import { advancedTemplates } from "./definitions/advanced-templates"
+import { extendedTemplates } from "./definitions/extended-templates"
 import type {
     Template,
     TemplateCategory,
@@ -16,6 +17,7 @@ export const templates: Template[] = [
     ...commerceTemplates,
     ...integrationTemplates,
     ...advancedTemplates,
+    ...extendedTemplates,
 ]
 
 export function getTemplateById(id: string): Template | undefined {

@@ -1,0 +1,175 @@
+{
+    "moduleName": "megamodule",
+    "authorName": "Author",
+    "displayName": "Mega Module",
+    "description": "Complete module demonstrating all new features: repeaters, relations, gallery, entity features, front display, ajax, email, cron, dashboard",
+    "prestashopVersion": "9",
+    "entities": [
+        {
+            "id": "1",
+            "name": "Project",
+            "isMultilang": true,
+            "isMultistore": true,
+            "hasMainImage": true,
+            "hasImageGallery": true,
+            "galleryHasLegend": true,
+            "hasSortPosition": true,
+            "hasImportExport": true,
+            "exposeApi": true,
+            "apiGet": true,
+            "apiCreate": true,
+            "apiUpdate": true,
+            "apiDelete": true,
+            "fields": [
+                { "id": "1", "name": "title", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "description", "type": "html", "isMultilang": true },
+                { "id": "3", "name": "budget", "type": "decimal" },
+                { "id": "4", "name": "status", "type": "enum", "enumValues": "draft,active,completed,cancelled" },
+                { "id": "5", "name": "start_date", "type": "date" },
+                { "id": "6", "name": "active", "type": "boolean" },
+                {
+                    "id": "7",
+                    "name": "milestones",
+                    "type": "repeater",
+                    "repeaterMode": "sub_entity",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "title", "type": "string", "isMultilang": true },
+                        { "id": "r2", "name": "due_date", "type": "date" },
+                        { "id": "r3", "name": "completed", "type": "boolean" }
+                    ]
+                },
+                {
+                    "id": "8",
+                    "name": "metadata",
+                    "type": "repeater",
+                    "repeaterMode": "json",
+                    "repeaterFields": [
+                        { "id": "r1", "name": "key", "type": "string" },
+                        { "id": "r2", "name": "value", "type": "string" }
+                    ]
+                }
+            ],
+            "relations": [
+                { "id": "r1", "targetEntity": "Client", "type": "many_to_one", "fieldName": "client" },
+                { "id": "r2", "targetEntity": "Tag", "type": "many_to_many", "fieldName": "tags" }
+            ],
+            "frontDisplay": {
+                "hasHookDisplay": true,
+                "hookDisplayLayout": "grid",
+                "hookDisplayLimit": 6,
+                "hookDisplayShowImage": true,
+                "hasDedicatedPage": true,
+                "dedicatedPagePagination": true,
+                "dedicatedPageItemsPerPage": 12,
+                "hasWidget": true,
+                "widgetCacheTtl": 3600,
+                "hasSeoUrls": true
+            }
+        },
+        {
+            "id": "2",
+            "name": "Client",
+            "isMultilang": false,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "company_name", "type": "string" },
+                { "id": "2", "name": "email", "type": "string" },
+                { "id": "3", "name": "phone", "type": "string" },
+                { "id": "4", "name": "active", "type": "boolean" }
+            ]
+        },
+        {
+            "id": "3",
+            "name": "Tag",
+            "isMultilang": true,
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "name", "type": "string", "isMultilang": true },
+                { "id": "2", "name": "color", "type": "string" }
+            ]
+        }
+    ],
+    "adminControllers": [
+        { "id": "1", "name": "AdminProjectController", "linkedToEntity": true, "entityId": "1", "isConfigController": false, "configFields": [] },
+        { "id": "2", "name": "AdminClientController", "linkedToEntity": true, "entityId": "2", "isConfigController": false, "configFields": [] },
+        {
+            "id": "3",
+            "name": "AdminMegaConfigController",
+            "linkedToEntity": false,
+            "isConfigController": true,
+            "configFields": [
+                { "id": "1", "name": "site_name", "type": "string", "isMultilang": true, "isMultistore": true },
+                { "id": "2", "name": "items_per_page", "type": "integer", "isMultilang": false, "isMultistore": false },
+                { "id": "3", "name": "logo", "type": "image", "isMultilang": false, "isMultistore": true }
+            ]
+        }
+    ],
+    "frontControllers": [
+        { "id": "1", "name": "ProjectList", "linkedToEntity": true, "entityId": "1" },
+        { "id": "2", "name": "ProjectDetail", "linkedToEntity": true, "entityId": "1" }
+    ],
+    "tables": [],
+    "hooks": [
+        { "id": "1", "name": "displayHome", "isCustom": false, "displayEntity": true, "entityId": "1" },
+        { "id": "2", "name": "displayFooter", "isCustom": false, "displayEntity": false },
+        { "id": "3", "name": "displayProjectSidebar", "isCustom": true, "displayEntity": true, "entityId": "1" }
+    ],
+    "features": [
+        {
+            "id": "1",
+            "name": "ProductProject",
+            "pageType": "product",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "project_link", "type": "string" },
+                { "id": "2", "name": "project_note", "type": "text", "isLangField": true }
+            ]
+        }
+    ],
+    "ajaxEndpoints": [
+        { "id": "1", "name": "searchProjects", "context": "admin", "method": "GET", "linkedEntity": "1" },
+        { "id": "2", "name": "toggleStatus", "context": "admin", "method": "POST", "linkedEntity": "1" },
+        { "id": "3", "name": "filterProjects", "context": "front", "method": "GET", "linkedEntity": "1" }
+    ],
+    "emailTemplates": [
+        {
+            "id": "1",
+            "name": "project_created",
+            "subject": "Nouveau projet: {project_name}",
+            "variables": [
+                { "name": "project_name", "description": "Nom du projet" },
+                { "name": "client_name", "description": "Nom du client" },
+                { "name": "budget", "description": "Budget du projet" }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "milestone_completed",
+            "subject": "Milestone atteint: {milestone_title}",
+            "variables": [
+                { "name": "milestone_title", "description": "Titre du milestone" },
+                { "name": "project_name", "description": "Nom du projet" }
+            ]
+        }
+    ],
+    "cronJobs": [
+        { "id": "1", "name": "cleanup_old_projects", "description": "Supprime les projets annules de plus de 6 mois", "frequency": "0 2 * * 0" },
+        { "id": "2", "name": "send_deadline_reminders", "description": "Envoie des rappels pour les deadlines proches", "frequency": "0 8 * * *" }
+    ],
+    "consoleCommands": [
+        {
+            "id": "1",
+            "name": "import-projects",
+            "description": "Importe des projets depuis un fichier CSV",
+            "arguments": [
+                { "name": "file", "description": "Chemin du fichier CSV", "required": true },
+                { "name": "skip-validation", "description": "Ignorer la validation", "required": false }
+            ]
+        }
+    ],
+    "dashboardWidgets": [
+        { "id": "1", "name": "ActiveProjects", "type": "counter", "linkedEntity": "1" },
+        { "id": "2", "name": "RecentProjects", "type": "recent_list", "linkedEntity": "1" },
+        { "id": "3", "name": "ProjectsChart", "type": "chart", "linkedEntity": "1" }
+    ]
+}

@@ -1,0 +1,47 @@
+{
+    "moduleName": "mycustomfields",
+    "authorName": "Author",
+    "displayName": "My Custom Fields",
+    "description": "Module adding custom fields to orders, customers and categories",
+    "prestashopVersion": "9",
+    "entities": [],
+    "adminControllers": [],
+    "frontControllers": [],
+    "tables": [],
+    "hooks": [],
+    "features": [
+        {
+            "id": "1",
+            "name": "OrderExtras",
+            "pageType": "order",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "delivery_notes", "type": "text", "isLangField": true },
+                { "id": "2", "name": "priority_level", "type": "enum", "enumValues": "low,medium,high,urgent" },
+                { "id": "3", "name": "is_gift", "type": "boolean" }
+            ]
+        },
+        {
+            "id": "2",
+            "name": "CustomerB2B",
+            "pageType": "customer",
+            "isMultistore": false,
+            "fields": [
+                { "id": "1", "name": "company_name", "type": "string" },
+                { "id": "2", "name": "vat_number", "type": "string" },
+                { "id": "3", "name": "is_b2b", "type": "boolean" }
+            ]
+        },
+        {
+            "id": "3",
+            "name": "CategorySeo",
+            "pageType": "category",
+            "isMultistore": true,
+            "fields": [
+                { "id": "1", "name": "seo_title", "type": "string", "isLangField": true },
+                { "id": "2", "name": "seo_description", "type": "text", "isLangField": true },
+                { "id": "3", "name": "canonical_url", "type": "string" }
+            ]
+        }
+    ]
+}
