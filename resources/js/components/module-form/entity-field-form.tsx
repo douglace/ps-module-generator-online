@@ -1,5 +1,6 @@
-import { Control, useFieldArray } from "react-hook-form"
-import { EntityField, ModuleFormValues, fieldTypes } from "./schema"
+import { Control, useFieldArray, useWatch } from "react-hook-form"
+import { EntityField, ModuleFormValues, fieldTypes, repeaterModes } from "./schema"
+import { RepeaterSubFieldForm } from "./repeater-sub-field-form"
 import {
     FormControl,
     FormDescription,
@@ -185,28 +186,76 @@ function SortableFieldItem({ field, index, entityIndex, control, onRemove }: Sor
                 </div>
             )}
 
-            <div className="pl-6">
-                <FormField
-                    control={control}
-                    name={`entities.${entityIndex}.fields.${index}.isMultilang`}
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                            <FormControl>
-                                <Checkbox
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                                <FormLabel>Champ multilangue</FormLabel>
+            {field.type !== "repeater" && (
+                <div className="pl-6">
+                    <FormField
+                        control={control}
+                        name={`entities.${entityIndex}.fields.${index}.isMultilang`}
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                <FormControl>
+                                    <Checkbox
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>Champ multilangue</FormLabel>
+                                    <FormDescription>
+                                        Ce champ aura une valeur différente pour chaque langue
+                                    </FormDescription>
+                                </div>
+                            </FormItem>
+                        )}
+                    />
+                </div>
+            )}
+
+            {field.type === "repeater" && (
+                <div className="pl-6 space-y-4">
+                    <FormField
+                        control={control}
+                        name={`entities.${entityIndex}.fields.${index}.repeaterMode`}
+                        render={({ field: modeField }) => (
+                            <FormItem>
+                                <FormLabel>Mode de stockage</FormLabel>
+                                <Select
+                                    onValueChange={modeField.onChange}
+                                    defaultValue={modeField.value || "sub_entity"}
+                                >
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner un mode" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {repeaterModes.map((mode) => (
+                                            <SelectItem key={mode} value={mode}>
+                                                {mode === "sub_entity" ? "Sous-entité (table dédiée)" : "JSON (champ sérialisé)"}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormDescription>
-                                    Ce champ aura une valeur différente pour chaque langue
+                                    {(modeField.value || "sub_entity") === "sub_entity"
+                                        ? "Crée une table dédiée avec relation OneToMany. Supporte le multilang par item et les requêtes SQL."
+                                        : "Stocke les données en JSON. Plus simple mais pas queryable. Idéal pour listes simples (FAQ, liens, tags)."}
                                 </FormDescription>
-                            </div>
-                        </FormItem>
-                    )}
-                />
-            </div>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <div className="border-t pt-4">
+                        <RepeaterSubFieldForm
+                            control={control}
+                            entityIndex={entityIndex}
+                            fieldIndex={index}
+                            subFields={field.repeaterFields || []}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

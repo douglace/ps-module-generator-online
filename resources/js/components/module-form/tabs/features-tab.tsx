@@ -12,7 +12,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 
-import { Feature, FeatureField, ModuleFormValues, PageType, fieldTypes, pageTypes } from "../schema"
+import { Feature, FeatureField, ModuleFormValues, PageType, repeaterSubFieldTypes, pageTypes } from "../schema"
+
+const pageTypeLabels: Record<string, string> = {
+    product: "Produit",
+    order: "Commande",
+    customer: "Client",
+    category: "Catégorie",
+    cart: "Panier",
+}
 
 interface FeaturesTabProps {
     control: Control<ModuleFormValues>
@@ -166,8 +174,8 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
             <CardHeader>
                 <CardTitle>Features pour les pages PrestaShop</CardTitle>
                 <CardDescription>
-                    Ajoutez des features pour différentes pages de votre boutique PrestaShop :
-                    Produit, Catégorie, Marque ou Fournisseur.
+                    Ajoutez des champs personnalisés sur les entités natives PrestaShop :
+                    Produit, Commande, Client, Catégorie ou Panier.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -237,13 +245,7 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                                                 <SelectContent>
                                                     {pageTypes.map((type) => (
                                                         <SelectItem key={type} value={type}>
-                                                            {type === "product"
-                                                                ? "Produit"
-                                                                : type === "category"
-                                                                    ? "Catégorie"
-                                                                    : type === "brand"
-                                                                        ? "Marque"
-                                                                        : "Fournisseur"}
+                                                            {pageTypeLabels[type] || type}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
@@ -329,23 +331,9 @@ export function FeaturesTab({ control, features, setValue }: FeaturesTabProps) {
                                                                         <SelectValue placeholder="Sélectionner un type" />
                                                                     </SelectTrigger>
                                                                     <SelectContent>
-                                                                        {fieldTypes.map((type) => (
+                                                                        {repeaterSubFieldTypes.map((type) => (
                                                                             <SelectItem key={type} value={type}>
-                                                                                {type === "date"
-                                                                                    ? "Date"
-                                                                                    : type === "integer"
-                                                                                        ? "Entier"
-                                                                                        : type === "boolean"
-                                                                                            ? "Booléen"
-                                                                                            : type === "decimal"
-                                                                                                ? "Decimal"
-                                                                                                : type === "string"
-                                                                                                    ? "Chaîne de caractère"
-                                                                                                    : type === "text"
-                                                                                                        ? "Text"
-                                                                                                        : type === "enum"
-                                                                                                            ? "Enum"
-                                                                                                            : "Chaîne de caractère"}
+                                                                                {type.charAt(0).toUpperCase() + type.slice(1)}
                                                                             </SelectItem>
                                                                         ))}
                                                                     </SelectContent>

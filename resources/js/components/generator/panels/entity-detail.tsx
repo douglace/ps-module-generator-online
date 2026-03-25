@@ -95,9 +95,19 @@ export function EntityDetail({
             description: 'Image associée',
         },
         {
+            name: `entities.${entityIndex}.hasImageGallery` as const,
+            label: 'Galerie images',
+            description: 'Multi-images avec position/cover',
+        },
+        {
             name: `entities.${entityIndex}.hasSortPosition` as const,
             label: 'Position',
             description: 'Tri par position',
+        },
+        {
+            name: `entities.${entityIndex}.hasImportExport` as const,
+            label: 'Import/Export CSV',
+            description: 'Import et export des données',
         },
     ];
 

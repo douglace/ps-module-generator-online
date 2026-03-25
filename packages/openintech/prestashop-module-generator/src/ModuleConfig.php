@@ -155,6 +155,8 @@ class ModuleConfig
             'entities.*.isMultilang' => 'boolean',
             'entities.*.isMultistore' => 'boolean',
             'entities.*.hasMainImage' => 'boolean',
+            'entities.*.hasImageGallery' => 'boolean',
+            'entities.*.galleryHasLegend' => 'boolean',
             'entities.*.hasSortPosition' => 'boolean',
             'entities.*.exposeApi' => ['sometimes', 'boolean'],
             'entities.*.apiGet' => ['required_if:entities.*.exposeApi,true', 'boolean'],
@@ -165,11 +167,44 @@ class ModuleConfig
             'entities.*.fields.*.id' => 'required|string',
             // B1: Field names must be valid PHP identifiers
             'entities.*.fields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
-            'entities.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean,image',
+            'entities.*.fields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean,image,repeater',
             'entities.*.fields.*.isMultilang' => 'boolean',
             'entities.*.fields.*.isRichText' => 'boolean',
             // B4: Enum values required when type is enum
             'entities.*.fields.*.enumValues' => 'nullable|required_if:entities.*.fields.*.type,enum|string',
+            // Repeater fields
+            'entities.*.fields.*.repeaterMode' => 'nullable|required_if:entities.*.fields.*.type,repeater|string|in:sub_entity,json',
+            'entities.*.fields.*.repeaterFields' => 'nullable|required_if:entities.*.fields.*.type,repeater|array',
+            'entities.*.fields.*.repeaterFields.*.id' => 'required|string',
+            'entities.*.fields.*.repeaterFields.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
+            'entities.*.fields.*.repeaterFields.*.type' => 'required|string|in:date,integer,decimal,string,text,html,enum,boolean',
+            'entities.*.fields.*.repeaterFields.*.isMultilang' => 'boolean',
+            'entities.*.fields.*.repeaterFields.*.enumValues' => 'nullable|required_if:entities.*.fields.*.repeaterFields.*.type,enum|string',
+            // Relations between entities
+            // Import/Export
+            'entities.*.hasImportExport' => 'boolean',
+            'entities.*.importExportHasImport' => 'boolean',
+            'entities.*.importExportHasExport' => 'boolean',
+            'entities.*.importExportUniqueField' => 'nullable|string',
+            // Front display config
+            'entities.*.frontDisplay' => 'array',
+            'entities.*.frontDisplay.hasHookDisplay' => 'boolean',
+            'entities.*.frontDisplay.hookDisplayLayout' => 'nullable|string|in:list,grid,slider',
+            'entities.*.frontDisplay.hookDisplayLimit' => 'nullable|integer|min:1|max:50',
+            'entities.*.frontDisplay.hookDisplayShowImage' => 'boolean',
+            'entities.*.frontDisplay.hasDedicatedPage' => 'boolean',
+            'entities.*.frontDisplay.dedicatedPagePagination' => 'boolean',
+            'entities.*.frontDisplay.dedicatedPageItemsPerPage' => 'nullable|integer|min:1|max:100',
+            'entities.*.frontDisplay.hasWidget' => 'boolean',
+            'entities.*.frontDisplay.widgetCacheTtl' => 'nullable|integer|min:0',
+            'entities.*.frontDisplay.hasSeoUrls' => 'boolean',
+            'entities.*.frontDisplay.seoListSlug' => 'nullable|string',
+            'entities.*.relations' => 'array',
+            'entities.*.relations.*.id' => 'required|string',
+            'entities.*.relations.*.targetEntity' => 'required|string|min:1',
+            'entities.*.relations.*.type' => 'required|string|in:many_to_one,many_to_many',
+            'entities.*.relations.*.fieldName' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
+            'entities.*.relations.*.inversedBy' => 'nullable|string',
             'adminControllers' => 'present|array',
             'adminControllers.*.id' => 'required|string',
             'adminControllers.*.name' => 'required|string|min:1',
@@ -212,7 +247,7 @@ class ModuleConfig
             'features' => 'present|array',
             'features.*.id' => 'required|string',
             'features.*.name' => 'required|string|min:1',
-            'features.*.pageType' => 'required|string|in:product,category,brand,supplier',
+            'features.*.pageType' => 'required|string|in:product,order,customer,category,cart',
             'features.*.isMultistore' => 'boolean',
             'features.*.fields' => 'array',
             'features.*.fields.*.id' => 'required|string',
@@ -223,6 +258,43 @@ class ModuleConfig
             'features.*.fields.*.isLangField' => 'boolean',
             // B4: Enum values required when type is enum
             'features.*.fields.*.enumValues' => 'nullable|required_if:features.*.fields.*.type,enum|string',
+            // AJAX endpoints
+            'ajaxEndpoints' => 'array',
+            'ajaxEndpoints.*.id' => 'required|string',
+            'ajaxEndpoints.*.name' => 'required|string|min:1|regex:/^[a-zA-Z_][a-zA-Z0-9_]*$/',
+            'ajaxEndpoints.*.context' => 'required|string|in:admin,front',
+            'ajaxEndpoints.*.method' => 'required|string|in:GET,POST',
+            'ajaxEndpoints.*.linkedEntity' => 'nullable|string',
+            'ajaxEndpoints.*.description' => 'nullable|string',
+            // Email templates
+            'emailTemplates' => 'array',
+            'emailTemplates.*.id' => 'required|string',
+            'emailTemplates.*.name' => 'required|string|min:1|regex:/^[a-z][a-z0-9_]*$/',
+            'emailTemplates.*.subject' => 'required|string|min:1',
+            'emailTemplates.*.variables' => 'array',
+            'emailTemplates.*.variables.*.name' => 'required|string',
+            'emailTemplates.*.variables.*.description' => 'nullable|string',
+            // Cron jobs
+            'cronJobs' => 'array',
+            'cronJobs.*.id' => 'required|string',
+            'cronJobs.*.name' => 'required|string|min:1',
+            'cronJobs.*.description' => 'nullable|string',
+            'cronJobs.*.frequency' => 'nullable|string',
+            // Console commands
+            'consoleCommands' => 'array',
+            'consoleCommands.*.id' => 'required|string',
+            'consoleCommands.*.name' => 'required|string|min:1|regex:/^[a-z][a-z0-9-]*$/',
+            'consoleCommands.*.description' => 'nullable|string',
+            'consoleCommands.*.arguments' => 'array',
+            'consoleCommands.*.arguments.*.name' => 'required|string',
+            'consoleCommands.*.arguments.*.description' => 'nullable|string',
+            'consoleCommands.*.arguments.*.required' => 'boolean',
+            // Dashboard widgets
+            'dashboardWidgets' => 'array',
+            'dashboardWidgets.*.id' => 'required|string',
+            'dashboardWidgets.*.name' => 'required|string|min:1',
+            'dashboardWidgets.*.type' => 'required|string|in:counter,recent_list,chart',
+            'dashboardWidgets.*.linkedEntity' => 'nullable|string',
         ];
     }
 
@@ -270,12 +342,42 @@ class ModuleConfig
 
     public function hasProductFeatures(): bool
     {
+        return $this->hasFeaturesForPage('product');
+    }
+
+    public function hasOrderFeatures(): bool
+    {
+        return $this->hasFeaturesForPage('order');
+    }
+
+    public function hasCustomerFeatures(): bool
+    {
+        return $this->hasFeaturesForPage('customer');
+    }
+
+    public function hasCategoryFeatures(): bool
+    {
+        return $this->hasFeaturesForPage('category');
+    }
+
+    public function hasCartFeatures(): bool
+    {
+        return $this->hasFeaturesForPage('cart');
+    }
+
+    public function hasFeaturesForPage(string $pageType): bool
+    {
         foreach ($this->getFeatures() as $feature) {
-            if (isset($feature['pageType']) && $feature['pageType'] === 'product') {
+            if (isset($feature['pageType']) && $feature['pageType'] === $pageType) {
                 return true;
             }
         }
         return false;
+    }
+
+    public function getFeaturesForPage(string $pageType): array
+    {
+        return array_filter($this->getFeatures(), fn ($f) => ($f['pageType'] ?? '') === $pageType);
     }
 
     public function getFrontControllers(): array
@@ -330,6 +432,34 @@ class ModuleConfig
     public function hasFeatures(): bool
     {
         return ! empty($this->getFeatures());
+    }
+
+    public function getEntityRelations(array $entity): array
+    {
+        return $entity['relations'] ?? [];
+    }
+
+    public function hasEntityRelations(array $entity): bool
+    {
+        return ! empty($entity['relations']);
+    }
+
+    public function hasRepeaterFields(): bool
+    {
+        foreach ($this->getEntities() as $entity) {
+            foreach ($entity['fields'] ?? [] as $field) {
+                if ($field['type'] === 'repeater') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public function getEntityRepeaterFields(array $entity): array
+    {
+        return array_filter($entity['fields'] ?? [], fn ($field) => $field['type'] === 'repeater');
     }
 
     public function hasApiEntities(): bool

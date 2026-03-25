@@ -73,7 +73,8 @@ class Installer implements ModuleSubInterface
 
     private function isPaymentModule(): bool
     {
-        foreach ($this->config->getHooks() as $hook) {
+        $hooks = $this->config->getHooks();
+        foreach ($hooks as $hook) {
             $name = strtolower($hook['name'] ?? '');
             if (str_contains($name, 'payment') || str_contains($name, 'validateorder')) {
                 return true;
@@ -122,6 +123,7 @@ class Installer implements ModuleSubInterface
             $registeredHooks[] = strtolower($hook['name']);
         }
 
+        // Auto-add payment hooks if payment module detected
         if ($this->isPaymentModule()) {
             foreach (['paymentOptions', 'paymentReturn'] as $paymentHook) {
                 if (!in_array(strtolower($paymentHook), $registeredHooks)) {
@@ -176,6 +178,10 @@ class Installer implements ModuleSubInterface
                     if (isset($field['isMultilang']) && $field['isMultilang']) {
                         continue;
                     }
+                    // Repeater sub_entity: no column in parent table (uses relation)
+                    if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                        continue;
+                    }
                     $type = $this->getDatabaseFieldType($field['type'], $field['enumValues'] ?? []);
                     $queries .= "    `{$field['name']}` {$type}  NULL,\n";
                 }
@@ -184,7 +190,7 @@ class Installer implements ModuleSubInterface
                 $queries .= "    `date_upd` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n";
                 $queries .= "    PRIMARY KEY (`id_" . $tableName . "`)";
 
-                // Ajouter une clé pour id_shop si multiboutique
+                // Index sur id_shop si multiboutique
                 if (isset($entity['isMultistore']) && $entity['isMultistore']) {
                     $queries .= ",\n    KEY `id_shop` (`id_shop`)";
                 }
@@ -202,6 +208,53 @@ class Installer implements ModuleSubInterface
                 $queries .= "\n";
                 $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
 
+                // Tables enfant pour les repeater sub_entity
+                foreach ($entity['fields'] as $field) {
+                    if ($field['type'] !== 'repeater' || ($field['repeaterMode'] ?? 'sub_entity') !== 'sub_entity') {
+                        continue;
+                    }
+                    $childTableName = $tableName . '_' . Str::lower(Str::snake($field['name']));
+                    $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$childTableName}` (\n";
+                    $queries .= "    `id_{$childTableName}` INT(11) AUTO_INCREMENT NOT NULL,\n";
+                    $queries .= "    `id_parent` INT(11) NOT NULL,\n";
+                    $queries .= "    `position` INT(11) DEFAULT 0,\n";
+
+                    foreach ($field['repeaterFields'] ?? [] as $subField) {
+                        if (!empty($subField['isMultilang'])) {
+                            continue;
+                        }
+                        $subType = $this->getDatabaseFieldType($subField['type'], $subField['enumValues'] ?? []);
+                        $queries .= "    `{$subField['name']}` {$subType} NULL,\n";
+                    }
+
+                    $queries .= "    PRIMARY KEY (`id_{$childTableName}`),\n";
+                    $queries .= "    KEY `id_parent` (`id_parent`)\n";
+                    $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+
+                    // Lang table for child if needed
+                    $hasMultilangSubField = false;
+                    foreach ($field['repeaterFields'] ?? [] as $subField) {
+                        if (!empty($subField['isMultilang'])) {
+                            $hasMultilangSubField = true;
+                            break;
+                        }
+                    }
+                    if ($hasMultilangSubField) {
+                        $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$childTableName}_lang` (\n";
+                        $queries .= "    `id_{$childTableName}` INT(11) NOT NULL,\n";
+                        $queries .= "    `id_lang` INT(11) NOT NULL,\n";
+                        foreach ($field['repeaterFields'] ?? [] as $subField) {
+                            if (empty($subField['isMultilang'])) {
+                                continue;
+                            }
+                            $subType = $this->getDatabaseFieldType($subField['type'], $subField['enumValues'] ?? []);
+                            $queries .= "    `{$subField['name']}` {$subType} NULL,\n";
+                        }
+                        $queries .= "    PRIMARY KEY (`id_{$childTableName}`, `id_lang`)\n";
+                        $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+                    }
+                }
+
                 if ($entity['isMultilang']) {
                     $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$tableName}_lang` (\n";
                     $queries .= "    `id_lang` INT(11) NOT NULL,\n";
@@ -214,6 +267,44 @@ class Installer implements ModuleSubInterface
                         $queries .= "    `{$field['name']}` {$type}  NULL,\n";
                     }
                     $queries .= "    PRIMARY KEY (`id_" . $tableName . "`, `id_lang`)\n";
+                    $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+                }
+
+                // Table galerie d'images
+                if (!empty($entity['hasImageGallery'])) {
+                    $imgTableName = $tableName . '_image';
+                    $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$imgTableName}` (\n";
+                    $queries .= "    `id_{$imgTableName}` INT(11) AUTO_INCREMENT NOT NULL,\n";
+                    $queries .= "    `id_parent` INT(11) NOT NULL,\n";
+                    $queries .= "    `position` INT(11) DEFAULT 0,\n";
+                    $queries .= "    `cover` TINYINT(1) DEFAULT 0,\n";
+                    $queries .= "    PRIMARY KEY (`id_{$imgTableName}`),\n";
+                    $queries .= "    KEY `id_parent` (`id_parent`),\n";
+                    $queries .= "    KEY `cover` (`cover`)\n";
+                    $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+
+                    if (!empty($entity['galleryHasLegend'])) {
+                        $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$imgTableName}_lang` (\n";
+                        $queries .= "    `id_{$imgTableName}` INT(11) NOT NULL,\n";
+                        $queries .= "    `id_lang` INT(11) NOT NULL,\n";
+                        $queries .= "    `legend` VARCHAR(255) NULL,\n";
+                        $queries .= "    `alt` VARCHAR(255) NULL,\n";
+                        $queries .= "    PRIMARY KEY (`id_{$imgTableName}`, `id_lang`)\n";
+                        $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
+                    }
+                }
+
+                // Tables pivot pour les relations ManyToMany
+                foreach ($entity['relations'] ?? [] as $relation) {
+                    if ($relation['type'] !== 'many_to_many') {
+                        continue;
+                    }
+                    $pivotTableName = $moduleName . '_' . Str::lower(Str::snake($relation['fieldName']));
+                    $targetTableName = $moduleName . '_' . Str::lower($relation['targetEntity']);
+                    $queries .= "\$queries[] = \"CREATE TABLE IF NOT EXISTS `\" . _DB_PREFIX_ . \"{$pivotTableName}` (\n";
+                    $queries .= "    `id_{$tableName}` INT(11) NOT NULL,\n";
+                    $queries .= "    `id_{$targetTableName}` INT(11) NOT NULL,\n";
+                    $queries .= "    PRIMARY KEY (`id_{$tableName}`, `id_{$targetTableName}`)\n";
                     $queries .= ') ENGINE="' . '._MYSQL_ENGINE_."' . " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\";\n\n";
                 }
             }
@@ -334,6 +425,8 @@ class Installer implements ModuleSubInterface
                 return "ENUM($data)";
             case 'boolean':
                 return "TINYINT(1)";
+            case 'repeater':
+                return "LONGTEXT";
             default:
                 return "VARCHAR(255)";
         }
@@ -348,6 +441,39 @@ class Installer implements ModuleSubInterface
         if (!empty($entities)) {
             foreach ($entities as $entity) {
                 $tableName = $moduleName . '_' . Str::lower($entity['name']);
+
+                // Drop repeater child tables first (FK constraint order)
+                foreach ($entity['fields'] ?? [] as $field) {
+                    if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                        $childTableName = $tableName . '_' . Str::lower(Str::snake($field['name']));
+                        $hasMultilangSub = false;
+                        foreach ($field['repeaterFields'] ?? [] as $subField) {
+                            if (!empty($subField['isMultilang'])) { $hasMultilangSub = true; break; }
+                        }
+                        if ($hasMultilangSub) {
+                            $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$childTableName}_lang`\";\n";
+                        }
+                        $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$childTableName}`\";\n";
+                    }
+                }
+
+                // Drop image gallery tables
+                if (!empty($entity['hasImageGallery'])) {
+                    $imgTableName = $tableName . '_image';
+                    if (!empty($entity['galleryHasLegend'])) {
+                        $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$imgTableName}_lang`\";\n";
+                    }
+                    $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$imgTableName}`\";\n";
+                }
+
+                // Drop pivot tables for ManyToMany relations
+                foreach ($entity['relations'] ?? [] as $relation) {
+                    if ($relation['type'] === 'many_to_many') {
+                        $pivotTableName = $moduleName . '_' . Str::lower(Str::snake($relation['fieldName']));
+                        $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$pivotTableName}`\";\n";
+                    }
+                }
+
                 if ($entity['isMultilang']) {
                     $queries .= "\$queries[] = \"DROP TABLE IF EXISTS `\" . _DB_PREFIX_ . \"{$tableName}_lang`\";\n";
                 }

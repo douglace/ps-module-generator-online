@@ -17,7 +17,105 @@ export const fieldTypes = [
     "html",
     "enum",
     "boolean",
+    "repeater",
 ] as const
+
+// Types de champs sans repeater (pour tables, features, sous-champs repeater)
+export const baseFieldTypes = [
+    "date",
+    "integer",
+    "decimal",
+    "string",
+    "text",
+    "html",
+    "enum",
+    "boolean",
+] as const
+
+// Modes de stockage repeater
+export const repeaterModes = ["sub_entity", "json"] as const
+
+// Schéma pour un sous-champ de repeater
+export const repeaterSubFieldSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom du champ est requis").regex(phpIdentifierRegex, "Identifiant PHP valide"),
+    type: z.enum(baseFieldTypes),
+    isMultilang: z.boolean().default(false),
+    enumValues: z.string().optional(),
+    isRequired: z.boolean().optional(),
+})
+
+// Types de relations entre entités
+export const relationTypes = ["many_to_one", "many_to_many"] as const
+
+// Schéma pour une relation entre entités
+export const entityRelationSchema = z.object({
+    id: z.string(),
+    targetEntity: z.string().min(1, "L'entité cible est requise"),
+    type: z.enum(relationTypes),
+    fieldName: z.string().min(1, "Le nom du champ est requis"),
+    inversedBy: z.string().optional(),
+})
+
+// Layouts front display
+export const frontDisplayLayouts = ["list", "grid", "slider"] as const
+
+// Schéma front display
+export const frontDisplaySchema = z.object({
+    hasHookDisplay: z.boolean().default(false),
+    hookDisplayLayout: z.enum(frontDisplayLayouts).default("list"),
+    hookDisplayLimit: z.number().default(5),
+    hookDisplayShowImage: z.boolean().default(true),
+    hasDedicatedPage: z.boolean().default(false),
+    dedicatedPagePagination: z.boolean().default(true),
+    dedicatedPageItemsPerPage: z.number().default(12),
+    hasWidget: z.boolean().default(false),
+    widgetCacheTtl: z.number().default(3600),
+    hasSeoUrls: z.boolean().default(false),
+    seoListSlug: z.string().optional(),
+})
+
+// Schéma AJAX endpoint
+export const ajaxEndpointSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom est requis"),
+    context: z.enum(["admin", "front"]),
+    method: z.enum(["GET", "POST"]).default("POST"),
+    linkedEntity: z.string().optional(),
+    description: z.string().optional(),
+})
+
+// Schéma email template
+export const emailTemplateSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom est requis"),
+    subject: z.string().min(1, "Le sujet est requis"),
+    variables: z.array(z.object({ name: z.string(), description: z.string().optional() })).default([]),
+})
+
+// Schéma cron job
+export const cronJobSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom est requis"),
+    description: z.string().optional(),
+    frequency: z.string().optional(),
+})
+
+// Schéma commande console
+export const consoleCommandSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom est requis"),
+    description: z.string().optional(),
+    arguments: z.array(z.object({ name: z.string(), description: z.string().optional(), required: z.boolean().default(false) })).default([]),
+})
+
+// Schéma dashboard widget
+export const dashboardWidgetSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "Le nom est requis"),
+    type: z.enum(["counter", "recent_list", "chart"]),
+    linkedEntity: z.string().optional(),
+})
 
 // Types de champs pour les controllers de configuration
 export const configFieldTypes = [
@@ -44,6 +142,9 @@ export const entityFieldSchema = z.object({
     isRequired: z.boolean().optional(),
     isUnique: z.boolean().optional(),
     isRichText: z.boolean().optional(),
+    // Repeater-specific (only when type === 'repeater')
+    repeaterMode: z.enum(repeaterModes).optional(),
+    repeaterFields: z.array(repeaterSubFieldSchema).optional(),
 })
 
 // B2: Schéma pour une entité — name must be PascalCase
@@ -55,6 +156,8 @@ export const entitySchema = z.object({
     isMultilang: z.boolean().default(false),
     isMultistore: z.boolean().default(false),
     hasMainImage: z.boolean().optional(),
+    hasImageGallery: z.boolean().optional(),
+    galleryHasLegend: z.boolean().optional(),
     hasSortPosition: z.boolean().optional(),
     exposeApi: z.boolean().optional().default(false),
     apiGet: z.boolean().optional().default(true),
@@ -62,15 +165,18 @@ export const entitySchema = z.object({
     apiUpdate: z.boolean().optional().default(true),
     apiDelete: z.boolean().optional().default(true),
     fields: z.array(entityFieldSchema).default([]),
+    relations: z.array(entityRelationSchema).default([]),
+    frontDisplay: frontDisplaySchema.optional(),
+    hasImportExport: z.boolean().optional(),
 })
 
-// B1: Schéma pour un champ de table
+// B1: Schéma pour un champ de table (pas de repeater)
 export const tableFieldSchema = z.object({
     id: z.string(),
     name: z.string()
         .min(1, "Le nom du champ est requis")
         .regex(phpIdentifierRegex, "Doit être un identifiant PHP valide"),
-    type: z.enum(fieldTypes),
+    type: z.enum(baseFieldTypes),
     enumValues: z.string().optional(),
 })
 
@@ -83,21 +189,22 @@ export const tableSchema = z.object({
     fields: z.array(tableFieldSchema).default([]),
 })
 
-// Types de pages Prestashop pour les features
+// Types de pages/entités Prestashop natives pour les features
 export const pageTypes = [
     "product",
-    // "category",
-    // "brand",
-    // "supplier",
+    "order",
+    "customer",
+    "category",
+    "cart",
 ] as const
 
-// B1: Schéma pour un champ de feature
+// B1: Schéma pour un champ de feature (pas de repeater)
 export const featureFieldSchema = z.object({
     id: z.string(),
     name: z.string()
         .min(1, "Le nom du champ est requis")
         .regex(phpIdentifierRegex, "Doit être un identifiant PHP valide"),
-    type: z.enum(fieldTypes),
+    type: z.enum(baseFieldTypes),
     enumValues: z.string().optional(),
     isRichText: z.boolean().optional(),
     isLangField: z.boolean().optional(),
@@ -207,6 +314,11 @@ export const moduleFormSchema = z.object({
     tables: z.array(tableSchema).min(0).default([]),
     hooks: z.array(hookSchema).min(0).default([]),
     features: z.array(featureSchema).min(0).default([]),
+    ajaxEndpoints: z.array(ajaxEndpointSchema).min(0).default([]),
+    emailTemplates: z.array(emailTemplateSchema).min(0).default([]),
+    cronJobs: z.array(cronJobSchema).min(0).default([]),
+    consoleCommands: z.array(consoleCommandSchema).min(0).default([]),
+    dashboardWidgets: z.array(dashboardWidgetSchema).min(0).default([]),
 }).superRefine((data, ctx) => {
     const entityIds = data.entities.map(e => e.id)
 
@@ -336,3 +448,14 @@ export type FeatureField = z.infer<typeof featureFieldSchema>
 export type Feature = z.infer<typeof featureSchema>
 export type PageType = typeof pageTypes[number]
 export type PrestashopVersion = "8" | "9"
+export type RepeaterSubField = z.infer<typeof repeaterSubFieldSchema>
+export type RepeaterMode = typeof repeaterModes[number]
+export type EntityRelation = z.infer<typeof entityRelationSchema>
+export type RelationType = typeof relationTypes[number]
+export type FrontDisplay = z.infer<typeof frontDisplaySchema>
+export type FrontDisplayLayout = typeof frontDisplayLayouts[number]
+export type AjaxEndpoint = z.infer<typeof ajaxEndpointSchema>
+export type EmailTemplate = z.infer<typeof emailTemplateSchema>
+export type CronJob = z.infer<typeof cronJobSchema>
+export type ConsoleCommand = z.infer<typeof consoleCommandSchema>
+export type DashboardWidget = z.infer<typeof dashboardWidgetSchema>

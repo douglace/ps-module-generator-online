@@ -3,6 +3,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { v4 as uuidv4 } from "uuid"
 import { PlusCircle, X } from "lucide-react"
 import { Entity, ModuleFormValues, PrestashopVersion } from "../schema"
+import { EntityRelationForm } from "../entity-relation-form"
+import { FrontDisplayConfig } from "../front-display-config"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import {
@@ -220,6 +222,71 @@ export function EntitiesTab({ control, entities, setValue, prestashopVersion }: 
                                                 </FormItem>
                                             )}
                                         />
+
+                                        <FormField
+                                            control={control}
+                                            name={`entities.${index}.hasImageGallery`}
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Galerie d'images</FormLabel>
+                                                        <FormDescription>
+                                                            L'entité aura une galerie multi-images
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        {entity.hasImageGallery && (
+                                            <FormField
+                                                control={control}
+                                                name={`entities.${index}.galleryHasLegend`}
+                                                render={({ field }) => (
+                                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                        <FormControl>
+                                                            <Checkbox
+                                                                checked={field.value || false}
+                                                                onCheckedChange={field.onChange}
+                                                            />
+                                                        </FormControl>
+                                                        <div className="space-y-1 leading-none">
+                                                            <FormLabel>Légendes multilangues</FormLabel>
+                                                            <FormDescription>
+                                                                Chaque image aura un alt/légende par langue
+                                                            </FormDescription>
+                                                        </div>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        )}
+
+                                        <FormField
+                                            control={control}
+                                            name={`entities.${index}.hasImportExport`}
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value || false}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <div className="space-y-1 leading-none">
+                                                        <FormLabel>Import/Export CSV</FormLabel>
+                                                        <FormDescription>
+                                                            Importer et exporter les données en CSV
+                                                        </FormDescription>
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
                                     </div>
 
                                     {prestashopVersion === "9" && (
@@ -322,6 +389,26 @@ export function EntitiesTab({ control, entities, setValue, prestashopVersion }: 
                                             control={control}
                                             entityIndex={index}
                                             fields={entity.fields}
+                                        />
+                                    </div>
+
+                                    {entities.length > 1 && (
+                                        <div className="border-t pt-6">
+                                            <EntityRelationForm
+                                                control={control}
+                                                entityIndex={index}
+                                                relations={entity.relations || []}
+                                                allEntities={entities}
+                                                currentEntityId={entity.id}
+                                            />
+                                        </div>
+                                    )}
+
+                                    <div className="border-t pt-6">
+                                        <FrontDisplayConfig
+                                            control={control}
+                                            entityIndex={index}
+                                            frontDisplay={entity.frontDisplay}
                                         />
                                     </div>
                                 </div>

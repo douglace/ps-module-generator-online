@@ -14,12 +14,19 @@ class FormType implements ModuleSubInterface
     public function getStubs(): array
     {
         $stubs = [];
-        
+
         // Générer les EntityFormType pour les entités
         $entities = $this->config->getEntities();
         if (!empty($entities)) {
             foreach ($entities as $entity) {
                 $stubs[] = $this->getFormTypeStub($entity);
+
+                // Générer les RepeaterItemType pour les repeater sub_entity
+                foreach ($entity['fields'] ?? [] as $field) {
+                    if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
+                        $stubs[] = $this->getRepeaterItemFormTypeStub($entity, $field);
+                    }
+                }
             }
         }
 
@@ -67,6 +74,30 @@ class FormType implements ModuleSubInterface
         $stub->setReplaces($this->getConfigurationFormTypeReplaces($controller));
         $stub->setConditions($this->getConfigurationFormTypeConditions($controller));
         $stub->setCanGenerate(true);
+        return $stub;
+    }
+
+    public function getRepeaterItemFormTypeStub(array $entity, array $field): Stub
+    {
+        $EntityName = Str::ucfirst($entity['name']);
+        $ChildName = Str::ucfirst(Str::camel($field['name']));
+
+        // Build a virtual entity for the repeater item using sub-fields
+        $virtualEntity = [
+            'name' => $EntityName . $ChildName,
+            'fields' => $field['repeaterFields'] ?? [],
+            'hasMainImage' => false,
+        ];
+
+        $stub = new Stub();
+        $stub->setFrom($this->getStubPath());
+        $stub->setTo($this->getModulePath());
+        $stub->setName($EntityName . $ChildName . 'Type');
+        $stub->setExt('php');
+        $stub->setReplaces($this->getFormTypeReplaces($virtualEntity));
+        $stub->setConditions(['hasImage' => false]);
+        $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -230,6 +261,11 @@ class FormType implements ModuleSubInterface
         $isRichText = $field['isRichText'] ?? false;
         $ModuleName = Str::ucfirst($this->config->getModuleName());
 
+        // Cas spécial pour les champs de type "repeater"
+        if ($fieldType === 'repeater') {
+            return $this->generateRepeaterField($field, $context);
+        }
+
         // Cas spécial pour les champs de type "image"
         if ($fieldType === 'image') {
             return $this->generateImageField(
@@ -358,6 +394,41 @@ class FormType implements ModuleSubInterface
             $code .= "\n            ]);";
             $code .= "\n        }";
         }
+
+        return $code;
+    }
+
+    private function generateRepeaterField(array $field, string $context): string
+    {
+        $ModuleName = Str::ucfirst($this->config->getModuleName());
+        $fieldName = "'" . $field['name'] . "'";
+        $repeaterMode = $field['repeaterMode'] ?? 'sub_entity';
+
+        if ($repeaterMode === 'json') {
+            // JSON mode: simple TextareaType with JSON data
+            $code = "\$builder->add({$fieldName}, TextareaType::class, [";
+            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+            $code .= "\n            'required' => false,";
+            $code .= "\n            'attr' => ['class' => 'js-repeater-json', 'rows' => 5],";
+            $code .= "\n        ]);";
+            return $code;
+        }
+
+        // Sub-entity mode: CollectionType with embedded form type
+        // Find the parent entity name from context
+        $childTypeName = Str::ucfirst(Str::camel($field['name'])) . 'Type';
+        $AuthorName = Str::ucfirst($this->config->getAuthorName());
+
+        $code = "\$builder->add({$fieldName}, CollectionType::class, [";
+        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+        $code .= "\n            'entry_type' => {$childTypeName}::class,";
+        $code .= "\n            'entry_options' => ['label' => false],";
+        $code .= "\n            'allow_add' => true,";
+        $code .= "\n            'allow_delete' => true,";
+        $code .= "\n            'by_reference' => false,";
+        $code .= "\n            'required' => false,";
+        $code .= "\n            'prototype' => true,";
+        $code .= "\n        ]);";
 
         return $code;
     }
@@ -574,6 +645,10 @@ class FormType implements ModuleSubInterface
                     break;
                 case 'image':
                     $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\FileType;';
+                    break;
+                case 'repeater':
+                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\CollectionType;';
+                    $imports[] = 'use Symfony\Component\Form\Extension\Core\Type\TextareaType;';
                     break;
             }
         }
