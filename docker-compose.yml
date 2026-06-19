@@ -90,7 +90,9 @@ services:
       - node-modules:/var/www/html/node_modules
     environment:
       NODE_ENV: development
-      VITE_DOCKER: "true"
+      VITE_HMR_HOST: localhost
+      VITE_HMR_PROTOCOL: ws
+      VITE_HMR_PORT: "5173"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:5173"]
       interval: 30s
