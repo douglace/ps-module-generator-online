@@ -51,7 +51,7 @@ jobs:
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          bash ~/change_permission.sh
+          bash /home/ps-generator/change_permission.sh
 
     - name: Sync files to server
       uses: easingthemes/ssh-deploy@main
