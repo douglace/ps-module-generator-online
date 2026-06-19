@@ -13,6 +13,7 @@
 
 COMPOSE = docker compose -f docker-compose.yml -f docker-compose.traefik.yml
 TRAEFIK_DIR = $(HOME)/docker/traefik
+PRESTASHOP_DIR = $(HOME)/docker/prestashop
 
 # Default target: start everything
 up:
