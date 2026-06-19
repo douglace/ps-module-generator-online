@@ -1,13 +1,11 @@
-name: Build and Deploy Ecommerce Application
+name: Build and Deploy PS Module Generator
 
 on:
   push:
-    branches: [ "main", "develop" ]
-  pull_request:
-    branches: [ "main", "develop"  ]
+    branches: [ "main" ]
 
 jobs:
-  deploy-ecommerce:
+  deploy:
 
     runs-on: ubuntu-latest
 
@@ -24,82 +22,64 @@ jobs:
         restore-keys: |
           composer-
 
-    - name: Setup php
-      uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
       with:
-        php-version: '8.3'
-        extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
+        php-version: '8.4'
+        extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, mysql, pdo_mysql, bcmath, intl, gd, exif, iconv
         coverage: none
 
-    - name: Install Dependencies
-      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+    - name: Install PHP Dependencies
+      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader
 
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v3 # docs https://pnpm.io/continuous-integration#github-actions
+    - name: Setup Node
+      uses: actions/setup-node@v4
       with:
-          version: 9
+        node-version: '22'
+        cache: 'npm'
 
-    # 6. Mettre en cache les dépendances PNPM
-    - name: Cache PNPM dependencies
-      uses: actions/cache@v4
-      with:
-        path: node_modules
-        key: pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          pnpm-
+    - name: Install JS Dependencies
+      run: npm ci
 
-    # 7. Installer les dépendances avec PNPM
-    - name: Install JS dependencies with PNPM
-      run: pnpm install
+    - name: Build Assets
+      run: npm run build
 
-    # 8. Compiler les actifs frontaux avec PNPM
-    - name: Build assets
-      run: pnpm run build
-
-    - name: Change permission
+    - name: Change permission (before sync)
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.REMOTE_HOST }}
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          bash /home/ps-generator/change_permission.sh
+          bash ~/change_permission.sh
 
-
-    - name: Sync file to serveur
+    - name: Sync files to server
       uses: easingthemes/ssh-deploy@main
       env:
         REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
         REMOTE_USER: ${{ secrets.REMOTE_USER }}
         SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        TARGET: "/home/ps-generator/public_html"
-        EXCLUDE: ".git, /node_modules/"
+        TARGET: "~/public_html"
+        EXCLUDE: ".git, /node_modules/, .env, /storage/modules/"
         SOURCE: '.'
         ARGS: "-azr --no-group --no-perms --omit-dir-times"
 
-    
-    - name: Change permission again
+    - name: Change permission (after sync)
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.REMOTE_HOST }}
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          bash /home/ps-generator/change_permission.sh
+          bash ~/change_permission.sh
 
-    - name: Optimize vps
+    - name: Optimize application
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.REMOTE_HOST }}
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          cd /home/ps-generator/public_html
+          cd ~/public_html
           php artisan migrate --force
           php artisan optimize
-
-
-
-
-
-
