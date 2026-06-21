@@ -59,7 +59,7 @@ jobs:
         REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
         REMOTE_USER: ${{ secrets.REMOTE_USER }}
         SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        TARGET: "~/public_html"
+        TARGET: "/home/ps-generator/public_html"
         EXCLUDE: ".git, /node_modules/, .env, /storage/modules/"
         SOURCE: '.'
         ARGS: "-azr --no-group --no-perms --omit-dir-times"
@@ -71,7 +71,7 @@ jobs:
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          bash ~/change_permission.sh
+          bash /home/ps-generator/change_permission.sh
 
     - name: Optimize application
       uses: appleboy/ssh-action@master
@@ -80,6 +80,6 @@ jobs:
         username: ${{ secrets.REMOTE_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          cd ~/public_html
+          cd /home/ps-generator/public_html
           php artisan migrate --force
           php artisan optimize
