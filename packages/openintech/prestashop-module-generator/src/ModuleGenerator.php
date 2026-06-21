@@ -59,7 +59,10 @@ class ModuleGenerator
             2 => ['pipe', 'w'],
         ];
 
-        $process = proc_open(
+        // best-effort : si composer n'est pas disponible dans l'environnement
+        // (ex. PHP-FPM sans composer dans le PATH), on n'échoue PAS la génération.
+        // Le `@` évite que le warning posix_spawn ne soit converti en exception (500).
+        $process = @proc_open(
             ['composer', 'install', '--no-dev', '--no-interaction', '--optimize-autoloader', '--no-scripts'],
             $descriptors,
             $pipes,
@@ -67,7 +70,7 @@ class ModuleGenerator
         );
 
         if (!is_resource($process)) {
-            logger()->warning('Could not start composer process for generated module', [
+            logger()->warning('Composer introuvable : dépendances non installées pour le module généré (best-effort)', [
                 'path' => $modulePath,
             ]);
             return;

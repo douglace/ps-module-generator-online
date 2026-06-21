@@ -1,5 +1,22 @@
 # Lessons
 
+## 2026-06-21 — Génération de module en prod : 419 puis 500 (casse de fichier) puis 500 (proc_open composer)
+
+**Symptôme** : sur le site déployé, cliquer « Générer » échouait en chaîne — d'abord `POST /prestashop-generator/generate → 419`, puis `500` (stub introuvable), puis `500` (`proc_open`).
+
+**Cause** : trois bugs distincts, tous invisibles en dev macOS.
+1. **419 (CSRF)** : aucune config axios globale (`axios.defaults` jamais défini). L'envoi automatique du cookie `XSRF-TOKEN` par axios 1.9 ne se déclenchait pas derrière Cloudflare → les `axios.post` partaient **sans token** → `TokenMismatch` (419).
+2. **500 (stub manquant)** : le code lit `stubs/9/src/Install/installer.stub` (minuscule) mais le fichier versionné était `Installer.stub` (majuscule). **macOS est insensible à la casse → marche en dev ; Linux est sensible → fichier introuvable en prod.** Idem `Database.stub`.
+3. **500 (proc_open)** : `installComposerDependencies()` lance `proc_open(['composer', ...])`, mais `composer` n'est pas dans le PATH de PHP-FPM → `posix_spawn() failed: No such file or directory`. Ce **warning PHP est converti en exception** par Laravel → 500, alors que l'étape devrait être best-effort.
+
+**Correction** :
+- CSRF : `resources/js/standalone-generator.tsx` — `axios.defaults.headers.common['X-CSRF-TOKEN']` depuis `<meta name="csrf-token">` + `axios.defaults.withXSRFToken = true`.
+- Casse : `git mv` des 4 stubs `Installer.stub`/`Database.stub` → minuscule (v8 + v9). Renommage en 2 étapes (tmp) à cause de macOS case-insensitive.
+- proc_open : `ModuleGenerator.php` — `@proc_open(...)` (le `@` empêche la conversion warning→exception) + le garde `is_resource()` existant rend l'étape best-effort.
+
+**Pour la prochaine fois** : « marche en dev mais 500 en prod sur un fichier » → **soupçonner la casse** (macOS vs Linux) avant tout. « 419 sur un POST axios Laravel » → vérifier que l'en-tête CSRF est bien envoyé (pas d'`axios.defaults`). « proc_open posix_spawn No such file or directory » → binaire absent du PATH FPM ; rendre l'appel best-effort avec `@`. Un warning PHP non supprimé = 500 en prod (Laravel transforme les warnings en `ErrorException`).
+
+
 ## 2026-06-19 — Déploiement Virtualmin : 500 « No application encryption key » masqué par un log non inscriptible
 
 **Symptôme** : après mise en place de la connexion DB, la page renvoyait `500 Server Error` **sans aucune ligne dans `storage/logs/laravel.log`**. En activant `APP_DEBUG=true`, la réponse révélait : `exception occurred while attempting to log: The stream or file ".../storage/logs/laravel.log" could not be opened in append mode: Permission denied`. Une fois ce point corrigé, la vraie erreur apparaissait : `No application encryption key has been specified`.
