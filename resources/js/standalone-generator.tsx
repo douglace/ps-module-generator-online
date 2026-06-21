@@ -1,6 +1,18 @@
 import '../css/app.css';
+import axios from 'axios';
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef } from 'react';
+
+// CSRF : Laravel exige le token sur les POST. Derrière Cloudflare, l'envoi auto
+// du cookie XSRF-TOKEN par axios n'est pas fiable → on force l'en-tête
+// X-CSRF-TOKEN depuis la balise <meta name="csrf-token"> rendue côté serveur.
+const csrfToken = document
+    .querySelector('meta[name="csrf-token"]')
+    ?.getAttribute('content');
+if (csrfToken) {
+    axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
+}
+axios.defaults.withXSRFToken = true;
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
