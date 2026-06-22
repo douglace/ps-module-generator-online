@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Views\Templates;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Hook implements ModuleSubInterface
 {
@@ -40,19 +40,21 @@ class Hook implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
     private function getPaymentTemplateStub(string $templateName): Stub
     {
-        $stub = new Stub();
-        $stub->setFrom($this->config->getStubPath() . "views/templates/hook/{$templateName}.stub");
+        $stub = new Stub;
+        $stub->setFrom($this->config->getStubPath()."views/templates/hook/{$templateName}.stub");
         $stub->setTo($this->getTemplatesPath());
         $stub->setName($templateName);
         $stub->setExt('tpl');
         $stub->setReplaces($this->getBasicReplaces() + ['displayName' => $this->config->getDisplayName()]);
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -61,7 +63,7 @@ class Hook implements ModuleSubInterface
      */
     public function getHookTemplateStub(array $hook): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getHookTemplateStubPath());
         $stub->setTo($this->getTemplatesPath());
         $stub->setName(Str::lower($hook['name']));
@@ -69,6 +71,7 @@ class Hook implements ModuleSubInterface
         $stub->setReplaces($this->getHookReplaces($hook));
         $stub->setConditions($this->getHookConditions($hook));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -77,7 +80,7 @@ class Hook implements ModuleSubInterface
      */
     protected function getHookTemplateStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/hook/hook-name.stub';
+        return $this->config->getStubPath().'views/templates/hook/hook-name.stub';
     }
 
     /**
@@ -85,7 +88,7 @@ class Hook implements ModuleSubInterface
      */
     protected function getTemplatesPath(): string
     {
-        return $this->config->getModulePath() . '/views/templates/hook';
+        return $this->config->getModulePath().'/views/templates/hook';
     }
 
     /**
@@ -97,7 +100,7 @@ class Hook implements ModuleSubInterface
         $entity = null;
 
         // Si le hook est lié à une entité, récupérer ses informations
-        if (isset($hook['displayEntity']) && $hook['displayEntity'] && !empty($hook['entityId'])) {
+        if (isset($hook['displayEntity']) && $hook['displayEntity'] && ! empty($hook['entityId'])) {
             $entity = $this->config->getEntityById($hook['entityId']);
         }
 
@@ -111,7 +114,7 @@ class Hook implements ModuleSubInterface
         ];
 
         // Ajouter les informations de l'entité si disponible
-        if ($entity && !empty($entity)) {
+        if ($entity && ! empty($entity)) {
             $hookReplaces = array_merge($hookReplaces, [
                 'EntityName' => Str::ucfirst($entity['name']),
                 'entityName' => Str::lower($entity['name']),
@@ -145,13 +148,13 @@ class Hook implements ModuleSubInterface
     protected function getHookConditions(array $hook): array
     {
         $entity = null;
-        if (isset($hook['displayEntity']) && $hook['displayEntity'] && !empty($hook['entityId'])) {
+        if (isset($hook['displayEntity']) && $hook['displayEntity'] && ! empty($hook['entityId'])) {
             $entity = $this->config->getEntityById($hook['entityId']);
         }
 
         return [
             'isCustomHook' => isset($hook['isCustom']) ? $hook['isCustom'] : false,
-            'hasEntity' => !empty($entity),
+            'hasEntity' => ! empty($entity),
             'displayEntity' => isset($hook['displayEntity']) ? $hook['displayEntity'] : false,
             'hasImage' => $entity ? $this->hasImageFields($entity) : false,
             'hasMultilang' => $entity ? $this->hasMultilangField($entity) : false,
@@ -184,14 +187,14 @@ class Hook implements ModuleSubInterface
      */
     protected function generateEntityFields(array $entity): string
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return '';
         }
 
         $fields = [];
         foreach ($entity['fields'] as $field) {
             if (isset($field['name']) && $field['name'] !== 'id') {
-                $fields[] = "'" . $field['name'] . "'";
+                $fields[] = "'".$field['name']."'";
             }
         }
 
@@ -203,7 +206,7 @@ class Hook implements ModuleSubInterface
      */
     protected function generateEntityFieldsDisplay(array $entity): string
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return '';
         }
 
@@ -214,7 +217,7 @@ class Hook implements ModuleSubInterface
                 $fieldType = $field['type'] ?? 'string';
 
                 $display .= "    <div class=\"hook-field-{$fieldName}\">\n";
-                $display .= "        <span class=\"field-label\">" . Str::title(str_replace('_', ' ', $fieldName)) . ":</span>\n";
+                $display .= '        <span class="field-label">'.Str::title(str_replace('_', ' ', $fieldName)).":</span>\n";
 
                 if ($fieldType === 'text') {
                     $display .= "        <span class=\"field-value\">{{\$entity.{$fieldName}|nl2br nofilter}}</span>\n";
@@ -268,7 +271,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasMultilangField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -286,7 +289,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasPositionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -304,7 +307,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasActiveField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -325,7 +328,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasDescriptionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -347,7 +350,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasTitleField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -369,7 +372,7 @@ class Hook implements ModuleSubInterface
      */
     protected function hasDateField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 

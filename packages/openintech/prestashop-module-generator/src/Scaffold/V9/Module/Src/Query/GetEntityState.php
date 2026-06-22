@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Query;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class GetEntityState implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class GetEntityState implements ModuleSubInterface
 
     public function getGetEntityStateStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName('Get' . Str::ucfirst($entity['name']) . 'State');
+        $stub->setName('Get'.Str::ucfirst($entity['name']).'State');
         $stub->setExt('php');
         $stub->setReplaces($this->getGetEntityStateReplaces($entity));
         $stub->setConditions($this->getGetEntityStateConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Query/GetEntityState.stub';
+        return $this->config->getStubPath().'src/Query/GetEntityState.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Query';
+        return $this->config->getModulePath().'/src/Query';
     }
 
     private function getGetEntityStateReplaces(array $entity): array
@@ -61,7 +62,7 @@ class GetEntityState implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 

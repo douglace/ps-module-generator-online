@@ -2,19 +2,18 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class ModuleName implements ModuleSubInterface
 {
     use ModuleTrait;
 
-
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -22,12 +21,13 @@ class ModuleName implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
     public function getComposerStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getComposerStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('composer');
@@ -35,12 +35,13 @@ class ModuleName implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
     public function getReadmeStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getReadmeStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('README');
@@ -48,6 +49,7 @@ class ModuleName implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
@@ -62,17 +64,17 @@ class ModuleName implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'modulename.stub';
+        return $this->config->getStubPath().'modulename.stub';
     }
 
     public function getComposerStubPath(): string
     {
-        return $this->config->getStubPath() . 'composer.stub';
+        return $this->config->getStubPath().'composer.stub';
     }
 
     public function getReadmeStubPath(): string
     {
-        return $this->config->getStubPath() . 'readme.stub';
+        return $this->config->getStubPath().'readme.stub';
     }
 
     public function getModulePath(): string
@@ -100,11 +102,10 @@ class ModuleName implements ModuleSubInterface
         ];
 
         // Ajouter entity_name si un contrôleur avec entité existe
-        
 
         if ($this->hasControllerConfig()) {
             $replaces['controllerNameLower'] = Str::lower($this->getFirstControllerConfigNameFromController());
-        }elseif ($this->hasControllerWithEntity()) {
+        } elseif ($this->hasControllerWithEntity()) {
             $entityName = $this->getFirstEntityNameFromController();
             $replaces['entity_name'] = Str::snake($entityName);
         }
@@ -121,15 +122,15 @@ class ModuleName implements ModuleSubInterface
         $isCarrier = $this->isCarrierModule();
 
         return [
-            'hasControllerWithEntity' => !$hasControllerConfig && $hasControllerWithEntity,
-            'hasNotController' => !$hasControllerConfig && !$hasControllerWithEntity && $hasWelcomePage,
+            'hasControllerWithEntity' => ! $hasControllerConfig && $hasControllerWithEntity,
+            'hasNotController' => ! $hasControllerConfig && ! $hasControllerWithEntity && $hasWelcomePage,
             'hasControllerConfig' => $hasControllerConfig,
             'hasGetContent' => $hasControllerConfig || $hasControllerWithEntity || $hasWelcomePage,
             'hasHooks' => $this->config->hasHooks() || $this->config->hasFeatures(),
             'isPayment' => $isPayment,
-            'notIsPayment' => !$isPayment,
+            'notIsPayment' => ! $isPayment,
             'isCarrier' => $isCarrier,
-            'notIsPaymentOrCarrier' => !$isPayment && !$isCarrier,
+            'notIsPaymentOrCarrier' => ! $isPayment && ! $isCarrier,
         ];
     }
 
@@ -142,6 +143,7 @@ class ModuleName implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -156,6 +158,7 @@ class ModuleName implements ModuleSubInterface
         }
         $desc = strtolower($this->config->getDescription());
         $moduleName = strtolower($this->config->getModuleName());
+
         return str_contains($desc, 'carrier') || str_contains($desc, 'shipping') || str_contains($moduleName, 'carrier');
     }
 
@@ -176,12 +179,12 @@ class ModuleName implements ModuleSubInterface
                 isset($controller['linkedToEntity']) &&
                 $controller['linkedToEntity'] &&
                 isset($controller['entityId']) &&
-                !empty($controller['entityId'])
+                ! empty($controller['entityId'])
             ) {
 
                 // Vérifier que l'entité existe
                 $entity = $this->config->getEntityById($controller['entityId']);
-                if (!empty($entity) && isset($entity['name'])) {
+                if (! empty($entity) && isset($entity['name'])) {
                     return true;
                 }
             }
@@ -198,6 +201,7 @@ class ModuleName implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -213,11 +217,11 @@ class ModuleName implements ModuleSubInterface
                 isset($controller['linkedToEntity']) &&
                 $controller['linkedToEntity'] &&
                 isset($controller['entityId']) &&
-                !empty($controller['entityId'])
+                ! empty($controller['entityId'])
             ) {
 
                 $entity = $this->config->getEntityById($controller['entityId']);
-                if (!empty($entity) && isset($entity['name'])) {
+                if (! empty($entity) && isset($entity['name'])) {
                     return $entity['name'];
                 }
             }
@@ -242,6 +246,4 @@ class ModuleName implements ModuleSubInterface
 
         return '';
     }
-
-    
 }

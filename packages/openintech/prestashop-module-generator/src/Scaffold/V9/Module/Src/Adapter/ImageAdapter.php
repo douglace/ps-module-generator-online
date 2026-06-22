@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Adapter;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class ImageAdapter implements ModuleSubInterface
 {
@@ -13,7 +13,7 @@ class ImageAdapter implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -21,10 +21,9 @@ class ImageAdapter implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
-
-
 
     public function getStubs(): array
     {
@@ -37,12 +36,12 @@ class ImageAdapter implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Adapter/ImageThumbnailProvider.stub';
+        return $this->config->getStubPath().'src/Adapter/ImageThumbnailProvider.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Adapter';
+        return $this->config->getModulePath().'/src/Adapter';
     }
 
     public function getName(): string
@@ -55,10 +54,11 @@ class ImageAdapter implements ModuleSubInterface
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
+
         return [
-            "AuthorName" => $AuthorName,
+            'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
-            'moduleName' => $moduleName
+            'moduleName' => $moduleName,
         ];
     }
 
@@ -79,8 +79,6 @@ class ImageAdapter implements ModuleSubInterface
 
     /**
      * Vérifie s'il y a au moins une entité avec hasMainImage = true
-     *
-     * @return bool
      */
     private function hasEntityWithMainImage(): bool
     {

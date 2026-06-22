@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\QueryHandler;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class GetEntityStateHandler implements ModuleSubInterface
 {
@@ -33,43 +33,45 @@ class GetEntityStateHandler implements ModuleSubInterface
 
     public function getGetEntityStateHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getHandlerStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName('Get' . Str::ucfirst($entity['name']) . 'StateHandler');
+        $stub->setName('Get'.Str::ucfirst($entity['name']).'StateHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getGetEntityStateHandlerReplaces($entity));
         $stub->setConditions($this->getGetEntityStateHandlerConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getGetEntityStateHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getHandlerInterfaceStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName('Get' . Str::ucfirst($entity['name']) . 'StateHandlerInterface');
+        $stub->setName('Get'.Str::ucfirst($entity['name']).'StateHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getGetEntityStateHandlerReplaces($entity));
         $stub->setConditions($this->getGetEntityStateHandlerConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getHandlerStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/QueryHandler/GetEntityStateHandler.stub';
+        return $this->config->getStubPath().'src/QueryHandler/GetEntityStateHandler.stub';
     }
 
     private function getHandlerInterfaceStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/QueryHandler/GetEntityStateHandlerInterface.stub';
+        return $this->config->getStubPath().'src/QueryHandler/GetEntityStateHandlerInterface.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/QueryHandler';
+        return $this->config->getModulePath().'/src/QueryHandler';
     }
 
     private function getGetEntityStateHandlerReplaces(array $entity): array
@@ -83,14 +85,14 @@ class GetEntityStateHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
     private function getGetEntityStateHandlerConditions(array $entity): array
     {
         return [
-            'hasActive' => $this->hasActiveField($entity)
+            'hasActive' => $this->hasActiveField($entity),
         ];
     }
 
@@ -101,6 +103,7 @@ class GetEntityStateHandler implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 }

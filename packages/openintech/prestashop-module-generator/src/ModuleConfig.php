@@ -32,6 +32,7 @@ class ModuleConfig
         if ($this->version !== '9') {
             $this->data['entities'] = array_map(function ($entity) {
                 unset($entity['exposeApi'], $entity['apiGet'], $entity['apiCreate'], $entity['apiUpdate'], $entity['apiDelete']);
+
                 return $entity;
             }, $this->data['entities'] ?? []);
         }
@@ -372,6 +373,7 @@ class ModuleConfig
                 return true;
             }
         }
+
         return false;
     }
 
@@ -476,7 +478,7 @@ class ModuleConfig
         }
 
         foreach ($this->getEntities() as $entity) {
-            if (!empty($entity['exposeApi'])) {
+            if (! empty($entity['exposeApi'])) {
                 return true;
             }
         }

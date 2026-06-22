@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Grid\Filters;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Filters implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class Filters implements ModuleSubInterface
 
     public function getFiltersStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'Filters');
+        $stub->setName(Str::ucfirst($entity['name']).'Filters');
         $stub->setExt('php');
         $stub->setReplaces($this->getFiltersReplaces($entity));
         $stub->setConditions($this->getFiltersConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Grid/Filters/Filters.stub';
+        return $this->config->getStubPath().'src/Grid/Filters/Filters.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Grid/Filters';
+        return $this->config->getModulePath().'/src/Grid/Filters';
     }
 
     private function getFiltersReplaces(array $entity): array
@@ -57,12 +58,13 @@ class Filters implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
         $moduleName = Str::snake($this->config->getModuleName());
+
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
-            'moduleName' => $moduleName
+            'moduleName' => $moduleName,
         ];
     }
 

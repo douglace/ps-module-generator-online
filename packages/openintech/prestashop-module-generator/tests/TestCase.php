@@ -16,8 +16,8 @@ abstract class TestCase extends BaseTestCase
 
     protected function getEnvironmentSetUp($app): void
     {
-        $app['config']->set('prestashop-generator.output_path', sys_get_temp_dir() . '/ps-generator-tests');
-        $app['config']->set('prestashop-generator.temp_path', sys_get_temp_dir() . '/ps-generator-temp');
+        $app['config']->set('prestashop-generator.output_path', sys_get_temp_dir().'/ps-generator-tests');
+        $app['config']->set('prestashop-generator.temp_path', sys_get_temp_dir().'/ps-generator-temp');
     }
 
     protected function tearDown(): void
@@ -29,8 +29,8 @@ abstract class TestCase extends BaseTestCase
     private function cleanupTempDirs(): void
     {
         $dirs = [
-            sys_get_temp_dir() . '/ps-generator-tests',
-            sys_get_temp_dir() . '/ps-generator-temp',
+            sys_get_temp_dir().'/ps-generator-tests',
+            sys_get_temp_dir().'/ps-generator-temp',
         ];
 
         foreach ($dirs as $dir) {

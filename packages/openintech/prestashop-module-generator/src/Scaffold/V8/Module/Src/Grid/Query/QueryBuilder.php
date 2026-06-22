@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Grid\Query;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class QueryBuilder implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class QueryBuilder implements ModuleSubInterface
 
     public function getQueryBuilderStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'QueryBuilder');
+        $stub->setName(Str::ucfirst($entity['name']).'QueryBuilder');
         $stub->setExt('php');
         $stub->setReplaces($this->getQueryBuilderReplaces($entity));
         $stub->setConditions($this->getQueryBuilderConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Grid/Query/QueryBuilder.stub';
+        return $this->config->getStubPath().'src/Grid/Query/QueryBuilder.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Grid/Query';
+        return $this->config->getModulePath().'/src/Grid/Query';
     }
 
     private function getQueryBuilderReplaces(array $entity): array
@@ -64,7 +65,7 @@ class QueryBuilder implements ModuleSubInterface
             'moduleName' => $moduleName,
             'EntityName' => $EntityName,
             'entityName' => $entityName,
-            'filters' => $this->generateFilters($entity)
+            'filters' => $this->generateFilters($entity),
         ];
     }
 
@@ -72,7 +73,7 @@ class QueryBuilder implements ModuleSubInterface
     {
         return [
             'hasMultilang' => $this->hasMultilangFields($entity),
-            'hasLang' => $this->hasMultilangFields($entity)
+            'hasLang' => $this->hasMultilangFields($entity),
         ];
     }
 
@@ -187,6 +188,7 @@ class QueryBuilder implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 }

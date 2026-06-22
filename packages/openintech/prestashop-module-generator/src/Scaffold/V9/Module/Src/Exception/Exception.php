@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Exception;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Exception implements ModuleSubInterface
 {
@@ -16,7 +16,7 @@ class Exception implements ModuleSubInterface
         $stubs = [];
         $entities = $this->config->getEntities();
 
-        if (!empty($entities)) {
+        if (! empty($entities)) {
             foreach ($entities as $entity) {
                 // Exceptions de base
                 $stubs[] = $this->getCannotAddExceptionStub($entity);
@@ -58,6 +58,7 @@ class Exception implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -68,6 +69,7 @@ class Exception implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasMainImage']) && $entity['hasMainImage'];
     }
 
@@ -108,12 +110,12 @@ class Exception implements ModuleSubInterface
      */
     private function createExceptionStub(array $entity, string $exceptionType, string $nameSuffix = '', $exceptionFileName = ''): Stub
     {
-        $exceptionFileName = !empty($exceptionFileName) ? $exceptionFileName : $exceptionType;
-        $stub = new Stub();
-        $stub->setFrom($this->config->getStubPath() . 'src/Exception/' . $exceptionFileName . 'Exception.stub');
+        $exceptionFileName = ! empty($exceptionFileName) ? $exceptionFileName : $exceptionType;
+        $stub = new Stub;
+        $stub->setFrom($this->config->getStubPath().'src/Exception/'.$exceptionFileName.'Exception.stub');
         $stub->setTo($this->getModulePath());
 
-        $exceptionName = $exceptionType . Str::ucfirst($entity['name']) . $nameSuffix;
+        $exceptionName = $exceptionType.Str::ucfirst($entity['name']).$nameSuffix;
         $stub->setName($exceptionName);
         $stub->setExt('php');
 
@@ -134,8 +136,8 @@ class Exception implements ModuleSubInterface
      */
     public function getCannotSaveCustomProductFieldExceptionStub(): Stub
     {
-        $stub = new Stub();
-        $stub->setFrom($this->config->getStubPath() . 'src/Exception/CannotSaveCustomProductFieldException.stub');
+        $stub = new Stub;
+        $stub->setFrom($this->config->getStubPath().'src/Exception/CannotSaveCustomProductFieldException.stub');
         $stub->setTo($this->getModulePath());
         $stub->setName('CannotSaveCustomProductFieldException');
         $stub->setExt('php');
@@ -156,8 +158,8 @@ class Exception implements ModuleSubInterface
      */
     public function getCannotUpdateConfigurationExceptionStub(): Stub
     {
-        $stub = new Stub();
-        $stub->setFrom($this->config->getStubPath() . 'src/Exception/CannotUpdateConfigurationException.stub');
+        $stub = new Stub;
+        $stub->setFrom($this->config->getStubPath().'src/Exception/CannotUpdateConfigurationException.stub');
         $stub->setTo($this->getModulePath());
         $stub->setName('CannotUpdateConfigurationException');
         $stub->setExt('php');
@@ -220,6 +222,6 @@ class Exception implements ModuleSubInterface
 
     private function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Exception';
+        return $this->config->getModulePath().'/src/Exception';
     }
 }

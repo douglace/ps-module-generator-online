@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Entity;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomProductEntity implements ModuleSubInterface
 {
@@ -31,10 +31,10 @@ class CustomProductEntity implements ModuleSubInterface
 
     public function getCustomProductStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getCustomProductStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName('CustomProduct' . Str::ucfirst($this->config->getModuleName()));
+        $stub->setName('CustomProduct'.Str::ucfirst($this->config->getModuleName()));
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces();
@@ -45,7 +45,7 @@ class CustomProductEntity implements ModuleSubInterface
         $stub->setConditions([
             'hasCustomProduct' => true,
             'hasLang' => $this->hasLangFields(),
-            'hasShop' => $this->hasMultistoreProductFeatures()
+            'hasShop' => $this->hasMultistoreProductFeatures(),
         ]);
         $stub->setCanGenerate($this->hasCustomProduct());
 
@@ -54,10 +54,10 @@ class CustomProductEntity implements ModuleSubInterface
 
     public function getCustomProductLangStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getCustomProductLangStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName('CustomProduct' . Str::ucfirst($this->config->getModuleName()) . 'Lang');
+        $stub->setName('CustomProduct'.Str::ucfirst($this->config->getModuleName()).'Lang');
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces();
@@ -67,7 +67,7 @@ class CustomProductEntity implements ModuleSubInterface
         $stub->setReplaces($replaces);
         $stub->setConditions([
             'hasCustomProduct' => true,
-            'hasShop' => $this->hasMultistoreProductFeatures()
+            'hasShop' => $this->hasMultistoreProductFeatures(),
         ]);
         $stub->setCanGenerate($this->hasCustomProduct() && $this->hasLangFields());
 
@@ -76,17 +76,17 @@ class CustomProductEntity implements ModuleSubInterface
 
     private function getCustomProductStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Entity/CustomProduct.stub';
+        return $this->config->getStubPath().'src/Entity/CustomProduct.stub';
     }
 
     private function getCustomProductLangStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Entity/CustomProductLang.stub';
+        return $this->config->getStubPath().'src/Entity/CustomProductLang.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Entity';
+        return $this->config->getModulePath().'/src/Entity';
     }
 
     private function getBasicReplaces(): array
@@ -113,7 +113,7 @@ class CustomProductEntity implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -122,11 +122,11 @@ class CustomProductEntity implements ModuleSubInterface
                 // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
                 $isFieldMultilang = isset($field['isLangField']) && $field['isLangField'];
 
-                if ($forLang && !$isFieldMultilang) {
+                if ($forLang && ! $isFieldMultilang) {
                     continue;
                 }
 
-                if (!$forLang && $isFieldMultilang) {
+                if (! $forLang && $isFieldMultilang) {
                     continue;
                 }
 
@@ -166,7 +166,7 @@ class CustomProductEntity implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -175,11 +175,11 @@ class CustomProductEntity implements ModuleSubInterface
                 // Pour le fichier d'entité langue, on inclut uniquement les champs multilingues
                 $isFieldMultilang = isset($field['isLangField']) && $field['isLangField'];
 
-                if ($forLang && !$isFieldMultilang) {
+                if ($forLang && ! $isFieldMultilang) {
                     continue;
                 }
 
-                if (!$forLang && $isFieldMultilang) {
+                if (! $forLang && $isFieldMultilang) {
                     continue;
                 }
 
@@ -218,7 +218,7 @@ class CustomProductEntity implements ModuleSubInterface
         $capitalizedName = Str::ucfirst(Str::camel($name));
         $phpType = $this->mapTypeToPhpType($field['type']);
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $returnType = 'CustomProduct' . $ModuleName . ($forLang ? 'Lang' : '');
+        $returnType = 'CustomProduct'.$ModuleName.($forLang ? 'Lang' : '');
 
         return "/**
      * @param {$phpType} \${$name}
@@ -272,7 +272,7 @@ class CustomProductEntity implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 

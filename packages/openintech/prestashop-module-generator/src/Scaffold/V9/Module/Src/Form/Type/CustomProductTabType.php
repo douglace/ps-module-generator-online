@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Form\Type;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomProductTabType implements ModuleSubInterface
 {
@@ -25,7 +25,7 @@ class CustomProductTabType implements ModuleSubInterface
 
     public function getCustomProductTabTypeStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('CustomProductTabType');
@@ -33,17 +33,18 @@ class CustomProductTabType implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Type/CustomProductTabType.stub';
+        return $this->config->getStubPath().'src/Form/Type/CustomProductTabType.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Form/Type';
+        return $this->config->getModulePath().'/src/Form/Type';
     }
 
     private function getReplaces(): array
@@ -77,15 +78,15 @@ class CustomProductTabType implements ModuleSubInterface
     {
         $fields = [];
         $features = $this->getProductFeatures();
-        
+
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
             foreach ($feature['fields'] as $field) {
                 $fieldCode = $this->generateFormField($field);
-                if (!empty($fieldCode)) {
+                if (! empty($fieldCode)) {
                     $fields[] = $fieldCode;
                 }
             }
@@ -120,8 +121,9 @@ class CustomProductTabType implements ModuleSubInterface
             $code .= "\n                    ]),";
             $code .= "\n                ],";
             $code .= "\n            ],";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin')";
+            $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $fieldName))."', 'Modules.$ModuleName.Admin')";
             $code .= "\n        ]);";
+
             return $code;
         }
 
@@ -129,10 +131,10 @@ class CustomProductTabType implements ModuleSubInterface
         $formTypeClass = $this->getPrestaShopFormType($fieldType, $isLangField, $isRichText);
         $constraints = $this->getFieldConstraints($field, $isRichText);
         $options = $this->getFieldOptions($field, $isRichText);
-       
+
         // Générer le code du champ
         $code = "\$builder->add('{$fieldName}', {$formTypeClass}::class, [";
-        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $fieldName)) . "', 'Modules.$ModuleName.Admin'),";
+        $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $fieldName))."', 'Modules.$ModuleName.Admin'),";
 
         // Ajouter les options spécifiques
         foreach ($options as $key => $value) {
@@ -140,7 +142,7 @@ class CustomProductTabType implements ModuleSubInterface
         }
 
         // Ajouter les contraintes
-        if (!empty($constraints)) {
+        if (! empty($constraints)) {
             $code .= "\n            'constraints' => [";
             foreach ($constraints as $constraint) {
                 $code .= "\n                {$constraint},";
@@ -218,14 +220,14 @@ class CustomProductTabType implements ModuleSubInterface
         // Options spécifiques selon le type
         switch ($type) {
             case 'enum':
-                if (!empty($field['enumValues'])) {
+                if (! empty($field['enumValues'])) {
                     $enumValues = explode(',', $field['enumValues']);
                     $choices = [];
                     foreach ($enumValues as $value) {
                         $value = trim($value);
                         $choices[] = "'{$value}' => '{$value}'";
                     }
-                    $options['choices'] = '[' . implode(', ', $choices) . ']';
+                    $options['choices'] = '['.implode(', ', $choices).']';
                 }
                 break;
 
@@ -243,7 +245,7 @@ class CustomProductTabType implements ModuleSubInterface
             case 'text':
                 if ($isRichText) {
                     $options['type'] = 'FormattedTextareaType::class';
-                }else{
+                } else {
                     $options['type'] = 'TextareaType::class';
                 }
                 break;
@@ -280,7 +282,7 @@ class CustomProductTabType implements ModuleSubInterface
         // Analyser les types utilisés dans les features product
         $features = $this->getProductFeatures();
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -297,7 +299,7 @@ class CustomProductTabType implements ModuleSubInterface
         }
 
         // Imports de base toujours nécessaires
-        //$imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;';
+        // $imports[] = 'use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;';
 
         // Imports pour les contraintes de validation
         $imports[] = 'use PrestaShop\PrestaShop\Core\ConstraintValidator\Constraints\CleanHtml;';
@@ -405,7 +407,7 @@ class CustomProductTabType implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 

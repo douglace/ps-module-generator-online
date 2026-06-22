@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Form\Data;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class FormData implements ModuleSubInterface
 {
@@ -13,7 +13,7 @@ class FormData implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -21,6 +21,7 @@ class FormData implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
@@ -30,14 +31,15 @@ class FormData implements ModuleSubInterface
         array $conditions = [],
         bool $canGenerate = true
     ): Stub {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getConfigurationFormDataStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($controllerName . 'FormData');
+        $stub->setName($controllerName.'FormData');
         $stub->setExt('php');
         $stub->setReplaces($replaces);
         $stub->setConditions($conditions);
         $stub->setCanGenerate($canGenerate);
+
         return $stub;
     }
 
@@ -52,7 +54,7 @@ class FormData implements ModuleSubInterface
 
         foreach ($controllers as $controller) {
             // Générer uniquement pour les contrôleurs de configuration
-            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
+            if (! isset($controller['isConfigController']) || ! $controller['isConfigController']) {
                 continue;
             }
 
@@ -82,7 +84,7 @@ class FormData implements ModuleSubInterface
                 [
                     'hasImageUploader' => $this->hasImageUploader($configFields),
                     'hasMultiShop' => $hasMultiShop,
-                    'hasNotMultiShop' => !$hasMultiShop,
+                    'hasNotMultiShop' => ! $hasMultiShop,
                 ],
                 true
             );
@@ -93,17 +95,17 @@ class FormData implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Data/FormData.stub';
+        return $this->config->getStubPath().'src/Form/Data/FormData.stub';
     }
 
     public function getConfigurationFormDataStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Data/ConfigurationFormData.stub';
+        return $this->config->getStubPath().'src/Form/Data/ConfigurationFormData.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Form/Data';
+        return $this->config->getModulePath().'/src/Form/Data';
     }
 
     public function getName(): string
@@ -183,7 +185,7 @@ class FormData implements ModuleSubInterface
      */
     private function generateFieldsConstants(string $moduleName, string $controllerName, array $configFields): string
     {
-        $constants = "";
+        $constants = '';
 
         foreach ($configFields as $field) {
             $fieldName = Str::upper($field['name']);
@@ -200,24 +202,25 @@ class FormData implements ModuleSubInterface
      */
     private function generateFieldsGetConfiguration(string $moduleName, string $controllerName, array $configFields): string
     {
-        $getConfiguration = "";
+        $getConfiguration = '';
 
         foreach ($configFields as $field) {
             $fieldName = Str::upper($field['name']);
             $fieldNameCamel = Str::camel($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
 
-            if($field['type'] === "image") {
+            if ($field['type'] === 'image') {
                 continue;
             }
 
-            if($field['type'] === "boolean") {
+            if ($field['type'] === 'boolean') {
                 // Boolean fields: always include, cast to bool to handle 0/false properly
                 if (isset($field['isMultistore']) && $field['isMultistore']) {
                     $getConfiguration .= "\n        \$return[static::{$constantName}] = (bool) \$this->configuration->get(static::{$constantName}, null, \$shopConstraint);\n";
                 } else {
                     $getConfiguration .= "\n        \$return[static::{$constantName}] = (bool) \$this->configuration->get(static::{$constantName});\n";
                 }
+
                 continue;
             }
 
@@ -227,7 +230,7 @@ class FormData implements ModuleSubInterface
                 $getConfiguration .= "\n        if (\${$fieldNameCamel} = \$this->configuration->get(static::{$constantName})) {\n";
             }
             $getConfiguration .= "            \$return[static::{$constantName}] = \${$fieldNameCamel};\n";
-            $getConfiguration .= "        }";
+            $getConfiguration .= '        }';
             $getConfiguration .= "\n";
         }
 
@@ -239,7 +242,7 @@ class FormData implements ModuleSubInterface
      */
     private function generateFieldsUpdateConfiguration(string $moduleName, string $controllerName, array $configFields): string
     {
-        $updateConfiguration = "";
+        $updateConfiguration = '';
         $hasMultiShop = $this->hasMultiShop($configFields);
         $hasMultiLang = $this->hasMultiLang($configFields);
 
@@ -247,34 +250,37 @@ class FormData implements ModuleSubInterface
             $fieldName = Str::upper($field['name']);
             $constantName = "{$moduleName}_{$controllerName}_{$fieldName}";
 
-            if($field['type'] == "image") {
+            if ($field['type'] == 'image') {
                 $updateConfiguration .= "\n       \$destination =  static::{$constantName};";
-                if($field['isMultistore']) {
+                if ($field['isMultistore']) {
                     $updateConfiguration .= "\n       \$destination =  \$destination . '_shop_' . \$shopConstraint->getShopId()->getValue();";
                 }
-                if($field['isMultilang']) {
+                if ($field['isMultilang']) {
                     $updateConfiguration .= "\n       \$destination =  \$destination . '_lang_' . \Context::getContext()->language->id;";
                 }
                 $updateConfiguration .= "\n";
                 $updateConfiguration .= "\n       \$this->uploadImage(\$configuration[static::{$constantName}], \$destination);";
-                continue;
-            } 
 
-            if($field['type'] == "boolean") {
+                continue;
+            }
+
+            if ($field['type'] == 'boolean') {
                 if (isset($field['isMultistore']) && $field['isMultistore']) {
                     $updateConfiguration .= "\n       \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint);";
                 } else {
                     $updateConfiguration .= "\n       \$this->configuration->set(static::{$constantName}, (int) \$configuration[static::{$constantName}]);";
                 }
+
                 continue;
             }
 
-            if($field['type'] == "html") {
+            if ($field['type'] == 'html') {
                 if (isset($field['isMultistore']) && $field['isMultistore']) {
                     $updateConfiguration .= "\n       \$this->updateConfigurationValue(static::{$constantName}, static::{$constantName}, \$configuration, \$shopConstraint, ['html' => true]);";
                 } else {
                     $updateConfiguration .= "\n       \$this->configuration->set(static::{$constantName}, \$configuration[static::{$constantName}], null, ['html' => true]);";
                 }
+
                 continue;
             }
 

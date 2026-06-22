@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Domain\Custom\Product;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomProductCommand implements ModuleSubInterface
 {
@@ -26,27 +26,29 @@ class CustomProductCommand implements ModuleSubInterface
 
     public function getCustomProductCommandStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CustomProductCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Domain/Custom/Product/Command');
+        $stub->setTo($this->getModulePath().'/Domain/Custom/Product/Command');
         $stub->setName('CustomProductCommand');
         $stub->setExt('php');
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasLangFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getCustomProductCommandInterfaceStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CustomProductCommandInterface.stub'));
-        $stub->setTo($this->getModulePath() . '/Domain/Custom/Product/Command');
+        $stub->setTo($this->getModulePath().'/Domain/Custom/Product/Command');
         $stub->setName('CustomProductCommandInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getInterfaceReplaces());
         $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasLangFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
@@ -55,7 +57,7 @@ class CustomProductCommand implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -71,18 +73,19 @@ class CustomProductCommand implements ModuleSubInterface
 
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . 'src/Domain/Custom/Product/Command/' . $stubName;
+        return $this->config->getStubPath().'src/Domain/Custom/Product/Command/'.$stubName;
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     private function getReplaces(): array
     {
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
+
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
@@ -108,11 +111,11 @@ class CustomProductCommand implements ModuleSubInterface
      */
     private function generateProperties(): string
     {
-        $properties = "";
+        $properties = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -120,7 +123,7 @@ class CustomProductCommand implements ModuleSubInterface
                 $fieldName = Str::camel($field['name']);
                 $phpType = $this->mapFieldType($field['type']);
 
-                if (!empty($properties)) {
+                if (! empty($properties)) {
                     $properties .= "\n\n    ";
                 }
 
@@ -143,11 +146,11 @@ class CustomProductCommand implements ModuleSubInterface
      */
     private function generateMethods(): string
     {
-        $methods = "";
+        $methods = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -157,7 +160,7 @@ class CustomProductCommand implements ModuleSubInterface
                 $phpType = $this->mapFieldType($field['type']);
                 $isLangField = isset($field['isLangField']) && $field['isLangField'];
 
-                if (!empty($methods)) {
+                if (! empty($methods)) {
                     $methods .= "\n\n    ";
                 }
 
@@ -191,11 +194,11 @@ class CustomProductCommand implements ModuleSubInterface
      */
     private function generateInterfaceMethods(): string
     {
-        $methods = "";
+        $methods = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -205,7 +208,7 @@ class CustomProductCommand implements ModuleSubInterface
                 $phpType = $this->mapFieldType($field['type']);
                 $isLangField = isset($field['isLangField']) && $field['isLangField'];
 
-                if (!empty($methods)) {
+                if (! empty($methods)) {
                     $methods .= "\n\n    ";
                 }
 

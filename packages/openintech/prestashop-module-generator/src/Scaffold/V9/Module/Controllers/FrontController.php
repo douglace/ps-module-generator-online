@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Controllers;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class FrontController implements ModuleSubInterface
 {
@@ -26,7 +26,7 @@ class FrontController implements ModuleSubInterface
         }
 
         foreach ($frontControllers as $controller) {
-            if ($controller['linkedToEntity'] && !empty($controller['entityId'])) {
+            if ($controller['linkedToEntity'] && ! empty($controller['entityId'])) {
                 $entity = $this->config->getEntityById($controller['entityId']);
                 if ($entity) {
                     $stubs[] = $this->getEntityControllerStub($controller, $entity);
@@ -48,14 +48,15 @@ class FrontController implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
     private function getPaymentValidationStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('controllers/front/validation.stub'));
-        $stub->setTo($this->getModulePath() . '/controllers/front');
+        $stub->setTo($this->getModulePath().'/controllers/front');
         $stub->setName('validation');
         $stub->setExt('php');
         $stub->setReplaces([
@@ -65,6 +66,7 @@ class FrontController implements ModuleSubInterface
         ]);
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -73,14 +75,15 @@ class FrontController implements ModuleSubInterface
      */
     private function getEntityControllerStub(array $controller, array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('controllers/front/entity.stub'));
-        $stub->setTo($this->getModulePath() . '/controllers/front');
+        $stub->setTo($this->getModulePath().'/controllers/front');
         $stub->setName(Str::lower($entity['name']));
         $stub->setExt('php');
         $stub->setReplaces($this->getEntityControllerReplaces($controller, $entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -89,14 +92,15 @@ class FrontController implements ModuleSubInterface
      */
     private function getEntityListControllerStub(array $controller, array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('controllers/front/entityList.stub'));
-        $stub->setTo($this->getModulePath() . '/controllers/front');
-        $stub->setName(Str::lower($entity['name']) . 's');
+        $stub->setTo($this->getModulePath().'/controllers/front');
+        $stub->setName(Str::lower($entity['name']).'s');
         $stub->setExt('php');
         $stub->setReplaces($this->getEntityControllerReplaces($controller, $entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -105,14 +109,15 @@ class FrontController implements ModuleSubInterface
      */
     private function getBasicControllerStub(array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('controllers/front/controller.stub'));
-        $stub->setTo($this->getModulePath() . '/controllers/front');
+        $stub->setTo($this->getModulePath().'/controllers/front');
         $stub->setName(Str::lower($controller['name']));
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicControllerReplaces($controller));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -149,7 +154,7 @@ class FrontController implements ModuleSubInterface
      */
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . $stubName;
+        return $this->config->getStubPath().$stubName;
     }
 
     /**

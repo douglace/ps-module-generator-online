@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Uploader;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomImageUploader implements ModuleSubInterface
 {
@@ -25,7 +25,7 @@ class CustomImageUploader implements ModuleSubInterface
 
     public function getCustomImageUploaderStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('CustomImageUploader');
@@ -33,17 +33,18 @@ class CustomImageUploader implements ModuleSubInterface
         $stub->setReplaces($this->getCustomImageUploaderReplaces());
         $stub->setConditions($this->getCustomImageUploaderConditions());
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Uploader/CustomImageUploader.stub';
+        return $this->config->getStubPath().'src/Uploader/CustomImageUploader.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Uploader';
+        return $this->config->getModulePath().'/src/Uploader';
     }
 
     private function getCustomImageUploaderReplaces(): array
@@ -60,14 +61,14 @@ class CustomImageUploader implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'moduleName' => $moduleName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
     private function getCustomImageUploaderConditions(): array
     {
         return [
-            'hasImage' => $this->hasImageFields()
+            'hasImage' => $this->hasImageFields(),
         ];
     }
 
@@ -85,7 +86,7 @@ class CustomImageUploader implements ModuleSubInterface
                     str_contains(strtolower($field['name']), 'cover')
                 ) {
                     return true;
-                }elseif(isset($entity['hasMainImage']) && $entity['hasMainImage']) {
+                } elseif (isset($entity['hasMainImage']) && $entity['hasMainImage']) {
                     return true;
                 }
             }
@@ -93,8 +94,6 @@ class CustomImageUploader implements ModuleSubInterface
 
         return true;
     }
-
-   
 
     private function getFirstEntityWithImage(): ?array
     {
@@ -110,7 +109,7 @@ class CustomImageUploader implements ModuleSubInterface
                     str_contains(strtolower($field['name']), 'cover')
                 ) {
                     return $entity;
-                }elseif(isset($entity['hasMainImage']) && $entity['hasMainImage']) {
+                } elseif (isset($entity['hasMainImage']) && $entity['hasMainImage']) {
                     return $entity;
                 }
             }

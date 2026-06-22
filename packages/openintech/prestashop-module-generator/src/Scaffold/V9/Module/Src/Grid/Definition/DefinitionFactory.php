@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Grid\Definition;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class DefinitionFactory implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class DefinitionFactory implements ModuleSubInterface
 
     public function getDefinitionFactoryStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'DefinitionFactory');
+        $stub->setName(Str::ucfirst($entity['name']).'DefinitionFactory');
         $stub->setExt('php');
         $stub->setReplaces($this->getDefinitionFactoryReplaces($entity));
         $stub->setConditions($this->getDefinitionFactoryConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Grid/Definition/Factory/DefinitionFactory.stub';
+        return $this->config->getStubPath().'src/Grid/Definition/Factory/DefinitionFactory.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Grid/Definition/Factory';
+        return $this->config->getModulePath().'/src/Grid/Definition/Factory';
     }
 
     private function getDefinitionFactoryReplaces(array $entity): array
@@ -68,7 +69,7 @@ class DefinitionFactory implements ModuleSubInterface
             'entityNameLower' => $entityNameLower,
             'imports' => $this->generateImports($entity),
             'columns' => $this->generateColumns($entity),
-            'filters' => $this->generateFilters($entity)
+            'filters' => $this->generateFilters($entity),
         ];
     }
 
@@ -77,7 +78,7 @@ class DefinitionFactory implements ModuleSubInterface
         return [
             'hasImage' => $this->hasImageFields($entity),
             'hasActive' => $this->hasActiveField($entity),
-            'hasPosition' => $this->hasPositionField($entity)
+            'hasPosition' => $this->hasPositionField($entity),
         ];
     }
 
@@ -93,20 +94,20 @@ class DefinitionFactory implements ModuleSubInterface
             }
 
             $columnType = $this->getColumnTypeForField($field);
-            if ($columnType && !in_array($columnType, $usedTypes)) {
+            if ($columnType && ! in_array($columnType, $usedTypes)) {
                 $imports[] = "use PrestaShop\\PrestaShop\\Core\\Grid\\Column\\Type\\Common\\{$columnType};";
                 $usedTypes[] = $columnType;
             }
 
             // Imports pour les filtres
             $filterType = $this->getFilterTypeForField($field);
-            if ($filterType && !in_array($filterType, $usedTypes)) {
+            if ($filterType && ! in_array($filterType, $usedTypes)) {
                 if ($filterType === 'YesAndNoChoiceType') {
                     // Déjà géré dans le stub avec condition hasActive
                 } elseif ($filterType === 'NumberType') {
-                    $imports[] = "use Symfony\\Component\\Form\\Extension\\Core\\Type\\NumberType;";
+                    $imports[] = 'use Symfony\\Component\\Form\\Extension\\Core\\Type\\NumberType;';
                 } elseif ($filterType === 'DateType') {
-                    $imports[] = "use Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType;";
+                    $imports[] = 'use Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType;';
                 }
                 $usedTypes[] = $filterType;
             }
@@ -118,12 +119,12 @@ class DefinitionFactory implements ModuleSubInterface
     private function generateColumns(array $entity): string
     {
         $columns = [];
-        
+
         foreach ($entity['fields'] as $field) {
             // Ignorer les champs déjà gérés dans le stub
             if (
                 in_array($field['name'], ['id', 'active', 'position']) ||
-                $field['type'] === 'html' || 
+                $field['type'] === 'html' ||
                 (isset($field['isRichText']) && $field['isRichText'])
             ) {
                 continue;
@@ -177,7 +178,7 @@ class DefinitionFactory implements ModuleSubInterface
             // Ignorer les champs déjà gérés
             if (
                 in_array($field['name'], ['id', 'active', 'position']) ||
-                $field['type'] === 'html' || 
+                $field['type'] === 'html' ||
                 (isset($field['isRichText']) && $field['isRichText'])
             ) {
                 continue;
@@ -275,6 +276,7 @@ class DefinitionFactory implements ModuleSubInterface
         $name = $field['name'];
         $name = str_replace('_', ' ', $name);
         $name = ucwords($name);
+
         return $name;
     }
 
@@ -296,6 +298,7 @@ class DefinitionFactory implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -306,6 +309,7 @@ class DefinitionFactory implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 }

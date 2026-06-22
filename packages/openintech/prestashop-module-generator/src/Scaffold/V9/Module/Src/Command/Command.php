@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Command;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Command implements ModuleSubInterface
 {
@@ -52,6 +52,7 @@ class Command implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -62,147 +63,158 @@ class Command implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
     public function getAddCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('AddCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Add' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Add'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getEditCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('EditCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Edit' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Edit'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getDeleteCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('DeleteCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Delete' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Delete'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkDeleteCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDeleteCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('BulkDelete' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('BulkDelete'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getToggleCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ToggleCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Toggle' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Toggle'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkEnableCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkEnableCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('BulkEnable' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('BulkEnable'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkDisableCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDisableCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('BulkDisable' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('BulkDisable'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getIdentifierCommandInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('IdentifierCommandInterface.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName(Str::ucfirst($entity['name']) . 'IdentifierCommandInterface');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName(Str::ucfirst($entity['name']).'IdentifierCommandInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getIdentifierCommandTraitStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('IdentifierCommandTrait.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName(Str::ucfirst($entity['name']) . 'IdentifierCommandTrait');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName(Str::ucfirst($entity['name']).'IdentifierCommandTrait');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getUpdatePositionCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('UpdatePositionCommand.stub'));
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommand');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Update'.Str::ucfirst($entity['name']).'PositionCommand');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . 'src/Command/' . $stubName;
+        return $this->config->getStubPath().'src/Command/'.$stubName;
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     private function getBasicReplaces(array $entity): array
@@ -216,12 +228,12 @@ class Command implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
     public function canGenerate(): bool
     {
-        return !empty($this->config->getEntities());
+        return ! empty($this->config->getEntities());
     }
 }

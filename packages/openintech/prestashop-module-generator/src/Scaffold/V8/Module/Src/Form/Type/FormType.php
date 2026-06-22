@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Form\Type;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class FormType implements ModuleSubInterface
 {
@@ -17,7 +17,7 @@ class FormType implements ModuleSubInterface
 
         // Générer les EntityFormType pour les entités
         $entities = $this->config->getEntities();
-        if (!empty($entities)) {
+        if (! empty($entities)) {
             foreach ($entities as $entity) {
                 $stubs[] = $this->getFormTypeStub($entity);
 
@@ -32,7 +32,7 @@ class FormType implements ModuleSubInterface
 
         // Générer les ConfigurationFormType pour les contrôleurs de configuration
         $adminControllers = $this->config->getAdminControllers();
-        if (!empty($adminControllers)) {
+        if (! empty($adminControllers)) {
             foreach ($adminControllers as $controller) {
                 // Générer uniquement pour les contrôleurs de configuration
                 if (isset($controller['isConfigController']) && $controller['isConfigController']) {
@@ -46,14 +46,15 @@ class FormType implements ModuleSubInterface
 
     public function getFormTypeStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'Type');
+        $stub->setName(Str::ucfirst($entity['name']).'Type');
         $stub->setExt('php');
         $stub->setReplaces($this->getFormTypeReplaces($entity));
         $stub->setConditions($this->getFormTypeConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -66,7 +67,7 @@ class FormType implements ModuleSubInterface
                 Str::replaceFirst('Controller', '', $controller['name'])
             )
         );
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getConfigurationStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($configurationFormTypeName.'Type');
@@ -74,6 +75,7 @@ class FormType implements ModuleSubInterface
         $stub->setReplaces($this->getConfigurationFormTypeReplaces($controller));
         $stub->setConditions($this->getConfigurationFormTypeConditions($controller));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -84,23 +86,23 @@ class FormType implements ModuleSubInterface
         $moduleName = Str::lower($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $ChildName = Str::ucfirst(Str::camel($field['name']));
-        $fullName = $EntityName . $ChildName;
+        $fullName = $EntityName.$ChildName;
 
         $subFields = $field['repeaterFields'] ?? [];
         $fields = $this->generateFormFields($subFields, 'entity', '', '', $fullName);
         $imports = $this->generateImports($subFields, 'entity', '', false);
 
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getRepeaterItemStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($fullName . 'Type');
+        $stub->setName($fullName.'Type');
         $stub->setExt('php');
         $stub->setReplaces([
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'moduleName' => $moduleName,
             'EntityName' => $fullName,
-            'entityName' => Str::camel($entity['name']) . $ChildName,
+            'entityName' => Str::camel($entity['name']).$ChildName,
             'fields' => $fields,
             'imports' => $imports,
         ]);
@@ -112,22 +114,22 @@ class FormType implements ModuleSubInterface
 
     private function getRepeaterItemStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Type/RepeaterItemType.stub';
+        return $this->config->getStubPath().'src/Form/Type/RepeaterItemType.stub';
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Type/FormType.stub';
+        return $this->config->getStubPath().'src/Form/Type/FormType.stub';
     }
 
     private function getConfigurationStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Type/ConfigurationFormType.stub';
+        return $this->config->getStubPath().'src/Form/Type/ConfigurationFormType.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Form/Type';
+        return $this->config->getModulePath().'/src/Form/Type';
     }
 
     private function getFormTypeReplaces(array $entity): array
@@ -142,8 +144,8 @@ class FormType implements ModuleSubInterface
 
         // Ajouter les champs de relation ManyToOne
         $relationFields = $this->generateRelationFields($entity);
-        if (!empty($relationFields)) {
-            $fields .= "\n\n        " . $relationFields;
+        if (! empty($relationFields)) {
+            $fields .= "\n\n        ".$relationFields;
         }
 
         $imports = $this->generateImports(
@@ -154,10 +156,10 @@ class FormType implements ModuleSubInterface
         );
 
         // Ajouter l'import ChoiceType si des relations existent
-        if (!empty($entity['relations'])) {
+        if (! empty($entity['relations'])) {
             $choiceImport = 'use Symfony\Component\Form\Extension\Core\Type\ChoiceType;';
-            if (!str_contains($imports, $choiceImport)) {
-                $imports .= "\n" . $choiceImport;
+            if (! str_contains($imports, $choiceImport)) {
+                $imports .= "\n".$choiceImport;
             }
         }
 
@@ -168,7 +170,7 @@ class FormType implements ModuleSubInterface
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'fields' => $fields,
-            'imports' => $imports
+            'imports' => $imports,
         ];
     }
 
@@ -195,7 +197,7 @@ class FormType implements ModuleSubInterface
             'moduleName' => $moduleName,
             'ConfigurationFormTypeName' => $configurationFormTypeName,
             'fields' => $fields,
-            'imports' => $imports
+            'imports' => $imports,
         ];
     }
 
@@ -204,7 +206,7 @@ class FormType implements ModuleSubInterface
         $hasImage = $this->hasImageUploader($entity);
 
         return [
-            'hasImage' => $hasImage
+            'hasImage' => $hasImage,
         ];
     }
 
@@ -216,7 +218,7 @@ class FormType implements ModuleSubInterface
 
         return [
             'isMultistore' => $hasMultistore,
-            'hasImageUploader' => $hasImage
+            'hasImageUploader' => $hasImage,
         ];
     }
 
@@ -232,6 +234,7 @@ class FormType implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -253,6 +256,7 @@ class FormType implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -262,7 +266,7 @@ class FormType implements ModuleSubInterface
 
         foreach ($fields as $field) {
             $fieldCode = $this->generateFormField($field, $context, $configurationFormTypeName, $controllerName, $entityName);
-            if (!empty($fieldCode)) {
+            if (! empty($fieldCode)) {
                 $fieldCodes[] = $fieldCode;
             }
         }
@@ -274,16 +278,16 @@ class FormType implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
-        
-        if($context === 'configuration') {
+
+        if ($context === 'configuration') {
             $fieldName = Str::upper($field['name']);
             $moduleName = Str::upper($this->config->getModuleName());
             $controllerName = Str::upper($configurationFormTypeName);
             $fieldName = "{$configurationFormTypeName}FormData::{$moduleName}_{$controllerName}_{$fieldName}";
         } else {
-            $fieldName = "'" . $field['name'] . "'";
+            $fieldName = "'".$field['name']."'";
         }
-        
+
         $fieldType = $field['type'];
         $isMultilang = $field['isMultilang'] ?? false;
         $isMultistore = $field['isMultistore'] ?? false;
@@ -298,8 +302,8 @@ class FormType implements ModuleSubInterface
         // Cas spécial pour les champs de type "image"
         if ($fieldType === 'image') {
             return $this->generateImageField(
-                $field, 
-                $context, 
+                $field,
+                $context,
                 $configurationFormTypeName,
                 $isMultistore,
                 $isMultilang,
@@ -321,8 +325,9 @@ class FormType implements ModuleSubInterface
             $code .= "\n                    ]),";
             $code .= "\n                ],";
             $code .= "\n            ],";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin')";
+            $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $field['name']))."', 'Modules.$ModuleName.Admin')";
             $code .= "\n        ]);";
+
             return $code;
         }
 
@@ -333,7 +338,7 @@ class FormType implements ModuleSubInterface
 
         // Générer le code du champ
         $code = "\$builder->add({$fieldName}, {$formTypeClass}::class, [";
-        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+        $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $field['name']))."', 'Modules.$ModuleName.Admin'),";
 
         // Ajouter les options spécifiques
         foreach ($options as $key => $value) {
@@ -341,7 +346,7 @@ class FormType implements ModuleSubInterface
         }
 
         // Ajouter les contraintes
-        if (!empty($constraints)) {
+        if (! empty($constraints)) {
             $code .= "\n            'constraints' => [";
             foreach ($constraints as $constraint) {
                 $code .= "\n                {$constraint},";
@@ -355,25 +360,24 @@ class FormType implements ModuleSubInterface
     }
 
     private function generateImageField(
-        array $field, 
-        string $context, 
+        array $field,
+        string $context,
         string $configurationFormTypeName = '',
         bool $isMultistore = false,
         bool $isMultilang = false,
         string $originalControllerName = ''
-    ): string
-    {
+    ): string {
         $fieldName = $field['name'];
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
 
-        if($context === 'configuration') {
+        if ($context === 'configuration') {
             $fieldName = Str::upper($field['name']);
             $UpperModuleName = Str::upper($this->config->getModuleName());
             $controllerName = Str::upper($configurationFormTypeName);
             $fieldName = "{$configurationFormTypeName}FormData::{$UpperModuleName}_{$controllerName}_{$fieldName}";
         } else {
-            $fieldName = "'" . $field['name'] . "'";
+            $fieldName = "'".$field['name']."'";
         }
 
         if ($context === 'configuration') {
@@ -381,15 +385,15 @@ class FormType implements ModuleSubInterface
             $lowerFieldName = Str::lower($field['name']);
             // Pour les contrôleurs de configuration
             $code = "\$builder->add({$fieldName}, FileType::class, [";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+            $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $field['name']))."', 'Modules.$ModuleName.Admin'),";
             $code .= "\n            'required' => false,";
             $code .= "\n        ]);";
             $code .= "\n        ";
             $code .= "\n        \$destination = {$fieldName};";
-            if($isMultistore) {
+            if ($isMultistore) {
                 $code .= "\n        \$destination .= '_shop_' . \Context::getContext()->shop->id;";
             }
-            if($isMultilang) {
+            if ($isMultilang) {
                 $code .= "\n        \$destination .= '_lang_' . \Context::getContext()->language->id;";
             }
             $originalControllerName = Str::lower($originalControllerName);
@@ -408,7 +412,7 @@ class FormType implements ModuleSubInterface
             // Pour les entités (comportement existant)
             $entityName = Str::camel($this->config->getModuleName());
             $code = "\$builder->add('{$fieldName}', FileType::class, [";
-            $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+            $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $field['name']))."', 'Modules.$ModuleName.Admin'),";
             $code .= "\n            'required' => false,";
             $code .= "\n        ]);";
             $code .= "\n\n        \$id = \$options['data']['{$entityName}Id'] ?? null;";
@@ -430,13 +434,13 @@ class FormType implements ModuleSubInterface
     private function generateRepeaterField(array $field, string $context, string $entityName = ''): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $fieldName = "'" . $field['name'] . "'";
-        $childTypeName = $entityName . Str::ucfirst(Str::camel($field['name'])) . 'Type';
+        $fieldName = "'".$field['name']."'";
+        $childTypeName = $entityName.Str::ucfirst(Str::camel($field['name'])).'Type';
 
         // Both modes (sub_entity AND json) use CollectionType for proper UX
         // The difference is only in storage (table vs JSON column), not in the form
         $code = "\$builder->add({$fieldName}, CollectionType::class, [";
-        $code .= "\n            'label' => \$this->trans('" . Str::title(str_replace('_', ' ', $field['name'])) . "', 'Modules.$ModuleName.Admin'),";
+        $code .= "\n            'label' => \$this->trans('".Str::title(str_replace('_', ' ', $field['name']))."', 'Modules.$ModuleName.Admin'),";
         $code .= "\n            'entry_type' => {$childTypeName}::class,";
         $code .= "\n            'entry_options' => ['label' => false],";
         $code .= "\n            'allow_add' => true,";
@@ -482,8 +486,8 @@ class FormType implements ModuleSubInterface
         // Contraintes de base selon le type
         switch ($type) {
             case 'integer':
-                //$constraints[] = 'new Type("integer")';
-                //$constraints[] = 'new PositiveOrZero()';
+                // $constraints[] = 'new Type("integer")';
+                // $constraints[] = 'new PositiveOrZero()';
                 break;
             case 'decimal':
                 $constraints[] = 'new Type("numeric")';
@@ -503,8 +507,8 @@ class FormType implements ModuleSubInterface
         }
 
         // Contrainte NotBlank pour les champs requis (exemple basique)
-        if (!in_array($field['name'], ['active', 'position'])) {
-            //$constraints[] = 'new NotBlank()';
+        if (! in_array($field['name'], ['active', 'position'])) {
+            // $constraints[] = 'new NotBlank()';
         }
 
         return $constraints;
@@ -522,14 +526,14 @@ class FormType implements ModuleSubInterface
         // Options spécifiques selon le type
         switch ($type) {
             case 'enum':
-                if (!empty($field['enumValues'])) {
+                if (! empty($field['enumValues'])) {
                     $enumValues = explode(',', $field['enumValues']);
                     $choices = [];
                     foreach ($enumValues as $value) {
                         $value = trim($value);
                         $choices[] = "'{$value}' => '{$value}'";
                     }
-                    $options['choices'] = '[' . implode(', ', $choices) . ']';
+                    $options['choices'] = '['.implode(', ', $choices).']';
                 }
                 break;
 
@@ -565,7 +569,7 @@ class FormType implements ModuleSubInterface
         // Options pour les champs multilingues
         if ($isMultilang) {
             $options['locales'] = '$this->locales';
-            //$options['hideTabs'] = 'false';
+            // $options['hideTabs'] = 'false';
         }
 
         return $options;
@@ -593,7 +597,7 @@ class FormType implements ModuleSubInterface
             $usedTypes[] = $fieldType;
         }
 
-        if($context === 'configuration') {
+        if ($context === 'configuration') {
             $AuthorName = Str::ucfirst($this->config->getAuthorName());
             $ModuleName = Str::ucfirst($this->config->getModuleName());
             $imports[] = "use {$AuthorName}\\{$ModuleName}\\Form\\Data\\{$configurationFormTypeName}FormData;";
@@ -692,26 +696,26 @@ class FormType implements ModuleSubInterface
                 continue;
             }
 
-            $fieldName = 'id_' . $relation['fieldName'];
+            $fieldName = 'id_'.$relation['fieldName'];
             $targetEntityName = Str::snake($relation['targetEntity']);
             $label = Str::title(str_replace('_', ' ', $relation['fieldName']));
 
             // Chercher le premier champ string de l'entité cible pour le label du dropdown
             $targetEntity = $this->config->getEntityByName($relation['targetEntity']);
-            $labelField = 'id_' . $moduleName . '_' . $targetEntityName;
+            $labelField = 'id_'.$moduleName.'_'.$targetEntityName;
             $isTargetMultilang = false;
             if ($targetEntity) {
                 foreach ($targetEntity['fields'] ?? [] as $f) {
                     if (in_array($f['type'], ['string']) && ($f['name'] ?? '') !== 'id') {
                         $labelField = $f['name'];
-                        $isTargetMultilang = !empty($f['isMultilang']);
+                        $isTargetMultilang = ! empty($f['isMultilang']);
                         break;
                     }
                 }
             }
 
-            $tableName = $moduleName . '_' . $targetEntityName;
-            $pkColumn = 'id_' . $moduleName . '_' . $targetEntityName;
+            $tableName = $moduleName.'_'.$targetEntityName;
+            $pkColumn = 'id_'.$moduleName.'_'.$targetEntityName;
 
             // Générer le code inline pour charger les choices via Db::getInstance()
             $code = "// Relation: {$relation['fieldName']} -> {$relation['targetEntity']}\n";
@@ -735,7 +739,7 @@ class FormType implements ModuleSubInterface
             $code .= "            'label' => \$this->trans('{$label}', 'Modules.{$ModuleName}.Admin'),\n";
             $code .= "            'required' => false,\n";
             $code .= "            'choices' => \${$relation['fieldName']}Choices,\n";
-            $code .= "        ]);";
+            $code .= '        ]);';
 
             $fieldCodes[] = $code;
         }

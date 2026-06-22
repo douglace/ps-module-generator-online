@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Repository;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class EntityRepository implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class EntityRepository implements ModuleSubInterface
 
     public function getEntityRepositoryStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'Repository');
+        $stub->setName(Str::ucfirst($entity['name']).'Repository');
         $stub->setExt('php');
         $stub->setReplaces($this->getEntityRepositoryReplaces($entity));
         $stub->setConditions($this->getEntityRepositoryConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Repository/EntityRepository.stub';
+        return $this->config->getStubPath().'src/Repository/EntityRepository.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Repository';
+        return $this->config->getModulePath().'/src/Repository';
     }
 
     private function getEntityRepositoryReplaces(array $entity): array
@@ -72,7 +73,7 @@ class EntityRepository implements ModuleSubInterface
             'customMethods' => $this->generateCustomMethods($entity),
             'searchMethods' => $this->generateSearchMethods($entity),
             'aggregateMethods' => $this->generateAggregateMethods($entity),
-            'relationMethods' => $this->generateRelationMethods($entity)
+            'relationMethods' => $this->generateRelationMethods($entity),
         ];
     }
 
@@ -85,7 +86,7 @@ class EntityRepository implements ModuleSubInterface
             'hasImage' => $this->hasImageFields($entity),
             'hasDate' => $this->hasDateFields($entity),
             'hasRelations' => $this->hasRelationFields($entity),
-            'hasSearch' => $this->hasSearchableFields($entity)
+            'hasSearch' => $this->hasSearchableFields($entity),
         ];
     }
 
@@ -99,7 +100,7 @@ class EntityRepository implements ModuleSubInterface
             if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? 'sub_entity') === 'sub_entity') {
                 continue;
             }
-            if (!($field['isMultilang'] ?? false) && $field['name'] !== 'id') {
+            if (! ($field['isMultilang'] ?? false) && $field['name'] !== 'id') {
                 $fields[] = "oa.{$field['name']}";
             }
         }
@@ -120,7 +121,7 @@ class EntityRepository implements ModuleSubInterface
             }
         }
 
-        return empty($fields) ? '' : ', ' . implode(', ', $fields);
+        return empty($fields) ? '' : ', '.implode(', ', $fields);
     }
 
     private function generateFindByMethods(array $entity): string
@@ -154,16 +155,16 @@ class EntityRepository implements ModuleSubInterface
             ->andWhere('oa.{$field['name']} = :{$fieldNameCamel}')
             ->setParameter('{$fieldNameCamel}', \${$fieldNameCamel});
             
-        " . ($this->hasMultilangFields($entity) ? "
+        ".($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
             'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name}AND dcl.id_lang = :id_lang'
-        )->setParameter('id_lang', \\Context::getContext()->language->id);" : "") . "
+        )->setParameter('id_lang', \\Context::getContext()->language->id);" : '').'
         
-        return \$qb->execute()->fetchAllAssociative();
-    }";
+        return $qb->execute()->fetchAllAssociative();
+    }';
         }
 
         return implode("\n", $methods);
@@ -194,18 +195,18 @@ class EntityRepository implements ModuleSubInterface
             ->andWhere('oa.active = 1')
             ->setMaxResults(\$limit);
             
-        " . ($this->hasMultilangFields($entity) ? "
+        ".($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
             'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
-        )->setParameter('id_lang', \$id_lang);" : "") . "
+        )->setParameter('id_lang', \$id_lang);" : '').'
         
-        " . ($this->hasPositionField($entity) ? "\$qb->orderBy('oa.position', 'ASC');" : "\$qb->orderBy('oa.id_{$moduleName}_{$entity_name}', 'DESC');") . "
+        '.($this->hasPositionField($entity) ? "\$qb->orderBy('oa.position', 'ASC');" : "\$qb->orderBy('oa.id_{$moduleName}_{$entity_name}', 'DESC');").'
         
-        return \$qb->execute()->fetchAllAssociative();
-    }";
+        return $qb->execute()->fetchAllAssociative();
+    }';
         }
 
         // Méthode pour récupérer par position
@@ -226,16 +227,16 @@ class EntityRepository implements ModuleSubInterface
             ->orderBy('oa.position', 'ASC')
             ->setMaxResults(\$limit);
             
-        " . ($this->hasMultilangFields($entity) ? "
+        ".($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
             'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
-        )->setParameter('id_lang', \$id_lang);" : "") . "
+        )->setParameter('id_lang', \$id_lang);" : '').'
         
-        return \$qb->execute()->fetchAllAssociative();
-    }";
+        return $qb->execute()->fetchAllAssociative();
+    }';
         }
 
         return implode("\n", $methods);
@@ -243,7 +244,7 @@ class EntityRepository implements ModuleSubInterface
 
     private function generateSearchMethods(array $entity): string
     {
-        if (!$this->hasSearchableFields($entity)) {
+        if (! $this->hasSearchableFields($entity)) {
             return '';
         }
 
@@ -277,15 +278,15 @@ class EntityRepository implements ModuleSubInterface
             ->select('{$this->generateSelectFields($entity)}{$this->generateSelectFieldsLang($entity)}')
             ->setMaxResults(\$limit);
             
-        " . ($this->hasMultilangFields($entity) ? "
+        ".($this->hasMultilangFields($entity) ? "
         \$qb->leftJoin(
             'oa',
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
             'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
-        )->setParameter('id_lang', \$id_lang);" : "") . "
+        )->setParameter('id_lang', \$id_lang);" : '')."
         
-        \$qb->andWhere('(" . implode(' OR ', $searchConditions) . ")')
+        \$qb->andWhere('(".implode(' OR ', $searchConditions).")')
            ->setParameter('search', '%' . \$searchTerm . '%');
         
         return \$qb->execute()->fetchAllAssociative();
@@ -378,7 +379,7 @@ class EntityRepository implements ModuleSubInterface
     {
         \$qb = \$this->_em->getConnection()->createQueryBuilder()
             ->from(_DB_PREFIX_ . '{$moduleName}_{$entity_name}', 'oa')
-            ->select('oa.id_{$moduleName}_{$entity_name}, {$labelColumn}');" .
+            ->select('oa.id_{$moduleName}_{$entity_name}, {$labelColumn}');".
             ($isLabelMultilang ? "
 
         \$qb->leftJoin(
@@ -386,7 +387,7 @@ class EntityRepository implements ModuleSubInterface
             _DB_PREFIX_ . '{$moduleName}_{$entity_name}_lang',
             'dcl',
             'dcl.id_{$moduleName}_{$entity_name} = oa.id_{$moduleName}_{$entity_name} AND dcl.id_lang = :id_lang'
-        )->setParameter('id_lang', \\Context::getContext()->language->id);" : "") . "
+        )->setParameter('id_lang', \\Context::getContext()->language->id);" : '')."
 
         \$results = \$qb->executeQuery()->fetchAllAssociative();
         \$choices = [];
@@ -413,6 +414,7 @@ class EntityRepository implements ModuleSubInterface
                 return $field;
             }
         }
+
         return null;
     }
 
@@ -440,6 +442,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -450,6 +453,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -460,6 +464,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
@@ -481,6 +486,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -491,6 +497,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -501,6 +508,7 @@ class EntityRepository implements ModuleSubInterface
                 return true;
             }
         }
+
         return false;
     }
 
@@ -512,6 +520,7 @@ class EntityRepository implements ModuleSubInterface
                 $searchableFields[] = $field;
             }
         }
+
         return $searchableFields;
     }
 }

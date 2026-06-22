@@ -2,8 +2,8 @@
 
 namespace OpenInTech\PrestashopModuleGenerator;
 
-use ZipArchive;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\GenerationException;
+use ZipArchive;
 
 class ModuleGenerator
 {
@@ -47,9 +47,9 @@ class ModuleGenerator
 
     private function installComposerDependencies(string $modulePath): void
     {
-        $composerJson = $modulePath . '/composer.json';
+        $composerJson = $modulePath.'/composer.json';
 
-        if (!file_exists($composerJson)) {
+        if (! file_exists($composerJson)) {
             return;
         }
 
@@ -69,10 +69,11 @@ class ModuleGenerator
             $modulePath,
         );
 
-        if (!is_resource($process)) {
+        if (! is_resource($process)) {
             logger()->warning('Composer introuvable : dépendances non installées pour le module généré (best-effort)', [
                 'path' => $modulePath,
             ]);
+
             return;
         }
 
@@ -96,22 +97,22 @@ class ModuleGenerator
     {
         $fullPath = $config->getModulePath();
 
-        if (!file_exists($fullPath) || !is_dir($fullPath)) {
+        if (! file_exists($fullPath) || ! is_dir($fullPath)) {
             throw new GenerationException("Module directory not found: {$fullPath}");
         }
 
         $tempPath = config('prestashop-generator.temp_path', storage_path('temp'));
 
-        if (!is_dir($tempPath)) {
-            if (!mkdir($tempPath, 0775, true) && !is_dir($tempPath)) {
+        if (! is_dir($tempPath)) {
+            if (! mkdir($tempPath, 0775, true) && ! is_dir($tempPath)) {
                 throw new GenerationException("Cannot create temp directory: {$tempPath}");
             }
         }
 
-        $zipFileName = basename($config->getModuleName()) . '.zip';
-        $zipFilePath = $tempPath . '/' . $zipFileName;
+        $zipFileName = basename($config->getModuleName()).'.zip';
+        $zipFilePath = $tempPath.'/'.$zipFileName;
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new GenerationException("Cannot create zip archive: {$zipFilePath}");
@@ -125,11 +126,11 @@ class ModuleGenerator
         $moduleName = basename($config->getModuleName());
 
         foreach ($files as $file) {
-            if (!$file->isDir()) {
+            if (! $file->isDir()) {
                 $filePath = $file->getRealPath();
                 $relativePath = substr($filePath, strlen($fullPath) + 1);
                 // PrestaShop expects files inside a top-level modulename/ directory
-                $zip->addFile($filePath, $moduleName . '/' . $relativePath);
+                $zip->addFile($filePath, $moduleName.'/'.$relativePath);
             }
         }
 
@@ -140,7 +141,7 @@ class ModuleGenerator
 
     private function cleanup(string $path): void
     {
-        if (!is_dir($path)) {
+        if (! is_dir($path)) {
             return;
         }
 

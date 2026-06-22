@@ -37,11 +37,11 @@ class ModuleHistoryController extends Controller
 
         $headers = [
             'Content-Type' => 'application/zip',
-            'Content-Disposition' => 'attachment; filename="' . $result->moduleName . '.zip"',
+            'Content-Disposition' => 'attachment; filename="'.$result->moduleName.'.zip"',
         ];
 
         return response()
-            ->download($result->zipPath, $result->moduleName . '.zip', $headers)
+            ->download($result->zipPath, $result->moduleName.'.zip', $headers)
             ->deleteFileAfterSend(true);
     }
 
