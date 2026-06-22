@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Form\DataHandler;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class FormDataHandler implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class FormDataHandler implements ModuleSubInterface
 
     public function getFormDataHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'FormDataHandler');
+        $stub->setName(Str::ucfirst($entity['name']).'FormDataHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getFormDataHandlerReplaces($entity));
         $stub->setConditions($this->getFormDataHandlerConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/DataHandler/FormDataHandler.stub';
+        return $this->config->getStubPath().'src/Form/DataHandler/FormDataHandler.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Form/DataHandler';
+        return $this->config->getModulePath().'/src/Form/DataHandler';
     }
 
     private function getFormDataHandlerReplaces(array $entity): array
@@ -61,7 +62,7 @@ class FormDataHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -70,7 +71,7 @@ class FormDataHandler implements ModuleSubInterface
         $hasImage = $this->hasImageUploader($entity);
 
         return [
-            'hasImage' => $hasImage
+            'hasImage' => $hasImage,
         ];
     }
 

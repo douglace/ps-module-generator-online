@@ -137,4 +137,6 @@ mymodule/
 
 ## Licence
 
-Propriétaire — OpenInTech
+Distribué sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour le texte complet.
+
+Copyright (c) 2024-2026 OpenInTech

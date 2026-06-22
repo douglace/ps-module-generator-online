@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\CommandBuilder;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CommandBuilder implements ModuleSubInterface
 {
@@ -30,10 +30,10 @@ class CommandBuilder implements ModuleSubInterface
 
     private function getCommandBuilderStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CommandBuilder.stub'));
-        $stub->setTo($this->getModulePath() . '/CommandBuilder');
-        $stub->setName(Str::ucfirst($entity['name']) . 'CommandBuilder');
+        $stub->setTo($this->getModulePath().'/CommandBuilder');
+        $stub->setName(Str::ucfirst($entity['name']).'CommandBuilder');
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
@@ -48,10 +48,10 @@ class CommandBuilder implements ModuleSubInterface
 
     private function getCommandBuilderInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CommandBuilderInterface.stub'));
-        $stub->setTo($this->getModulePath() . '/CommandBuilder');
-        $stub->setName(Str::ucfirst($entity['name']) . 'CommandBuilderInterface');
+        $stub->setTo($this->getModulePath().'/CommandBuilder');
+        $stub->setName(Str::ucfirst($entity['name']).'CommandBuilderInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces($entity));
         $stub->setConditions([]);
@@ -79,21 +79,21 @@ class CommandBuilder implements ModuleSubInterface
             if ($field['type'] === 'repeater' && ($field['repeaterMode'] ?? '') === 'json') {
                 // Repeater JSON: CollectionType sends array, ensure it's array before setting
                 $output .= "            \$value = \$data['{$fieldName}'];\n";
-                $output .= "            \$command->set" . $camelCaseName . "(is_array(\$value) ? \$value : []);\n";
+                $output .= '            $command->set'.$camelCaseName."(is_array(\$value) ? \$value : []);\n";
             } elseif ($field['type'] === 'boolean') {
-                $output .= "            \$command->set" . $camelCaseName . "((bool) \$data['{$fieldName}']);\n";
+                $output .= '            $command->set'.$camelCaseName."((bool) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'integer') {
-                $output .= "            \$command->set" . $camelCaseName . "((int) \$data['{$fieldName}']);\n";
+                $output .= '            $command->set'.$camelCaseName."((int) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'decimal') {
-                $output .= "            \$command->set" . $camelCaseName . "((float) \$data['{$fieldName}']);\n";
+                $output .= '            $command->set'.$camelCaseName."((float) \$data['{$fieldName}']);\n";
             } elseif ($field['type'] === 'date') {
-                $output .= "            \$command->set" . $camelCaseName . "(new \\DateTime(\$data['{$fieldName}']));\n";
+                $output .= '            $command->set'.$camelCaseName."(new \\DateTime(\$data['{$fieldName}']));\n";
             } else {
                 // Pour string, text, enum ou autres types
                 if (isset($field['isMultilang']) && $field['isMultilang']) {
-                    $output .= "            \$command->set" . $camelCaseName . "(\$data['{$fieldName}']);\n";
+                    $output .= '            $command->set'.$camelCaseName."(\$data['{$fieldName}']);\n";
                 } else {
-                    $output .= "            \$command->set" . $camelCaseName . "((string) \$data['{$fieldName}']);\n";
+                    $output .= '            $command->set'.$camelCaseName."((string) \$data['{$fieldName}']);\n";
                 }
             }
 
@@ -113,17 +113,17 @@ class CommandBuilder implements ModuleSubInterface
         // Relations ManyToOne
         foreach ($entity['relations'] ?? [] as $relation) {
             if ($relation['type'] === 'many_to_one') {
-                $fieldName = 'id_' . $relation['fieldName'];
+                $fieldName = 'id_'.$relation['fieldName'];
                 $camelCaseName = Str::ucfirst(Str::camel($fieldName));
 
                 $output .= "        if (isset(\$data['{$fieldName}'])) {\n";
-                $output .= "            \$command->set" . $camelCaseName . "((int) \$data['{$fieldName}']);\n";
+                $output .= '            $command->set'.$camelCaseName."((int) \$data['{$fieldName}']);\n";
                 $output .= "        }\n\n";
             }
         }
 
         // Supprimer le dernier saut de ligne
-        if (!empty($output)) {
+        if (! empty($output)) {
             $output = rtrim($output, "\n");
         }
 
@@ -132,12 +132,12 @@ class CommandBuilder implements ModuleSubInterface
 
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . 'src/CommandBuilder/' . $stubName;
+        return $this->config->getStubPath().'src/CommandBuilder/'.$stubName;
     }
 
     private function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     private function getBasicReplaces(array $entity): array
@@ -151,12 +151,12 @@ class CommandBuilder implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
     public function canGenerate(): bool
     {
-        return !empty($this->config->getEntities());
+        return ! empty($this->config->getEntities());
     }
 }

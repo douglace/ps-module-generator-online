@@ -1,4 +1,7 @@
 {
+    "name": "ps-module-generator-online",
+    "description": "Frontend React/Inertia du générateur de modules PrestaShop.",
+    "license": "MIT",
     "private": true,
     "type": "module",
     "scripts": {

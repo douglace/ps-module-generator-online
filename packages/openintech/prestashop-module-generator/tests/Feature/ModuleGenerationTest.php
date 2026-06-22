@@ -1,9 +1,7 @@
 <?php
 
-use OpenInTech\PrestashopModuleGenerator\ModuleConfig;
-use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
-use OpenInTech\PrestashopModuleGenerator\ScaffoldRegistry;
 use OpenInTech\PrestashopModuleGenerator\GenerationResult;
+use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
 
 it('generates a minimal module', function () {
     $generator = app(ModuleGenerator::class);
@@ -25,7 +23,7 @@ it('generates a minimal module', function () {
     expect(file_exists($result->zipPath))->toBeTrue();
 
     // Verify ZIP contents
-    $zip = new ZipArchive();
+    $zip = new ZipArchive;
     $zip->open($result->zipPath);
     $fileCount = $zip->numFiles;
     $zip->close();
@@ -38,7 +36,7 @@ it('generates a minimal module', function () {
 
 it('generates a module from JSON file', function () {
     $generator = app(ModuleGenerator::class);
-    $configPath = dirname(__DIR__, 2) . '/examples/minimal-module.json';
+    $configPath = dirname(__DIR__, 2).'/examples/minimal-module.json';
 
     $result = $generator->generateFromJsonFile($configPath);
 
@@ -52,7 +50,7 @@ it('generates a module from JSON file', function () {
 
 it('generates a full module with entities and controllers', function () {
     $generator = app(ModuleGenerator::class);
-    $configPath = dirname(__DIR__, 2) . '/examples/full-module.json';
+    $configPath = dirname(__DIR__, 2).'/examples/full-module.json';
 
     $result = $generator->generateFromJsonFile($configPath);
 
@@ -61,7 +59,7 @@ it('generates a full module with entities and controllers', function () {
     expect(file_exists($result->zipPath))->toBeTrue();
 
     // Verify ZIP has expected files
-    $zip = new ZipArchive();
+    $zip = new ZipArchive;
     $zip->open($result->zipPath);
 
     $files = [];

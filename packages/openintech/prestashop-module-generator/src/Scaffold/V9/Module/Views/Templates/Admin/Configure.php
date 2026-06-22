@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Views\Templates\Admin;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Configure implements ModuleSubInterface
 {
@@ -13,7 +13,7 @@ class Configure implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -21,40 +21,41 @@ class Configure implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
     public function getStubs(): array
     {
         $stubs = [];
-        
+
         // Générer le fichier configure.tpl original
         if ($this->canGenerate()) {
             $stubs[] = $this->getStub();
         }
-        
+
         // Générer les fichiers configuration.html.twig pour chaque contrôleur de configuration
         $configControllers = $this->getConfigControllers();
         foreach ($configControllers as $controller) {
             $stubs[] = $this->getConfigurationStub($controller);
-            
+
             // Générer le fichier cover_upload_image.html.twig si le contrôleur a des champs image
             if ($this->hasImageFields($controller)) {
                 $stubs[] = $this->getCoverUploadImageStub($controller);
             }
         }
-        
+
         return $stubs;
     }
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/configure.stub';
+        return $this->config->getStubPath().'views/templates/admin/configure.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/views/templates/admin';
+        return $this->config->getModulePath().'/views/templates/admin';
     }
 
     public function getName(): string
@@ -92,7 +93,7 @@ class Configure implements ModuleSubInterface
      */
     private function getConfigurationStub(array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getConfigurationStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName(Str::lower($controller['name']));
@@ -100,7 +101,7 @@ class Configure implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
-        
+
         return $stub;
     }
 
@@ -109,10 +110,10 @@ class Configure implements ModuleSubInterface
      */
     private function getCoverUploadImageStub(array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getCoverUploadImageStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::lower($controller['name']) . '_cover_upload_image');
+        $stub->setName(Str::lower($controller['name']).'_cover_upload_image');
         $stub->setExt('html.twig');
         $stub->setReplaces(array_merge($this->getReplaces(), [
             'controllerName' => Str::lower($controller['name']),
@@ -120,7 +121,7 @@ class Configure implements ModuleSubInterface
         ]));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
-        
+
         return $stub;
     }
 
@@ -129,7 +130,7 @@ class Configure implements ModuleSubInterface
      */
     private function getConfigurationStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/configuration.html.twig.stub';
+        return $this->config->getStubPath().'views/templates/admin/configuration.html.twig.stub';
     }
 
     /**
@@ -137,7 +138,7 @@ class Configure implements ModuleSubInterface
      */
     private function getCoverUploadImageStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/cover_upload_image.html.stub';
+        return $this->config->getStubPath().'views/templates/admin/cover_upload_image.html.stub';
     }
 
     /**
@@ -175,9 +176,9 @@ class Configure implements ModuleSubInterface
         foreach ($controllers as $controller) {
             // Si le contrôleur n'est pas lié à une entité
             if (
-                !isset($controller['linkedToEntity']) ||
-                !$controller['linkedToEntity'] ||
-                !isset($controller['entityId']) ||
+                ! isset($controller['linkedToEntity']) ||
+                ! $controller['linkedToEntity'] ||
+                ! isset($controller['entityId']) ||
                 empty($controller['entityId'])
             ) {
                 return true;
@@ -188,11 +189,11 @@ class Configure implements ModuleSubInterface
                 isset($controller['linkedToEntity']) &&
                 $controller['linkedToEntity'] &&
                 isset($controller['entityId']) &&
-                !empty($controller['entityId'])
+                ! empty($controller['entityId'])
             ) {
 
                 $entity = $this->config->getEntityById($controller['entityId']);
-                if (empty($entity) || !isset($entity['name'])) {
+                if (empty($entity) || ! isset($entity['name'])) {
                     return true;
                 }
             }
@@ -206,7 +207,7 @@ class Configure implements ModuleSubInterface
      */
     private function hasImageFields(array $controller): bool
     {
-        if (!isset($controller['configFields']) || !is_array($controller['configFields'])) {
+        if (! isset($controller['configFields']) || ! is_array($controller['configFields'])) {
             return false;
         }
 

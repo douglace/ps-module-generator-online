@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Views\Templates\Admin;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Grid implements ModuleSubInterface
 {
@@ -33,14 +33,15 @@ class Grid implements ModuleSubInterface
      */
     public function getEntityGridStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityGridStubPath());
         $stub->setTo($this->getTemplatesPath());
-        $stub->setName(Str::lower($entity['name']) . '.grid.html');
+        $stub->setName(Str::lower($entity['name']).'.grid.html');
         $stub->setExt('twig');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions($this->getGridConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -49,7 +50,7 @@ class Grid implements ModuleSubInterface
      */
     protected function getEntityGridStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/entity.grid.html.stub';
+        return $this->config->getStubPath().'views/templates/admin/entity.grid.html.stub';
     }
 
     /**
@@ -57,7 +58,7 @@ class Grid implements ModuleSubInterface
      */
     protected function getTemplatesPath(): string
     {
-        return $this->config->getModulePath() . '/views/templates/admin';
+        return $this->config->getModulePath().'/views/templates/admin';
     }
 
     /**
@@ -120,7 +121,7 @@ class Grid implements ModuleSubInterface
      */
     protected function hasMultilangField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -138,7 +139,7 @@ class Grid implements ModuleSubInterface
      */
     protected function hasPositionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -156,7 +157,7 @@ class Grid implements ModuleSubInterface
      */
     protected function hasActiveField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 

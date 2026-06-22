@@ -1,7 +1,7 @@
 <?php
 
-use OpenInTech\PrestashopModuleGenerator\ModuleConfig;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\InvalidConfigException;
+use OpenInTech\PrestashopModuleGenerator\ModuleConfig;
 
 it('creates ModuleConfig from array', function () {
     $config = ModuleConfig::fromArray([
@@ -21,7 +21,7 @@ it('creates ModuleConfig from array', function () {
 });
 
 it('creates ModuleConfig from JSON file', function () {
-    $path = dirname(__DIR__, 2) . '/examples/minimal-module.json';
+    $path = dirname(__DIR__, 2).'/examples/minimal-module.json';
     $config = ModuleConfig::fromJsonFile($path);
 
     expect($config->getModuleName())->toBe('mymodule');

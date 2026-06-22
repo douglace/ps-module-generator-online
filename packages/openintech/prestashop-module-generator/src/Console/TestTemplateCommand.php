@@ -3,9 +3,9 @@
 namespace OpenInTech\PrestashopModuleGenerator\Console;
 
 use Illuminate\Console\Command;
-use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\GenerationException;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\InvalidConfigException;
+use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
 
 class TestTemplateCommand extends Command
 {
@@ -18,7 +18,9 @@ class TestTemplateCommand extends Command
     protected $description = 'Test PrestaShop module generation from template configs';
 
     private int $passed = 0;
+
     private int $failed = 0;
+
     private array $errors = [];
 
     public function handle(ModuleGenerator $generator): int
@@ -32,26 +34,29 @@ class TestTemplateCommand extends Command
         }
 
         $this->error('Please specify --config=path or --all');
+
         return self::FAILURE;
     }
 
     private function testAllConfigs(ModuleGenerator $generator): int
     {
         $configDir = storage_path('test-configs');
-        if (!is_dir($configDir)) {
+        if (! is_dir($configDir)) {
             $this->error("Config directory not found: {$configDir}");
+
             return self::FAILURE;
         }
 
-        $files = glob($configDir . '/*.json');
+        $files = glob($configDir.'/*.json');
         if (empty($files)) {
             $this->error('No JSON config files found');
+
             return self::FAILURE;
         }
 
         $version = $this->option('ps-version');
         if ($version) {
-            $files = array_filter($files, fn($f) => str_contains(basename($f), "_v{$version}.json"));
+            $files = array_filter($files, fn ($f) => str_contains(basename($f), "_v{$version}.json"));
         }
 
         $this->info(sprintf('Testing %d config files...', count($files)));
@@ -71,8 +76,9 @@ class TestTemplateCommand extends Command
     {
         $name = basename($configPath, '.json');
 
-        if (!file_exists($configPath)) {
+        if (! file_exists($configPath)) {
             $this->failTest($name, "Config file not found: {$configPath}");
+
             return self::FAILURE;
         }
 
@@ -81,22 +87,26 @@ class TestTemplateCommand extends Command
             $result = $generator->generateFromJsonFile($configPath);
         } catch (InvalidConfigException $e) {
             $this->failTest($name, "Invalid config: {$e->getMessage()}");
+
             return self::FAILURE;
         } catch (GenerationException $e) {
             $this->failTest($name, "Generation failed: {$e->getMessage()}");
+
             return self::FAILURE;
         }
 
         // Step 2: Verify ZIP exists
-        if (!file_exists($result->zipPath)) {
+        if (! file_exists($result->zipPath)) {
             $this->failTest($name, "ZIP not created at: {$result->zipPath}");
+
             return self::FAILURE;
         }
 
         // Step 3: Verify ZIP contents
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($result->zipPath) !== true) {
             $this->failTest($name, "Cannot open ZIP: {$result->zipPath}");
+
             return self::FAILURE;
         }
 
@@ -111,24 +121,27 @@ class TestTemplateCommand extends Command
         $moduleName = $config['moduleName'] ?? 'unknown';
         $essentialChecks = $this->verifyEssentialFiles($moduleName, $zipFiles, $config);
 
-        if (!empty($essentialChecks)) {
+        if (! empty($essentialChecks)) {
             $zip->close();
             $this->failTest($name, implode('; ', $essentialChecks));
+
             return self::FAILURE;
         }
 
         // Step 5: PHP syntax check (optional)
         if ($this->option('syntax')) {
             $syntaxErrors = $this->checkPhpSyntax($zip);
-            if (!empty($syntaxErrors)) {
+            if (! empty($syntaxErrors)) {
                 $zip->close();
-                $this->failTest($name, "Syntax errors: " . implode('; ', array_slice($syntaxErrors, 0, 3)));
+                $this->failTest($name, 'Syntax errors: '.implode('; ', array_slice($syntaxErrors, 0, 3)));
+
                 return self::FAILURE;
             }
         }
 
         $zip->close();
         $this->passTest($name, "{$fileCount} files");
+
         return self::SUCCESS;
     }
 
@@ -136,35 +149,35 @@ class TestTemplateCommand extends Command
     {
         $errors = [];
 
-        if (!in_array("{$moduleName}/{$moduleName}.php", $zipFiles)) {
+        if (! in_array("{$moduleName}/{$moduleName}.php", $zipFiles)) {
             $errors[] = "Missing main module file: {$moduleName}.php";
         }
 
-        if (!in_array("{$moduleName}/composer.json", $zipFiles)) {
-            $errors[] = "Missing composer.json";
+        if (! in_array("{$moduleName}/composer.json", $zipFiles)) {
+            $errors[] = 'Missing composer.json';
         }
 
-        $hasEntities = !empty($config['entities']);
-        $hasHooks = !empty($config['hooks']);
-        $hasControllers = !empty($config['adminControllers']);
+        $hasEntities = ! empty($config['entities']);
+        $hasHooks = ! empty($config['hooks']);
+        $hasControllers = ! empty($config['adminControllers']);
 
         if ($hasHooks || $hasEntities || $hasControllers) {
-            if (!in_array("{$moduleName}/src/Install/Installer.php", $zipFiles)) {
-                $errors[] = "Missing Installer.php";
+            if (! in_array("{$moduleName}/src/Install/Installer.php", $zipFiles)) {
+                $errors[] = 'Missing Installer.php';
             }
         }
 
         foreach ($config['entities'] ?? [] as $entity) {
-            $entityName = ucfirst($moduleName) . ucfirst($entity['name']);
+            $entityName = ucfirst($moduleName).ucfirst($entity['name']);
             $entityFile = "{$moduleName}/src/Entity/{$entityName}.php";
-            if (!in_array($entityFile, $zipFiles)) {
+            if (! in_array($entityFile, $zipFiles)) {
                 $errors[] = "Missing entity: {$entityFile}";
             }
         }
 
-        if ($hasEntities || !empty($config['tables']) || !empty($config['features'])) {
-            if (!in_array("{$moduleName}/src/Install/Database.php", $zipFiles)) {
-                $errors[] = "Missing Database.php (module has entities/tables/features)";
+        if ($hasEntities || ! empty($config['tables']) || ! empty($config['features'])) {
+            if (! in_array("{$moduleName}/src/Install/Database.php", $zipFiles)) {
+                $errors[] = 'Missing Database.php (module has entities/tables/features)';
             }
         }
 
@@ -174,17 +187,17 @@ class TestTemplateCommand extends Command
     private function checkPhpSyntax(\ZipArchive $zip): array
     {
         $errors = [];
-        $tempDir = sys_get_temp_dir() . '/ps_syntax_check_' . uniqid();
+        $tempDir = sys_get_temp_dir().'/ps_syntax_check_'.uniqid();
         @mkdir($tempDir, 0755, true);
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $filename = $zip->getNameIndex($i);
-            if (!str_ends_with($filename, '.php')) {
+            if (! str_ends_with($filename, '.php')) {
                 continue;
             }
 
             $content = $zip->getFromIndex($i);
-            $tempFile = $tempDir . '/' . basename($filename) . '_' . $i . '.php';
+            $tempFile = $tempDir.'/'.basename($filename).'_'.$i.'.php';
             file_put_contents($tempFile, $content);
 
             $output = [];
@@ -193,8 +206,8 @@ class TestTemplateCommand extends Command
             $escapedPath = escapeshellarg($tempFile);
             $result = shell_exec("php -l {$escapedPath} 2>&1");
 
-            if ($result && !str_contains($result, 'No syntax errors')) {
-                $errors[] = basename($filename) . ': ' . trim($result);
+            if ($result && ! str_contains($result, 'No syntax errors')) {
+                $errors[] = basename($filename).': '.trim($result);
             }
 
             @unlink($tempFile);
@@ -202,6 +215,7 @@ class TestTemplateCommand extends Command
 
         // Cleanup temp dir
         @rmdir($tempDir);
+
         return $errors;
     }
 

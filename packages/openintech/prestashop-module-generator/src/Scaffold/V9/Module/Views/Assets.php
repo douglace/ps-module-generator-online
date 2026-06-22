@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Views;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Assets implements ModuleSubInterface
 {
@@ -36,14 +36,15 @@ class Assets implements ModuleSubInterface
      */
     public function getAppCssStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getAppCssStubPath());
-        $stub->setTo($this->getAssetsPath() . '/css');
+        $stub->setTo($this->getAssetsPath().'/css');
         $stub->setName('app');
         $stub->setExt('css');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -52,14 +53,15 @@ class Assets implements ModuleSubInterface
      */
     public function getAppJsStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getAppJsStubPath());
-        $stub->setTo($this->getAssetsPath() . '/js');
+        $stub->setTo($this->getAssetsPath().'/js');
         $stub->setName('app');
         $stub->setExt('js');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -68,14 +70,15 @@ class Assets implements ModuleSubInterface
      */
     public function getEntityBundleStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityBundleStubPath());
-        $stub->setTo($this->getAssetsPath() . '/js');
-        $stub->setName(Str::lower($entity['name']) . '.bundle');
+        $stub->setTo($this->getAssetsPath().'/js');
+        $stub->setName(Str::lower($entity['name']).'.bundle');
         $stub->setExt('js');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -84,14 +87,15 @@ class Assets implements ModuleSubInterface
      */
     public function getFormBundleStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getFormBundleStubPath());
-        $stub->setTo($this->getAssetsPath() . '/js');
-        $stub->setName(Str::lower($entity['name']) . '.form.bundle');
+        $stub->setTo($this->getAssetsPath().'/js');
+        $stub->setName(Str::lower($entity['name']).'.form.bundle');
         $stub->setExt('js');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -100,7 +104,7 @@ class Assets implements ModuleSubInterface
      */
     protected function getAppCssStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/assets/css/app.stub';
+        return $this->config->getStubPath().'views/assets/css/app.stub';
     }
 
     /**
@@ -108,7 +112,7 @@ class Assets implements ModuleSubInterface
      */
     protected function getAppJsStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/assets/js/app.stub';
+        return $this->config->getStubPath().'views/assets/js/app.stub';
     }
 
     /**
@@ -116,7 +120,7 @@ class Assets implements ModuleSubInterface
      */
     protected function getEntityBundleStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/assets/js/entity.bundle.stub';
+        return $this->config->getStubPath().'views/assets/js/entity.bundle.stub';
     }
 
     /**
@@ -124,7 +128,7 @@ class Assets implements ModuleSubInterface
      */
     protected function getFormBundleStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/assets/js/form.bundle.stub';
+        return $this->config->getStubPath().'views/assets/js/form.bundle.stub';
     }
 
     /**
@@ -132,7 +136,7 @@ class Assets implements ModuleSubInterface
      */
     protected function getAssetsPath(): string
     {
-        return $this->config->getModulePath() . '/views/assets';
+        return $this->config->getModulePath().'/views/assets';
     }
 
     /**

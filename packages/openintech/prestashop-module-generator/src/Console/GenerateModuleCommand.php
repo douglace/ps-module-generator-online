@@ -3,10 +3,9 @@
 namespace OpenInTech\PrestashopModuleGenerator\Console;
 
 use Illuminate\Console\Command;
-use OpenInTech\PrestashopModuleGenerator\ModuleConfig;
-use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\GenerationException;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\InvalidConfigException;
+use OpenInTech\PrestashopModuleGenerator\ModuleGenerator;
 
 class GenerateModuleCommand extends Command
 {
@@ -30,8 +29,9 @@ class GenerateModuleCommand extends Command
 
     private function generateFromFile(ModuleGenerator $generator, string $configPath): int
     {
-        if (!file_exists($configPath)) {
+        if (! file_exists($configPath)) {
             $this->error("Configuration file not found: {$configPath}");
+
             return self::FAILURE;
         }
 
@@ -39,14 +39,17 @@ class GenerateModuleCommand extends Command
 
         try {
             $result = $generator->generateFromJsonFile($configPath);
-            $this->info("Module generated successfully!");
+            $this->info('Module generated successfully!');
             $this->info("ZIP: {$result->zipPath}");
+
             return self::SUCCESS;
         } catch (InvalidConfigException $e) {
             $this->error("Invalid configuration: {$e->getMessage()}");
+
             return self::FAILURE;
         } catch (GenerationException $e) {
             $this->error("Generation failed: {$e->getMessage()}");
+
             return self::FAILURE;
         }
     }
@@ -83,14 +86,17 @@ class GenerateModuleCommand extends Command
 
         try {
             $result = $generator->generateFromArray($data);
-            $this->info("Module generated successfully!");
+            $this->info('Module generated successfully!');
             $this->info("ZIP: {$result->zipPath}");
+
             return self::SUCCESS;
         } catch (InvalidConfigException $e) {
             $this->error("Invalid configuration: {$e->getMessage()}");
+
             return self::FAILURE;
         } catch (GenerationException $e) {
             $this->error("Generation failed: {$e->getMessage()}");
+
             return self::FAILURE;
         }
     }
@@ -102,7 +108,7 @@ class GenerateModuleCommand extends Command
 
         do {
             $name = $this->ask("Entity #{$index} name");
-            if (!$name) {
+            if (! $name) {
                 break;
             }
 
@@ -130,7 +136,7 @@ class GenerateModuleCommand extends Command
 
         do {
             $name = $this->ask("  Field #{$index} name");
-            if (!$name) {
+            if (! $name) {
                 break;
             }
 
@@ -166,7 +172,7 @@ class GenerateModuleCommand extends Command
 
         do {
             $name = $this->ask("Controller #{$index} name");
-            if (!$name) {
+            if (! $name) {
                 break;
             }
 
@@ -179,7 +185,7 @@ class GenerateModuleCommand extends Command
                 'configFields' => [],
             ];
 
-            if (!empty($entities) && $this->confirm('Link to entity?', true)) {
+            if (! empty($entities) && $this->confirm('Link to entity?', true)) {
                 $entityNames = array_column($entities, 'name');
                 $chosen = $this->choice('Which entity?', $entityNames);
                 $chosenIndex = array_search($chosen, $entityNames);
@@ -203,7 +209,7 @@ class GenerateModuleCommand extends Command
 
         do {
             $name = $this->ask("Hook #{$index} name");
-            if (!$name) {
+            if (! $name) {
                 break;
             }
 

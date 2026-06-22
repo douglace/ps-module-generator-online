@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Command;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class AbstractCommand implements ModuleSubInterface
 {
@@ -36,61 +36,64 @@ class AbstractCommand implements ModuleSubInterface
 
     public function getAbstractCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getAbstractCommandStubPath());
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('Abstract' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('Abstract'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getAbstractCommandReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getCommandInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getCommandInterfaceStubPath());
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName(Str::ucfirst($entity['name']) . 'CommandInterface');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName(Str::ucfirst($entity['name']).'CommandInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandInterfaceReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getAbstractBulkCommandStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getAbstractBulkCommandStubPath());
-        $stub->setTo($this->getModulePath() . '/Command');
-        $stub->setName('AbstractBulk' . Str::ucfirst($entity['name']) . 'Command');
+        $stub->setTo($this->getModulePath().'/Command');
+        $stub->setName('AbstractBulk'.Str::ucfirst($entity['name']).'Command');
         $stub->setExt('php');
         $stub->setReplaces($this->getAbstractBulkCommandReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getAbstractCommandStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Command/AbstractCommand.stub';
+        return $this->config->getStubPath().'src/Command/AbstractCommand.stub';
     }
 
     private function getCommandInterfaceStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Command/CommandInterface.stub';
+        return $this->config->getStubPath().'src/Command/CommandInterface.stub';
     }
 
     private function getAbstractBulkCommandStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Command/AbstractBulkCommand.stub';
+        return $this->config->getStubPath().'src/Command/AbstractBulkCommand.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     private function getAbstractCommandReplaces(array $entity): array
@@ -99,7 +102,7 @@ class AbstractCommand implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $entityName = Str::camel($entity['name']);
-        
+
         $properties = $this->generateProperties($entity);
         $getters = $this->generateGetters($entity);
         $setters = $this->generateSetters($entity);
@@ -110,7 +113,7 @@ class AbstractCommand implements ModuleSubInterface
             'EntityName' => $EntityName,
             'properties' => $properties,
             'getters' => $getters,
-            'setters' => $setters
+            'setters' => $setters,
         ];
     }
 
@@ -125,7 +128,7 @@ class AbstractCommand implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'methods' => $methods
+            'methods' => $methods,
         ];
     }
 
@@ -140,7 +143,7 @@ class AbstractCommand implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -181,7 +184,7 @@ class AbstractCommand implements ModuleSubInterface
         // ManyToOne relations
         foreach ($entity['relations'] ?? [] as $relation) {
             if ($relation['type'] === 'many_to_one') {
-                $fieldName = 'id_' . $relation['fieldName'];
+                $fieldName = 'id_'.$relation['fieldName'];
                 $properties .= "    /**\n";
                 $properties .= "     * @var int|null\n";
                 $properties .= "     */\n";
@@ -202,7 +205,7 @@ class AbstractCommand implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $methodName = 'get' . Str::ucfirst(Str::camel($name));
+            $methodName = 'get'.Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $getters .= "    /**\n";
@@ -245,8 +248,8 @@ class AbstractCommand implements ModuleSubInterface
         // ManyToOne relations
         foreach ($entity['relations'] ?? [] as $relation) {
             if ($relation['type'] === 'many_to_one') {
-                $fieldName = 'id_' . $relation['fieldName'];
-                $methodName = 'get' . Str::ucfirst(Str::camel($fieldName));
+                $fieldName = 'id_'.$relation['fieldName'];
+                $methodName = 'get'.Str::ucfirst(Str::camel($fieldName));
                 $getters .= "    /**\n";
                 $getters .= "     * @return int|null\n";
                 $getters .= "     */\n";
@@ -269,7 +272,7 @@ class AbstractCommand implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $methodName = 'set' . Str::ucfirst(Str::camel($name));
+            $methodName = 'set'.Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             $setters .= "    /**\n";
@@ -315,8 +318,8 @@ class AbstractCommand implements ModuleSubInterface
         // ManyToOne relations
         foreach ($entity['relations'] ?? [] as $relation) {
             if ($relation['type'] === 'many_to_one') {
-                $fieldName = 'id_' . $relation['fieldName'];
-                $methodName = 'set' . Str::ucfirst(Str::camel($fieldName));
+                $fieldName = 'id_'.$relation['fieldName'];
+                $methodName = 'set'.Str::ucfirst(Str::camel($fieldName));
                 $setters .= "    /**\n";
                 $setters .= "     * @param int|null \${$fieldName}\n";
                 $setters .= "     */\n";
@@ -340,8 +343,8 @@ class AbstractCommand implements ModuleSubInterface
         foreach ($entity['fields'] as $field) {
             $name = $field['name'];
             $type = $this->mapPhpType($field['type']);
-            $getMethodName = 'get' . Str::ucfirst(Str::camel($name));
-            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
+            $getMethodName = 'get'.Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set'.Str::ucfirst(Str::camel($name));
             $isMultilang = isset($field['isMultilang']) && $field['isMultilang'];
 
             // Getter
@@ -413,9 +416,9 @@ class AbstractCommand implements ModuleSubInterface
         // ManyToOne relations
         foreach ($entity['relations'] ?? [] as $relation) {
             if ($relation['type'] === 'many_to_one') {
-                $fieldName = 'id_' . $relation['fieldName'];
-                $getMethod = 'get' . Str::ucfirst(Str::camel($fieldName));
-                $setMethod = 'set' . Str::ucfirst(Str::camel($fieldName));
+                $fieldName = 'id_'.$relation['fieldName'];
+                $getMethod = 'get'.Str::ucfirst(Str::camel($fieldName));
+                $setMethod = 'set'.Str::ucfirst(Str::camel($fieldName));
 
                 $methods .= "    public function {$getMethod}();\n\n";
                 $methods .= "    public function {$setMethod}(\${$fieldName}): {$EntityName}CommandInterface;\n\n";
@@ -447,6 +450,6 @@ class AbstractCommand implements ModuleSubInterface
 
     public function canGenerate(): bool
     {
-        return !empty($this->config->getEntities());
+        return ! empty($this->config->getEntities());
     }
 }

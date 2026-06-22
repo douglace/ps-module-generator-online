@@ -17,8 +17,8 @@ class Builder
     {
         $modulePath = $this->config->getModulePath();
 
-        if (!is_dir($modulePath)) {
-            if (!mkdir($modulePath, 0775, true) && !is_dir($modulePath)) {
+        if (! is_dir($modulePath)) {
+            if (! mkdir($modulePath, 0775, true) && ! is_dir($modulePath)) {
                 throw new GenerationException("Cannot create module directory: {$modulePath}");
             }
         }
@@ -41,8 +41,8 @@ class Builder
     {
         $directory = $stub->getTo();
 
-        if (!is_dir($directory)) {
-            if (!mkdir($directory, 0775, true) && !is_dir($directory)) {
+        if (! is_dir($directory)) {
+            if (! mkdir($directory, 0775, true) && ! is_dir($directory)) {
                 throw new GenerationException("Cannot create directory: {$directory}");
             }
         }

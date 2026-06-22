@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\CommandHandler;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CommandHandler implements ModuleSubInterface
 {
@@ -68,6 +68,7 @@ class CommandHandler implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
@@ -75,29 +76,31 @@ class CommandHandler implements ModuleSubInterface
 
     public function getAddCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('AddCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Add' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('Add'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getAddCommandHandlerReplaces($entity));
         $stub->setConditions([
-            'useLang' => isset($entity['isMultilang']) && $entity['isMultilang']
+            'useLang' => isset($entity['isMultilang']) && $entity['isMultilang'],
         ]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getAddCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('AddCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Add' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('Add'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'Add'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -105,29 +108,31 @@ class CommandHandler implements ModuleSubInterface
 
     public function getEditCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('EditCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Edit' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('Edit'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getEditCommandHandlerReplaces($entity));
         $stub->setConditions([
-            'useLang' => isset($entity['isMultilang']) && $entity['isMultilang']
+            'useLang' => isset($entity['isMultilang']) && $entity['isMultilang'],
         ]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getEditCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('EditCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Edit' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('Edit'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'Edit'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -135,27 +140,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getDeleteCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('DeleteCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Delete' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('Delete'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getDeleteCommandHandlerReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getDeleteCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('DeleteCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Delete' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('Delete'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'Delete'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -163,27 +170,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getToggleCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ToggleCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Toggle' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('Toggle'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getToggleCommandHandlerReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getToggleCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ToggleCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Toggle' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('Toggle'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'Toggle'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -191,27 +200,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getBulkEnableCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkEnableCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkEnable' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('BulkEnable'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getBulkCommandHandlerReplaces($entity, 'Enable'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkEnableCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkEnableCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkEnable' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('BulkEnable'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'BulkEnable'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -219,27 +230,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getBulkDisableCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDisableCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkDisable' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('BulkDisable'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getBulkCommandHandlerReplaces($entity, 'Disable'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkDisableCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDisableCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkDisable' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('BulkDisable'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'BulkDisable'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -247,27 +260,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getBulkDeleteCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDeleteCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkDelete' . Str::ucfirst($entity['name']) . 'CommandHandler');
+        $stub->setName('BulkDelete'.Str::ucfirst($entity['name']).'CommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getBulkCommandHandlerReplaces($entity, 'Delete'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getBulkDeleteCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('BulkDeleteCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('BulkDelete' . Str::ucfirst($entity['name']) . 'CommandHandlerInterface');
+        $stub->setName('BulkDelete'.Str::ucfirst($entity['name']).'CommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'BulkDelete'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -275,27 +290,29 @@ class CommandHandler implements ModuleSubInterface
 
     public function getUpdatePositionCommandHandlerStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('UpdatePositionCommandHandler.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommandHandler');
+        $stub->setName('Update'.Str::ucfirst($entity['name']).'PositionCommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getUpdatePositionCommandHandlerReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getUpdatePositionCommandHandlerInterfaceStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('UpdatePositionCommandHandlerInterface.stub'));
         $stub->setTo($this->getModulePath());
-        $stub->setName('Update' . Str::ucfirst($entity['name']) . 'PositionCommandHandlerInterface');
+        $stub->setName('Update'.Str::ucfirst($entity['name']).'PositionCommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getCommandHandlerInterfaceReplaces($entity, 'UpdatePosition'));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -303,12 +320,12 @@ class CommandHandler implements ModuleSubInterface
 
     private function getStubPath(string $filename): string
     {
-        return $this->config->getStubPath() . 'src/CommandHandler/' . $filename;
+        return $this->config->getStubPath().'src/CommandHandler/'.$filename;
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/CommandHandler';
+        return $this->config->getModulePath().'/src/CommandHandler';
     }
 
     private function getAddCommandHandlerReplaces(array $entity): array
@@ -327,7 +344,7 @@ class CommandHandler implements ModuleSubInterface
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'build' => $build,
-            'buildLang' => $buildLang
+            'buildLang' => $buildLang,
         ];
     }
 
@@ -347,7 +364,7 @@ class CommandHandler implements ModuleSubInterface
             'EntityName' => $EntityName,
             'entityName' => $entityName,
             'build' => $build,
-            'buildLang' => $buildLang
+            'buildLang' => $buildLang,
         ];
     }
 
@@ -362,7 +379,7 @@ class CommandHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -377,7 +394,7 @@ class CommandHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -392,7 +409,7 @@ class CommandHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -405,7 +422,7 @@ class CommandHandler implements ModuleSubInterface
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
-            'EntityName' => $EntityName
+            'EntityName' => $EntityName,
         ];
     }
 
@@ -420,7 +437,7 @@ class CommandHandler implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
@@ -436,19 +453,19 @@ class CommandHandler implements ModuleSubInterface
             }
 
             $name = $field['name'];
-            $methodName = 'get' . Str::ucfirst(Str::camel($name));
-            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
+            $methodName = 'get'.Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set'.Str::ucfirst(Str::camel($name));
 
-            $code .= "\$" . $entityName . "->$setMethodName(\$command->$methodName());\n            ";
+            $code .= '$'.$entityName."->$setMethodName(\$command->$methodName());\n            ";
         }
 
         if ($isMultistore) {
-            $code .= "\$" . $entityName . "->setIdShop(\$command->getIdShop());\n";
+            $code .= '$'.$entityName."->setIdShop(\$command->getIdShop());\n";
         }
 
         if ($hasSortPosition && $create) {
             $code .= "        \$position = \$this->repository->getNextPosition();\n";
-            $code .= "        \$" . $entityName . "->setPosition(\$position);\n";
+            $code .= '        $'.$entityName."->setPosition(\$position);\n";
         }
 
         return rtrim($code);
@@ -460,13 +477,13 @@ class CommandHandler implements ModuleSubInterface
         $entityName = Str::camel($entity['name']);
 
         foreach ($entity['fields'] as $field) {
-            if (!(isset($field['isMultilang']) && $field['isMultilang'])) {
+            if (! (isset($field['isMultilang']) && $field['isMultilang'])) {
                 continue; // Skip non-multilingual fields
             }
 
             $name = $field['name'];
-            $methodName = 'get' . Str::ucfirst(Str::camel($name));
-            $setMethodName = 'set' . Str::ucfirst(Str::camel($name));
+            $methodName = 'get'.Str::ucfirst(Str::camel($name));
+            $setMethodName = 'set'.Str::ucfirst(Str::camel($name));
 
             $code .= "if (isset(\$command->$methodName()[\$language->getId()])) {
                     \${$entityName}Lang->$setMethodName(\$command->$methodName()[\$language->getId()]);

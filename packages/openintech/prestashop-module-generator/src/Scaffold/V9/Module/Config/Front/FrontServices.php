@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Config\Front;
 
+use Illuminate\Support\Str;
 use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
 use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
 use OpenInTech\PrestashopModuleGenerator\Stub;
-use Illuminate\Support\Str;
 
 class FrontServices implements ModuleSubInterface
 {
@@ -13,20 +13,21 @@ class FrontServices implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
-        $stub->setTo($this->getModulePath() . '/front');
+        $stub->setTo($this->getModulePath().'/front');
         $stub->setName($this->getName());
         $stub->setExt('yml');
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions([]);
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
     public function getCommonStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getCommonStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('common');
@@ -34,27 +35,28 @@ class FrontServices implements ModuleSubInterface
         $stub->setReplaces($this->getCommonReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     public function getCommonStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/common.stub';
+        return $this->config->getStubPath().'config/common.stub';
     }
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/front/services.stub';
+        return $this->config->getStubPath().'config/front/services.stub';
     }
 
     public function getEntityStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/front/entity.stub';
+        return $this->config->getStubPath().'config/front/entity.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/config';
+        return $this->config->getModulePath().'/config';
     }
 
     public function getName(): string
@@ -68,14 +70,15 @@ class FrontServices implements ModuleSubInterface
         array $conditions = [],
         bool $canGenerate = true
     ): Stub {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityStubPath());
-        $stub->setTo($this->getModulePath() . '/front');
+        $stub->setTo($this->getModulePath().'/front');
         $stub->setName($entityName);
         $stub->setExt('yml');
         $stub->setReplaces($replaces);
         $stub->setConditions($conditions);
         $stub->setCanGenerate($canGenerate);
+
         return $stub;
     }
 
@@ -89,13 +92,13 @@ class FrontServices implements ModuleSubInterface
         $controllers = $this->config->getFrontControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId'])) {
+            if (! isset($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
@@ -111,7 +114,7 @@ class FrontServices implements ModuleSubInterface
                     'ModuleName' => $ModuleName,
                     'entityName' => $entityName,
                     'EntityName' => $EntityName,
-                    'frontServices' => ""
+                    'frontServices' => '',
                 ],
                 [
                     'hasImage' => false,
@@ -129,13 +132,13 @@ class FrontServices implements ModuleSubInterface
     {
         return [
             'entities' => $this->buildEntities(),
-            'frontServices' => ""
+            'frontServices' => '',
         ];
     }
 
     public function getCommonReplaces(): array
     {
-        $repositories = "";
+        $repositories = '';
 
         $entities = $this->config->getEntities();
         $moduleName = Str::lower($this->config->getModuleName());
@@ -145,12 +148,12 @@ class FrontServices implements ModuleSubInterface
         foreach ($entities as $entity) {
             $entityName = Str::lower($entity['name']);
             $EntityName = Str::ucfirst($entity['name']);
-            $EntityNameRepository = $EntityName . 'Repository';
+            $EntityNameRepository = $EntityName.'Repository';
 
-            if (!empty($repositories)) {
+            if (! empty($repositories)) {
                 $repositories .= "\n  ";
             }
-            $EntityNameTable = $ModuleName . $EntityName;
+            $EntityNameTable = $ModuleName.$EntityName;
             $repositories .= <<<EOT
 $moduleName.$entityName.repository:
     class: $AuthorName\\Module\\$ModuleName\\Repository\\$EntityNameRepository
@@ -162,7 +165,7 @@ EOT;
         }
 
         return [
-            'repositories' => $repositories
+            'repositories' => $repositories,
         ];
     }
 
@@ -180,8 +183,6 @@ EOT;
 
     /**
      * Vérifie s'il y a au moins un feature avec pageType = "product"
-     *
-     * @return bool
      */
     private function hasCustomProduct(): bool
     {
@@ -203,32 +204,32 @@ EOT;
 
     private function buildEntities(): string
     {
-        if (!$this->config->hasFrontControllers()) {
-            return "";
+        if (! $this->config->hasFrontControllers()) {
+            return '';
         }
 
-        $entities = "";
+        $entities = '';
         $controllers = $this->config->getFrontControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+            if (! isset($controller['entityId']) || empty($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
             $entityName = Str::lower($entity['name']);
 
             // Ajouter un saut de ligne si ce n'est pas le premier import
-            if (!empty($entities)) {
+            if (! empty($entities)) {
                 $entities .= "\n";
                 $entities .= "  - { resource: ./$entityName.yml }";
             } else {
-                $entities .= "- { resource: ./" . $entityName . ".yml}";
+                $entities .= '- { resource: ./'.$entityName.'.yml}';
             }
         }
 

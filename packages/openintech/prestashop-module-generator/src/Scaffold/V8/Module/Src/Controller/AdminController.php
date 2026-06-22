@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Controller;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class AdminController implements ModuleSubInterface
 {
@@ -29,7 +29,7 @@ class AdminController implements ModuleSubInterface
 
     public function getAdminControllerStub(array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getControllerName($controller));
@@ -43,12 +43,12 @@ class AdminController implements ModuleSubInterface
 
     protected function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Controller/AdminControllerName.stub';
+        return $this->config->getStubPath().'src/Controller/AdminControllerName.stub';
     }
 
     protected function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Controller';
+        return $this->config->getModulePath().'/src/Controller';
     }
 
     protected function getControllerName(array $controller): string
@@ -69,10 +69,10 @@ class AdminController implements ModuleSubInterface
         $exportFieldsContent = '';
 
         // Si le controller est lié à une entité, récupérer les infos de cette entité
-        if (!empty($controller['linkedToEntity']) && !empty($controller['entityId'])) {
+        if (! empty($controller['linkedToEntity']) && ! empty($controller['entityId'])) {
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (!empty($entity)) {
+            if (! empty($entity)) {
                 $entityName = Str::ucfirst($entity['name']);
                 $entityNameLower = Str::camel($entity['name']);
                 $entityNamePlural = Str::plural($entityNameLower);
@@ -116,14 +116,14 @@ class AdminController implements ModuleSubInterface
 
     protected function getHeaderTitle(array $controller): string
     {
-        if (!empty($controller['headerTitle'])) {
+        if (! empty($controller['headerTitle'])) {
             return $controller['headerTitle'];
         }
 
-        if (!empty($controller['linkedToEntity']) && !empty($controller['entityId'])) {
+        if (! empty($controller['linkedToEntity']) && ! empty($controller['entityId'])) {
             $entity = $this->config->getEntityById($controller['entityId']);
-            if (!empty($entity)) {
-                return 'Liste des ' . Str::plural(Str::camel($entity['name']));
+            if (! empty($entity)) {
+                return 'Liste des '.Str::plural(Str::camel($entity['name']));
             }
         }
 
@@ -132,18 +132,17 @@ class AdminController implements ModuleSubInterface
 
     protected function getConditions(array $controller): array
     {
-        $isEntity = !empty($controller['linkedToEntity']);
-        $isConfigController = !empty($controller['isConfigController']);
+        $isEntity = ! empty($controller['linkedToEntity']);
+        $isConfigController = ! empty($controller['isConfigController']);
 
-        $hasConfigueImage = $isConfigController && 
+        $hasConfigueImage = $isConfigController &&
             isset($controller['configFields']) &&
-            $this->hasImage($controller['configFields'])
-        ;
+            $this->hasImage($controller['configFields']);
 
         $conditions = [
             'isEntity' => $isEntity,
             'isEntityController' => $isEntity,
-            'isNotEntity' => !$isEntity && !$isConfigController,
+            'isNotEntity' => ! $isEntity && ! $isConfigController,
             'isConfigurationController' => $isConfigController,
             'hasImage' => false,
             'hasConfigueImage' => $hasConfigueImage,
@@ -153,26 +152,28 @@ class AdminController implements ModuleSubInterface
         ];
 
         // Si le controller est lié à une entité, vérifier les propriétés spéciales
-        if ($isEntity && !empty($controller['entityId'])) {
+        if ($isEntity && ! empty($controller['entityId'])) {
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (!empty($entity)) {
-                $conditions['hasImage'] = !empty($entity['hasMainImage']);
-                $conditions['hasPosition'] = !empty($entity['hasSortPosition']);
+            if (! empty($entity)) {
+                $conditions['hasImage'] = ! empty($entity['hasMainImage']);
+                $conditions['hasPosition'] = ! empty($entity['hasSortPosition']);
                 $conditions['hasActive'] = $this->hasFieldNamed($entity, 'active');
-                $conditions['hasLang'] = !empty($entity['isMultilang']);
+                $conditions['hasLang'] = ! empty($entity['isMultilang']);
             }
         }
 
         return $conditions;
     }
 
-    public function hasImage(array $fields) {
-        foreach($fields as $field) {
+    public function hasImage(array $fields)
+    {
+        foreach ($fields as $field) {
             if ($field['type'] === 'image') {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -242,7 +243,7 @@ class AdminController implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $hasActive = $this->hasFieldNamed($entity, 'active');
-        $hasPosition = !empty($entity['hasSortPosition']);
+        $hasPosition = ! empty($entity['hasSortPosition']);
 
         $imports = [];
 
@@ -289,7 +290,7 @@ class AdminController implements ModuleSubInterface
         $entityNamePlural = Str::plural($entityNameLower);
         $moduleNameLower = Str::camel($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
-        $hasImage = !empty($entity['hasMainImage']);
+        $hasImage = ! empty($entity['hasMainImage']);
 
         $methods = [];
 
@@ -336,7 +337,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            );\n";
         $method .= "        }\n\n";
         $method .= "        return \$this->redirectToRoute('{$moduleName}_{$entityNameLower}_index');\n";
-        $method .= "    }";
+        $method .= '    }';
 
         return $method;
     }
@@ -403,9 +404,9 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            );\n";
         $methods[] = "        }\n\n";
         $methods[] = "        return \$this->redirectToRoute('{$moduleName}_{$entityNameLower}_index');\n";
-        $methods[] = "    }";
+        $methods[] = '    }';
 
-        return implode("", $methods);
+        return implode('', $methods);
     }
 
     protected function generateToggleMethod(string $entityName, string $entityNameLower): string
@@ -440,7 +441,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            ];\n";
         $method .= "        }\n\n";
         $method .= "        return \$this->json(\$response);\n";
-        $method .= "    }";
+        $method .= '    }';
 
         return $method;
     }
@@ -461,7 +462,7 @@ class AdminController implements ModuleSubInterface
         $entityNameSnakeCase = Str::snake($entity['name']);
         $moduleNameLower = Str::camel($this->config->getModuleName());
         $moduleName = Str::lower($this->config->getModuleName());
-        $hasLang = !empty($entity['isMultilang']);
+        $hasLang = ! empty($entity['isMultilang']);
 
         $method = "public function exportAction({$EntityName}Filters \$filters): CsvResponse\n";
         $method .= "    {\n";
@@ -473,7 +474,7 @@ class AdminController implements ModuleSubInterface
         if ($hasLang) {
             $method .= "            'langId' => \$this->trans('Langue', 'Admin.Global'),\n";
         }
-        $method .= "            " . $this->generateExportFields($entity) . "\n";
+        $method .= '            '.$this->generateExportFields($entity)."\n";
         $method .= "        ];\n\n";
         $method .= "        \$data = [];\n\n";
         $method .= "        foreach (\${$entityName}Grid->getData()->getRecords()->all() as \$record) {\n";
@@ -482,14 +483,14 @@ class AdminController implements ModuleSubInterface
         if ($hasLang) {
             $method .= "                'langId' => \$record['id_lang'],\n";
         }
-        $method .= "                " . $this->generateExportFieldsContent($entity) . "\n";
+        $method .= '                '.$this->generateExportFieldsContent($entity)."\n";
         $method .= "            ];\n";
         $method .= "        }\n\n";
         $method .= "        return (new CsvResponse())\n";
         $method .= "            ->setData(\$data)\n";
         $method .= "            ->setHeadersData(\$headers)\n";
         $method .= "            ->setFileName('{$entityNameSnakeCase}_' . date('Y-m-d_His') . '.csv');\n";
-        $method .= "    }";
+        $method .= '    }';
 
         return $method;
     }
@@ -506,9 +507,9 @@ class AdminController implements ModuleSubInterface
         }
 
         $EntityName = Str::ucfirst($entity['name']);
-        $hasImage = !empty($entity['hasMainImage']);
+        $hasImage = ! empty($entity['hasMainImage']);
         $hasActive = $this->hasFieldNamed($entity, 'active');
-        $hasPosition = !empty($entity['hasSortPosition']);
+        $hasPosition = ! empty($entity['hasSortPosition']);
 
         $messages = [];
 
@@ -534,6 +535,7 @@ class AdminController implements ModuleSubInterface
                 return true;
             }
         }
+
         return isset($entity['hasSortPosition']) && $entity['hasSortPosition'];
     }
 
@@ -544,7 +546,7 @@ class AdminController implements ModuleSubInterface
         }
 
         $entity = $this->config->getEntityById($controller['entityId']);
-        if (empty($entity) || !$this->hasPositionProperty($entity)) {
+        if (empty($entity) || ! $this->hasPositionProperty($entity)) {
             return '';
         }
 
@@ -578,7 +580,7 @@ class AdminController implements ModuleSubInterface
         $method .= "            );\n";
         $method .= "        }\n\n";
         $method .= "        return \$this->redirectToRoute('{$moduleName}_{$entityNameLower}_index');\n";
-        $method .= "    }";
+        $method .= '    }';
 
         return $method;
     }
@@ -642,9 +644,9 @@ class AdminController implements ModuleSubInterface
         $methods[] = "            'Cannot delete image with id \"%s\"',\n";
         $methods[] = "            \${$entityNameLower}Id . '.jpg'\n";
         $methods[] = "        ));\n";
-        $methods[] = "    }";
+        $methods[] = '    }';
 
-        return implode("", $methods);
+        return implode('', $methods);
     }
 
     protected function generateBulkDeleteImageLogic(array $controller): string
@@ -660,8 +662,8 @@ class AdminController implements ModuleSubInterface
 
         $entityNamePlural = Str::plural(Str::camel($entity['name']));
 
-        return "foreach (\${$entityNamePlural}ToDelete as \$id) {\n" .
-            "                    \$this->deleteUploadedImage(\$id);\n" .
-            "                }";
+        return "foreach (\${$entityNamePlural}ToDelete as \$id) {\n".
+            "                    \$this->deleteUploadedImage(\$id);\n".
+            '                }';
     }
 }

@@ -3,7 +3,7 @@
 use OpenInTech\PrestashopModuleGenerator\Stub;
 
 it('creates a stub with fluent interface', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     $result = $stub
         ->setFrom('/path/to/template.stub')
         ->setTo('/path/to/output')
@@ -22,23 +22,23 @@ it('creates a stub with fluent interface', function () {
 });
 
 it('defaults canGenerate to true', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     expect($stub->canGenerate())->toBeTrue();
 });
 
 it('can disable generation', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     $stub->setCanGenerate(false);
     expect($stub->canGenerate())->toBeFalse();
 });
 
 it('defaults extension to php', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     expect($stub->getExt())->toBe('php');
 });
 
 it('adds individual replaces', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     $stub->addReplace('key1', 'value1');
     $stub->addReplace('key2', 'value2');
 
@@ -49,7 +49,7 @@ it('adds individual replaces', function () {
 });
 
 it('adds individual conditions', function () {
-    $stub = new Stub();
+    $stub = new Stub;
     $stub->addCondition('hasEntity', 'true');
     $stub->addCondition('hasHook', 'false');
 

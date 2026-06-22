@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Views\Templates\Front;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Front implements ModuleSubInterface
 {
@@ -21,19 +21,19 @@ class Front implements ModuleSubInterface
         }
 
         foreach ($frontControllers as $controller) {
-            if ($controller['linkedToEntity'] && !empty($controller['entityId'])) {
+            if ($controller['linkedToEntity'] && ! empty($controller['entityId'])) {
                 // Vérifier si le controller est lié à une entité
-                if (!isset($controller['linkedToEntity']) || !$controller['linkedToEntity']) {
+                if (! isset($controller['linkedToEntity']) || ! $controller['linkedToEntity']) {
                     continue;
                 }
 
-                if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+                if (! isset($controller['entityId']) || empty($controller['entityId'])) {
                     continue;
                 }
 
                 // Récupérer l'entité liée
                 $entity = $this->config->getEntityById($controller['entityId']);
-                if (empty($entity) || !isset($entity['name'])) {
+                if (empty($entity) || ! isset($entity['name'])) {
                     continue;
                 }
 
@@ -56,7 +56,7 @@ class Front implements ModuleSubInterface
      */
     public function getEntityDetailStub(array $entity, array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityDetailStubPath());
         $stub->setTo($this->getTemplatesPath());
         $stub->setName(Str::lower($entity['name']));
@@ -64,6 +64,7 @@ class Front implements ModuleSubInterface
         $stub->setReplaces($this->getEntityReplaces($entity, $controller));
         $stub->setConditions($this->getEntityConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -72,7 +73,7 @@ class Front implements ModuleSubInterface
      */
     public function getEntityListStub(array $entity, array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityListStubPath());
         $stub->setTo($this->getTemplatesPath());
         $stub->setName(Str::plural(Str::lower($entity['name'])));
@@ -80,6 +81,7 @@ class Front implements ModuleSubInterface
         $stub->setReplaces($this->getEntityReplaces($entity, $controller));
         $stub->setConditions($this->getEntityConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -88,7 +90,7 @@ class Front implements ModuleSubInterface
      */
     public function getBasicControllerStub(array $controller): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getBasicControllerStubPath());
         $stub->setTo($this->getTemplatesPath());
         $stub->setName(Str::lower($controller['name']));
@@ -96,6 +98,7 @@ class Front implements ModuleSubInterface
         $stub->setReplaces($this->getBasicControllerReplaces($controller));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -104,7 +107,7 @@ class Front implements ModuleSubInterface
      */
     protected function getBasicControllerStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/front/controller.stub';
+        return $this->config->getStubPath().'views/templates/front/controller.stub';
     }
 
     /**
@@ -126,7 +129,7 @@ class Front implements ModuleSubInterface
      */
     protected function getEntityDetailStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/front/entity.stub';
+        return $this->config->getStubPath().'views/templates/front/entity.stub';
     }
 
     /**
@@ -134,7 +137,7 @@ class Front implements ModuleSubInterface
      */
     protected function getEntityListStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/front/entities.stub';
+        return $this->config->getStubPath().'views/templates/front/entities.stub';
     }
 
     /**
@@ -142,7 +145,7 @@ class Front implements ModuleSubInterface
      */
     protected function getTemplatesPath(): string
     {
-        return $this->config->getModulePath() . '/views/templates/front';
+        return $this->config->getModulePath().'/views/templates/front';
     }
 
     /**
@@ -188,13 +191,13 @@ class Front implements ModuleSubInterface
     {
         return [
             'hasImage' => $this->hasImageField($entity),
-            'notHasImage' => !$this->hasImageField($entity),
+            'notHasImage' => ! $this->hasImageField($entity),
             'hasMultilang' => $this->hasMultilangField($entity),
             'hasPosition' => $this->hasPositionField($entity),
             'hasActive' => $this->hasActiveField($entity),
             'hasDescription' => $this->hasDescriptionField($entity),
             'hasTitle' => $this->hasTitleField($entity),
-            'notHasTitle' => !$this->hasTitleField($entity),
+            'notHasTitle' => ! $this->hasTitleField($entity),
             'hasDate' => $this->hasDateField($entity),
         ];
     }
@@ -204,14 +207,14 @@ class Front implements ModuleSubInterface
      */
     protected function generateEntityFields(array $entity): string
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return '';
         }
 
         $fields = [];
         foreach ($entity['fields'] as $field) {
             if (isset($field['name']) && $field['name'] !== 'id') {
-                $fields[] = "'" . $field['name'] . "'";
+                $fields[] = "'".$field['name']."'";
             }
         }
 
@@ -223,7 +226,7 @@ class Front implements ModuleSubInterface
      */
     protected function generateEntityFieldsDisplay(array $entity): string
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return '';
         }
 
@@ -271,7 +274,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasMultilangField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -289,7 +292,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasPositionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -307,7 +310,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasActiveField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -328,7 +331,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasDescriptionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -350,7 +353,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasTitleField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -372,7 +375,7 @@ class Front implements ModuleSubInterface
      */
     protected function hasDateField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 

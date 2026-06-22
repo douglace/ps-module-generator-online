@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Hook;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomProductHook implements ModuleSubInterface
 {
@@ -29,72 +29,77 @@ class CustomProductHook implements ModuleSubInterface
 
     public function getActionAfterUpdateProductFormHandlerStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ActionAfterUpdateProductFormHandler.stub'));
-        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setTo($this->getModulePath().'/src/Hook');
         $stub->setName('ActionAfterUpdateProductFormHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getAfterUpdateReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getActionGetProductPropertiesAfterStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ActionGetProductPropertiesAfter.stub'));
-        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setTo($this->getModulePath().'/src/Hook');
         $stub->setName('ActionGetProductPropertiesAfter');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getFilterProductContentStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('FilterProductContent.stub'));
-        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setTo($this->getModulePath().'/src/Hook');
         $stub->setName('FilterProductContent');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getActionProductFormBuilderModifierStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ActionProductFormBuilderModifier.stub'));
-        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setTo($this->getModulePath().'/src/Hook');
         $stub->setName('ActionProductFormBuilderModifier');
         $stub->setExt('php');
         $stub->setReplaces($this->getBasicReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getActionProductGridDefinitionModifierStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('ActionProductGridDefinitionModifier.stub'));
-        $stub->setTo($this->getModulePath() . '/src/Hook');
+        $stub->setTo($this->getModulePath().'/src/Hook');
         $stub->setName('ActionProductGridDefinitionModifier');
         $stub->setExt('php');
         $stub->setReplaces($this->getGridModifierReplaces());
         $stub->setConditions(['hasCustomProduct' => true]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . 'src/Hook/' . $stubName;
+        return $this->config->getStubPath().'src/Hook/'.$stubName;
     }
 
     public function getModulePath(): string
@@ -121,6 +126,7 @@ class CustomProductHook implements ModuleSubInterface
     {
         $replaces = $this->getBasicReplaces();
         $replaces['assignData'] = $this->generateAssignData();
+
         return $replaces;
     }
 
@@ -129,6 +135,7 @@ class CustomProductHook implements ModuleSubInterface
         $replaces = $this->getBasicReplaces();
         $replaces['columns'] = $this->generateGridColumns();
         $replaces['filters'] = $this->generateGridFilters();
+
         return $replaces;
     }
 
@@ -141,7 +148,7 @@ class CustomProductHook implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -196,7 +203,7 @@ class CustomProductHook implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -207,7 +214,7 @@ class CustomProductHook implements ModuleSubInterface
                     $fieldLabel = Str::title(str_replace('_', ' ', $field['name']));
 
                     $columnCode = "\$column{$fieldName} = (new DataColumn('{$fieldName}'))";
-                    $columnCode .= "\n            ->setName(\$this->getModule()->getTranslator()->trans('{$fieldLabel}', [], 'Modules." . Str::ucfirst($this->config->getModuleName()) . ".Admin'))";
+                    $columnCode .= "\n            ->setName(\$this->getModule()->getTranslator()->trans('{$fieldLabel}', [], 'Modules.".Str::ucfirst($this->config->getModuleName()).".Admin'))";
                     $columnCode .= "\n            ->setOptions([";
                     $columnCode .= "\n                'field' => '{$fieldName}',";
                     $columnCode .= "\n            ]);";
@@ -231,7 +238,7 @@ class CustomProductHook implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 

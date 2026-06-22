@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Form\Modifier;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class ProductFormModifier implements ModuleSubInterface
 {
@@ -25,7 +25,7 @@ class ProductFormModifier implements ModuleSubInterface
 
     public function getProductFormModifierStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName('ProductFormModifier');
@@ -33,20 +33,21 @@ class ProductFormModifier implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions([
             'hasCustomProduct' => true,
-            'hasShop' => $this->hasMultistoreProductFeatures()
+            'hasShop' => $this->hasMultistoreProductFeatures(),
         ]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Form/Modifier/ProductFormModifier.stub';
+        return $this->config->getStubPath().'src/Form/Modifier/ProductFormModifier.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Form/Modifier';
+        return $this->config->getModulePath().'/src/Form/Modifier';
     }
 
     private function getReplaces(): array
@@ -66,11 +67,11 @@ class ProductFormModifier implements ModuleSubInterface
      */
     private function generateBuildData(): string
     {
-        $buildData = "";
+        $buildData = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -79,7 +80,7 @@ class ProductFormModifier implements ModuleSubInterface
                 $FieldName = Str::ucfirst($fieldName);
                 $isLangField = isset($field['isLangField']) && $field['isLangField'] === true;
 
-                if (!empty($buildData)) {
+                if (! empty($buildData)) {
                     $buildData .= "\n        ";
                 }
 
@@ -87,11 +88,11 @@ class ProductFormModifier implements ModuleSubInterface
                     // Pour les champs multilingues, on récupère depuis les entités de langue
                     $buildData .= "// Champ multilingue : {$fieldName}";
                     $buildData .= "\n        ";
-                    $buildData .= "foreach (\$entity->getCustomProductLangs() as \$langEntity) {";
+                    $buildData .= 'foreach ($entity->getCustomProductLangs() as $langEntity) {';
                     $buildData .= "\n            ";
                     $buildData .= "\$newData['{$fieldName}'][\$langEntity->getLang()->getId()] = \$langEntity->get{$FieldName}();";
                     $buildData .= "\n        ";
-                    $buildData .= "}";
+                    $buildData .= '}';
                 } else {
                     // Pour les champs normaux, on récupère directement depuis l'entité principale
                     $buildData .= "\$newData['{$fieldName}'] = \$entity->get{$FieldName}();";

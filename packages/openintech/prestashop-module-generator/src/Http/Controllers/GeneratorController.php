@@ -19,12 +19,12 @@ class GeneratorController extends Controller
         $validated = $request->validated();
         $result = $generator->generateFromArray($validated);
 
-        if (!file_exists($result->zipPath)) {
+        if (! file_exists($result->zipPath)) {
             return response()->json(['error' => 'Generation failed'], 500);
         }
 
         $files = [];
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($result->zipPath) === true) {
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $filename = $zip->getNameIndex($i);
@@ -73,7 +73,7 @@ class GeneratorController extends Controller
 
         $zipSize = file_exists($result->zipPath) ? filesize($result->zipPath) : 0;
         $fileCount = 0;
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($result->zipPath) === true) {
             $fileCount = $zip->numFiles;
             $zip->close();
@@ -92,11 +92,11 @@ class GeneratorController extends Controller
 
         $headers = [
             'Content-Type' => 'application/zip',
-            'Content-Disposition' => 'attachment; filename="' . $result->moduleName . '.zip"',
+            'Content-Disposition' => 'attachment; filename="'.$result->moduleName.'.zip"',
         ];
 
         return response()
-            ->download($result->zipPath, $result->moduleName . '.zip', $headers)
+            ->download($result->zipPath, $result->moduleName.'.zip', $headers)
             ->deleteFileAfterSend(true);
     }
 }

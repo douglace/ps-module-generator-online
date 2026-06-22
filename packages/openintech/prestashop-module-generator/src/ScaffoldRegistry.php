@@ -2,8 +2,8 @@
 
 namespace OpenInTech\PrestashopModuleGenerator;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\MainScaffoldInterface;
 use OpenInTech\PrestashopModuleGenerator\Exceptions\InvalidConfigException;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\MainScaffoldInterface;
 
 class ScaffoldRegistry
 {
@@ -21,13 +21,13 @@ class ScaffoldRegistry
 
     public function getScaffold(string $version): string
     {
-        if (!isset($this->scaffolds[$version])) {
+        if (! isset($this->scaffolds[$version])) {
             throw new InvalidConfigException("No scaffold registered for version: {$version}");
         }
 
         $class = $this->scaffolds[$version];
 
-        if (!class_exists($class) || !is_subclass_of($class, MainScaffoldInterface::class)) {
+        if (! class_exists($class) || ! is_subclass_of($class, MainScaffoldInterface::class)) {
             throw new InvalidConfigException(
                 "Scaffold class '{$class}' does not exist or does not implement MainScaffoldInterface"
             );

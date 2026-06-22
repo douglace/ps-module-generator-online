@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Config;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Routes implements ModuleSubInterface
 {
@@ -13,7 +13,7 @@ class Routes implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -21,6 +21,7 @@ class Routes implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
@@ -30,14 +31,15 @@ class Routes implements ModuleSubInterface
         array $conditions = [],
         bool $canGenerate = true
     ): Stub {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityStubPath());
-        $stub->setTo($this->getModulePath() . '/routes');
+        $stub->setTo($this->getModulePath().'/routes');
         $stub->setName($entityName);
         $stub->setExt('yml');
         $stub->setReplaces($replaces);
         $stub->setConditions($conditions);
         $stub->setCanGenerate($canGenerate);
+
         return $stub;
     }
 
@@ -47,17 +49,16 @@ class Routes implements ModuleSubInterface
             $this->getStub(),
         ];
 
-
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId'])) {
+            if (! isset($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
@@ -98,7 +99,7 @@ class Routes implements ModuleSubInterface
                     'hasBulkStatusDisableAction' => true,
                     'hasBulkStatusEnableAction' => true,
                     'hasBulkPositionAction' => true,
-                    'hasExportAction' => true
+                    'hasExportAction' => true,
                 ],
                 true
             );
@@ -109,17 +110,17 @@ class Routes implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/routes.stub';
+        return $this->config->getStubPath().'config/routes.stub';
     }
 
     public function getEntityStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/routes/entity.stub';
+        return $this->config->getStubPath().'config/routes/entity.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/config';
+        return $this->config->getModulePath().'/config';
     }
 
     public function getName(): string
@@ -135,7 +136,7 @@ class Routes implements ModuleSubInterface
     public function getReplaces(): array
     {
         return [
-            "routes" => $this->buildRoutes(),
+            'routes' => $this->buildRoutes(),
         ];
     }
 
@@ -156,11 +157,11 @@ class Routes implements ModuleSubInterface
 
     private function buildRoutes(): string
     {
-        if (!$this->config->hasAdminController()) {
-            return "";
+        if (! $this->config->hasAdminController()) {
+            return '';
         }
 
-        $routes = "";
+        $routes = '';
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
@@ -172,7 +173,7 @@ class Routes implements ModuleSubInterface
             // Gérer les contrôleurs de configuration
             if (isset($controller['isConfigController']) && $controller['isConfigController']) {
                 // Ajouter un saut de ligne si ce n'est pas le premier route
-                if (!empty($routes)) {
+                if (! empty($routes)) {
                     $routes .= "\n\n";
                 }
 
@@ -187,7 +188,7 @@ class Routes implements ModuleSubInterface
                 $routes .= "    _legacy_controller: {$controllerName}\n";
                 $routes .= "    _legacy_link: {$controllerName}";
 
-                if(isset($controller['configFields']) && $this->hasImage($controller['configFields'])) {
+                if (isset($controller['configFields']) && $this->hasImage($controller['configFields'])) {
                     $routes .= "\n\n";
                     $routes .= "{$moduleName}_{$controllerNameLower}_configuration_delete_image:\n";
                     $routes .= "  path: /{$moduleName}/{imageName}/delete/image\n";
@@ -200,24 +201,25 @@ class Routes implements ModuleSubInterface
                     $routes .= "  requirements:\n";
                     $routes .= "    imageName: '.+'";
                 }
+
                 continue;
             }
 
             // Gérer les contrôleurs liés aux entités
-            if (!isset($controller['entityId'])) {
+            if (! isset($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
             $entityName = Str::lower($entity['name']);
 
             // Ajouter un saut de ligne si ce n'est pas le premier route
-            if (!empty($routes)) {
+            if (! empty($routes)) {
                 $routes .= "\n\n";
             }
 
@@ -229,13 +231,15 @@ class Routes implements ModuleSubInterface
         return $routes;
     }
 
-    public function hasImage(array $fields) {
+    public function hasImage(array $fields)
+    {
 
-        foreach($fields as $field) {
+        foreach ($fields as $field) {
             if ($field['type'] === 'image') {
                 return true;
             }
         }
+
         return false;
     }
 }

@@ -2,11 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Config\Admin;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class AdminServices implements ModuleSubInterface
 {
@@ -14,7 +13,7 @@ class AdminServices implements ModuleSubInterface
 
     public function getStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($this->getName());
@@ -22,6 +21,7 @@ class AdminServices implements ModuleSubInterface
         $stub->setReplaces($this->getReplaces());
         $stub->setConditions($this->getConditions());
         $stub->setCanGenerate($this->canGenerate());
+
         return $stub;
     }
 
@@ -31,7 +31,7 @@ class AdminServices implements ModuleSubInterface
         array $conditions = [],
         bool $canGenerate = true
     ): Stub {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityStubPath());
         $stub->setTo($this->getModulePath());
         $stub->setName($entityName);
@@ -39,6 +39,7 @@ class AdminServices implements ModuleSubInterface
         $stub->setReplaces($replaces);
         $stub->setConditions($conditions);
         $stub->setCanGenerate($canGenerate);
+
         return $stub;
     }
 
@@ -48,17 +49,16 @@ class AdminServices implements ModuleSubInterface
             $this->getStub(),
         ];
 
-
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+            if (! isset($controller['entityId']) || empty($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
@@ -73,7 +73,7 @@ class AdminServices implements ModuleSubInterface
             $hasPosition = $this->entityHasField($entity, 'position') || $this->hasSortPosition($entity);
             $canActive = $this->entityHasField($entity, 'active');
             $useLang = $this->entityUsesLang($entity);
-            
+
             $stubs[] = $this->getEntityStub(
                 $entityName,
                 [
@@ -84,7 +84,7 @@ class AdminServices implements ModuleSubInterface
                     'AuthorName' => $AuthorName,
                 ],
                 [
-                    'hasImage' => !empty($entity['hasMainImage']),
+                    'hasImage' => ! empty($entity['hasMainImage']),
                     'notHasImage' => empty($entity['hasMainImage']),
                     'hasPosition' => $hasPosition,
                     'canActive' => $canActive,
@@ -97,17 +97,17 @@ class AdminServices implements ModuleSubInterface
             // Repeater item type services
             foreach ($entity['fields'] ?? [] as $field) {
                 if ($field['type'] === 'repeater') {
-                    $childName = $EntityName . Str::ucfirst(Str::camel($field['name']));
-                    $repeaterStub = new Stub();
+                    $childName = $EntityName.Str::ucfirst(Str::camel($field['name']));
+                    $repeaterStub = new Stub;
                     $repeaterStub->setFrom($this->getRepeaterItemStubPath());
                     $repeaterStub->setTo($this->getModulePath());
-                    $repeaterStub->setName($entityName . '_' . Str::lower(Str::snake($field['name'])));
+                    $repeaterStub->setName($entityName.'_'.Str::lower(Str::snake($field['name'])));
                     $repeaterStub->setExt('yml');
                     $repeaterStub->setReplaces([
                         'moduleName' => $moduleName,
                         'ModuleName' => $ModuleName,
                         'AuthorName' => $AuthorName,
-                        'repeaterName' => $entityName . '.' . Str::lower(Str::snake($field['name'])),
+                        'repeaterName' => $entityName.'.'.Str::lower(Str::snake($field['name'])),
                         'RepeaterTypeName' => $childName,
                     ]);
                     $repeaterStub->setConditions([]);
@@ -122,22 +122,22 @@ class AdminServices implements ModuleSubInterface
 
     public function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/admin/services.stub';
+        return $this->config->getStubPath().'config/admin/services.stub';
     }
 
     public function getEntityStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/admin/entity.stub';
+        return $this->config->getStubPath().'config/admin/entity.stub';
     }
 
     public function getRepeaterItemStubPath(): string
     {
-        return $this->config->getStubPath() . 'config/admin/repeater_item.stub';
+        return $this->config->getStubPath().'config/admin/repeater_item.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/config/admin';
+        return $this->config->getModulePath().'/config/admin';
     }
 
     public function getName(): string
@@ -158,9 +158,9 @@ class AdminServices implements ModuleSubInterface
         $moduleName = Str::lower($this->config->getModuleName());
 
         return [
-            "entities" => $this->buildEntities(),
-            "configServiceControllers" => $this->buildConfigServices(),
-            "customProductServices" => $this->buildCustomProductServices(),
+            'entities' => $this->buildEntities(),
+            'configServiceControllers' => $this->buildConfigServices(),
+            'customProductServices' => $this->buildCustomProductServices(),
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'authorName' => $authorName,
@@ -184,27 +184,27 @@ class AdminServices implements ModuleSubInterface
     public function canGenerate(): bool
     {
         return $this->config->hasAdminController()
-            || !empty($this->config->getEntities())
-            || !empty($this->config->getFeatures());
+            || ! empty($this->config->getEntities())
+            || ! empty($this->config->getFeatures());
     }
 
     private function buildEntities(): string
     {
-        if (!$this->config->hasAdminController()) {
-            return "";
+        if (! $this->config->hasAdminController()) {
+            return '';
         }
 
         $imports = [];
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
-            if (!isset($controller['entityId']) || empty($controller['entityId'])) {
+            if (! isset($controller['entityId']) || empty($controller['entityId'])) {
                 continue;
             }
 
             $entity = $this->config->getEntityById($controller['entityId']);
 
-            if (empty($entity) || !isset($entity['name'])) {
+            if (empty($entity) || ! isset($entity['name'])) {
                 continue;
             }
 
@@ -214,17 +214,17 @@ class AdminServices implements ModuleSubInterface
             // Ajouter les imports pour les repeater items
             foreach ($entity['fields'] ?? [] as $field) {
                 if ($field['type'] === 'repeater') {
-                    $repeaterName = $entityName . '_' . Str::lower(Str::snake($field['name']));
+                    $repeaterName = $entityName.'_'.Str::lower(Str::snake($field['name']));
                     $imports[] = $repeaterName;
                 }
             }
         }
 
         if (empty($imports)) {
-            return "";
+            return '';
         }
 
-        $result = "";
+        $result = '';
         foreach ($imports as $i => $name) {
             if ($i === 0) {
                 $result .= "- { resource: ./{$name}.yml}";
@@ -238,16 +238,16 @@ class AdminServices implements ModuleSubInterface
 
     private function buildConfigServices(): string
     {
-        if (!$this->config->hasAdminController()) {
-            return "";
+        if (! $this->config->hasAdminController()) {
+            return '';
         }
 
-        $services = "";
+        $services = '';
         $controllers = $this->config->getAdminControllers();
 
         foreach ($controllers as $controller) {
             // Gérer uniquement les contrôleurs de configuration
-            if (!isset($controller['isConfigController']) || !$controller['isConfigController']) {
+            if (! isset($controller['isConfigController']) || ! $controller['isConfigController']) {
                 continue;
             }
 
@@ -259,7 +259,7 @@ class AdminServices implements ModuleSubInterface
             $PrettyControllerName = Str::replace('Controller', '', Str::replace('Admin', '', $controllerName));
             $hasMultiShop = $this->hasMultiShop($controller['configFields']);
             // Ajouter un saut de ligne si ce n'est pas le premier service
-            if (!empty($services)) {
+            if (! empty($services)) {
                 $services .= "\n\n";
             }
 
@@ -291,7 +291,7 @@ class AdminServices implements ModuleSubInterface
             $services .= "  {$moduleName}.form.{$controllerNameLower}_data_configuration:\n";
             $services .= "    class: {$AuthorName}\\Module\\{$ModuleName}\\Form\\Data\\{$PrettyControllerName}FormData\n";
 
-            if($hasMultiShop) {
+            if ($hasMultiShop) {
                 $services .= "    arguments:\n";
                 $services .= "      - '@prestashop.adapter.legacy.configuration'\n";
                 $services .= "      - '@prestashop.adapter.shop.context'\n";
@@ -318,8 +318,8 @@ class AdminServices implements ModuleSubInterface
 
     private function buildCustomProductServices(): string
     {
-        if (!$this->hasCustomProduct()) {
-            return "";
+        if (! $this->hasCustomProduct()) {
+            return '';
         }
 
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
@@ -328,7 +328,7 @@ class AdminServices implements ModuleSubInterface
         $moduleName = Str::lower($this->config->getModuleName());
         $useLang = $this->hasCustomProductLang();
 
-        $services = "";
+        $services = '';
 
         // ProductFormModifier service
         $services .= "{$AuthorName}\\Module\\{$ModuleName}\\Form\\Modifier\\ProductFormModifier:\n";
@@ -369,8 +369,6 @@ class AdminServices implements ModuleSubInterface
 
     /**
      * Vérifie s'il y a au moins un feature avec pageType = "product"
-     *
-     * @return bool
      */
     private function hasCustomProduct(): bool
     {
@@ -387,8 +385,6 @@ class AdminServices implements ModuleSubInterface
 
     /**
      * Vérifie s'il y a des champs multilingues dans les features avec pageType = "product"
-     *
-     * @return bool
      */
     private function hasCustomProductLang(): bool
     {
@@ -411,9 +407,6 @@ class AdminServices implements ModuleSubInterface
 
     /**
      * Vérifie si une entité utilise des champs multilingues
-     *
-     * @param array $entity
-     * @return bool
      */
     private function entityUsesLang(array $entity): bool
     {
@@ -423,7 +416,7 @@ class AdminServices implements ModuleSubInterface
         }
 
         // Vérifier si des champs spécifiques sont multilingues
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -438,14 +431,10 @@ class AdminServices implements ModuleSubInterface
 
     /**
      * Vérifie si une entité contient un champ spécifique
-     *
-     * @param array $entity
-     * @param string $fieldName
-     * @return bool
      */
     private function entityHasField(array $entity, string $fieldName): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 

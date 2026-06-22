@@ -2,7 +2,7 @@
     "name": "openintech/prestashop-module-generator",
     "description": "Laravel package to generate PrestaShop modules with a web UI and CLI command",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": ["prestashop", "module", "generator", "laravel"],
     "authors": [
         {

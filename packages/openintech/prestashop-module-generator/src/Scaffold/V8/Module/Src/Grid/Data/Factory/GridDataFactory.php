@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Src\Grid\Data\Factory;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class GridDataFactory implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class GridDataFactory implements ModuleSubInterface
 
     public function getGridDataFactoryStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'GridDataFactory');
+        $stub->setName(Str::ucfirst($entity['name']).'GridDataFactory');
         $stub->setExt('php');
         $stub->setReplaces($this->getGridDataFactoryReplaces($entity));
         $stub->setConditions($this->getGridDataFactoryConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/Grid/Data/Factory/GridDataFactory.stub';
+        return $this->config->getStubPath().'src/Grid/Data/Factory/GridDataFactory.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/Grid/Data/Factory';
+        return $this->config->getModulePath().'/src/Grid/Data/Factory';
     }
 
     private function getGridDataFactoryReplaces(array $entity): array
@@ -63,14 +64,14 @@ class GridDataFactory implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 
     private function getGridDataFactoryConditions(array $entity): array
     {
         return [
-            'hasImage' => $this->hasImageFields($entity)
+            'hasImage' => $this->hasImageFields($entity),
         ];
     }
 

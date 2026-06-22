@@ -3,7 +3,7 @@
 use function Pest\Laravel\artisan;
 
 it('generates module from config file', function () {
-    $configPath = dirname(__DIR__, 2) . '/examples/minimal-module.json';
+    $configPath = dirname(__DIR__, 2).'/examples/minimal-module.json';
 
     artisan('prestashop:generate', ['--config' => $configPath])
         ->assertSuccessful();

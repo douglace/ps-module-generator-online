@@ -17,6 +17,9 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
 /auth.json
 /.fleet
 /.idea

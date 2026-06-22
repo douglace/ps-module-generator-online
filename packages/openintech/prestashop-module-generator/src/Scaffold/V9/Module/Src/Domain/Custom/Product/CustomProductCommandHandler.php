@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\Domain\Custom\Product;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class CustomProductCommandHandler implements ModuleSubInterface
 {
@@ -26,9 +26,9 @@ class CustomProductCommandHandler implements ModuleSubInterface
 
     public function getCustomProductCommandHandlerStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CustomProductCommandHandler.stub'));
-        $stub->setTo($this->getModulePath() . '/Domain/Custom/Product/CommandHandler');
+        $stub->setTo($this->getModulePath().'/Domain/Custom/Product/CommandHandler');
         $stub->setName('CustomProductCommandHandler');
         $stub->setExt('php');
         $stub->setReplaces($this->getReplaces());
@@ -38,37 +38,39 @@ class CustomProductCommandHandler implements ModuleSubInterface
             'hasLang' => $this->hasMultilingualFields(),
         ]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     public function getCustomProductCommandHandlerInterfaceStub(): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath('CustomProductCommandHandlerInterface.stub'));
-        $stub->setTo($this->getModulePath() . '/Domain/Custom/Product/CommandHandler');
+        $stub->setTo($this->getModulePath().'/Domain/Custom/Product/CommandHandler');
         $stub->setName('CustomProductCommandHandlerInterface');
         $stub->setExt('php');
         $stub->setReplaces($this->getInterfaceReplaces());
         $stub->setConditions(['hasCustomProduct' => true, 'hasLang' => $this->hasMultilingualFields()]);
         $stub->setCanGenerate($this->hasCustomProduct());
+
         return $stub;
     }
 
     private function getStubPath(string $stubName): string
     {
-        return $this->config->getStubPath() . 'src/Domain/Custom/Product/CommandHandler/' . $stubName;
+        return $this->config->getStubPath().'src/Domain/Custom/Product/CommandHandler/'.$stubName;
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src';
+        return $this->config->getModulePath().'/src';
     }
 
     private function getReplaces(): array
     {
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        
+
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
@@ -81,6 +83,7 @@ class CustomProductCommandHandler implements ModuleSubInterface
     {
         $AuthorName = Str::ucfirst($this->config->getAuthorName());
         $ModuleName = Str::ucfirst($this->config->getModuleName());
+
         return [
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
@@ -88,16 +91,16 @@ class CustomProductCommandHandler implements ModuleSubInterface
     }
 
     /**
-     * Génère les appels de setters pour les champs normaux (non-multilingues) 
+     * Génère les appels de setters pour les champs normaux (non-multilingues)
      * des features avec pageType = "product"
      */
     private function generateFieldSets(): string
     {
-        $fieldSets = "";
+        $fieldSets = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
@@ -110,7 +113,7 @@ class CustomProductCommandHandler implements ModuleSubInterface
                 $fieldName = Str::camel($field['name']);
                 $FieldName = Str::ucfirst($fieldName);
 
-                if (!empty($fieldSets)) {
+                if (! empty($fieldSets)) {
                     $fieldSets .= "\n            ";
                 }
 
@@ -122,29 +125,29 @@ class CustomProductCommandHandler implements ModuleSubInterface
     }
 
     /**
-     * Génère les appels de setters pour les champs multilingues 
+     * Génère les appels de setters pour les champs multilingues
      * des features avec pageType = "product"
      */
     private function generateBuildLang(): string
     {
-        $buildLang = "";
+        $buildLang = '';
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 
             foreach ($feature['fields'] as $field) {
                 // Ne traiter que les champs multilingues
-                if (!isset($field['isLangField']) || $field['isLangField'] !== true) {
+                if (! isset($field['isLangField']) || $field['isLangField'] !== true) {
                     continue;
                 }
 
                 $fieldName = Str::camel($field['name']);
                 $FieldName = Str::ucfirst($fieldName);
 
-                if (!empty($buildLang)) {
+                if (! empty($buildLang)) {
                     $buildLang .= "\n                ";
                 }
 
@@ -163,7 +166,7 @@ class CustomProductCommandHandler implements ModuleSubInterface
         $features = $this->getProductFeatures();
 
         foreach ($features as $feature) {
-            if (!isset($feature['fields']) || !is_array($feature['fields'])) {
+            if (! isset($feature['fields']) || ! is_array($feature['fields'])) {
                 continue;
             }
 

@@ -145,6 +145,7 @@ class Entity implements ModuleSubInterface
                 if (! $forLang) {
                     $properties[] = $this->generateRepeaterCollectionProperty($entity, $field);
                 }
+
                 continue;
             }
 
@@ -190,7 +191,7 @@ class Entity implements ModuleSubInterface
         if (! $forLang && ! empty($entity['hasImageGallery'])) {
             $ModuleName = Str::ucfirst($this->config->getModuleName());
             $EntityName = Str::ucfirst($entity['name']);
-            $imageClass = $ModuleName . $EntityName . 'Image';
+            $imageClass = $ModuleName.$EntityName.'Image';
             $properties[] = "/**
      * @ORM\OneToMany(targetEntity=\"{$imageClass}\", mappedBy=\"parent\", cascade={\"persist\", \"remove\"}, orphanRemoval=true)
      * @ORM\OrderBy({\"position\" = \"ASC\"})
@@ -248,6 +249,7 @@ class Entity implements ModuleSubInterface
                 if (! $forLang) {
                     $methods[] = $this->generateRepeaterCollectionGetter($field, $entity);
                 }
+
                 continue;
             }
 
@@ -343,7 +345,7 @@ class Entity implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
-        $ChildName = $ModuleName . $EntityName . Str::ucfirst(Str::camel($field['name']));
+        $ChildName = $ModuleName.$EntityName.Str::ucfirst(Str::camel($field['name']));
 
         return "/**
      * @ORM\OneToMany(targetEntity=\"{$ChildName}\", mappedBy=\"parent\", cascade={\"persist\", \"remove\"}, orphanRemoval=true)
@@ -368,11 +370,11 @@ class Entity implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $ChildName = Str::ucfirst(Str::camel($field['name']));
-        $fullChildName = $ModuleName . $EntityName . $ChildName;
+        $fullChildName = $ModuleName.$EntityName.$ChildName;
 
         // Build a virtual entity from repeater sub-fields
         $childEntity = [
-            'name' => $EntityName . $ChildName,
+            'name' => $EntityName.$ChildName,
             'fields' => $field['repeaterFields'] ?? [],
             'isMultilang' => false,
         ];
@@ -384,10 +386,10 @@ class Entity implements ModuleSubInterface
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['EntityName'] = $EntityName . $ChildName;
-        $replaces['entityName'] = Str::camel($entity['name']) . $ChildName;
-        $replaces['entityNameSnakeCase'] = Str::snake($entity['name']) . '_' . Str::snake($field['name']);
-        $replaces['tableNameWithPrefix'] = 'ps_' . Str::snake($this->config->getModuleName()) . '_' . Str::snake($entity['name']) . '_' . Str::snake($field['name']);
+        $replaces['EntityName'] = $EntityName.$ChildName;
+        $replaces['entityName'] = Str::camel($entity['name']).$ChildName;
+        $replaces['entityNameSnakeCase'] = Str::snake($entity['name']).'_'.Str::snake($field['name']);
+        $replaces['tableNameWithPrefix'] = 'ps_'.Str::snake($this->config->getModuleName()).'_'.Str::snake($entity['name']).'_'.Str::snake($field['name']);
 
         // Generate properties: parent FK + position + sub-fields (non-multilang only)
         $parentProperty = $this->generateRepeaterParentProperty($entity);
@@ -430,22 +432,22 @@ class Entity implements ModuleSubInterface
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
         $ChildName = Str::ucfirst(Str::camel($field['name']));
-        $fullChildName = $ModuleName . $EntityName . $ChildName;
+        $fullChildName = $ModuleName.$EntityName.$ChildName;
 
         $childEntity = [
-            'name' => $EntityName . $ChildName,
+            'name' => $EntityName.$ChildName,
             'fields' => $field['repeaterFields'] ?? [],
         ];
 
         $stub = new Stub;
         $stub->setFrom($this->getEntityLangStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($fullChildName . 'Lang');
+        $stub->setName($fullChildName.'Lang');
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['EntityName'] = $EntityName . $ChildName;
-        $replaces['entityName'] = Str::camel($entity['name']) . $ChildName;
+        $replaces['EntityName'] = $EntityName.$ChildName;
+        $replaces['entityName'] = Str::camel($entity['name']).$ChildName;
 
         // Only multilang sub-fields
         $properties = [];
@@ -471,7 +473,7 @@ class Entity implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
-        $parentClass = $ModuleName . $EntityName;
+        $parentClass = $ModuleName.$EntityName;
         $moduleName = Str::snake($this->config->getModuleName());
         $entityName = Str::camel($entity['name']);
 
@@ -486,7 +488,7 @@ class Entity implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
-        $parentClass = $ModuleName . $EntityName;
+        $parentClass = $ModuleName.$EntityName;
 
         return "public function getParent(): {$parentClass}
     {
@@ -498,10 +500,10 @@ class Entity implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
-        $imageName = $ModuleName . $EntityName . 'Image';
+        $imageName = $ModuleName.$EntityName.'Image';
 
         $imageEntity = [
-            'name' => $EntityName . 'Image',
+            'name' => $EntityName.'Image',
             'fields' => [],
         ];
 
@@ -512,12 +514,12 @@ class Entity implements ModuleSubInterface
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['EntityName'] = $EntityName . 'Image';
-        $replaces['entityName'] = Str::camel($entity['name']) . 'Image';
-        $replaces['entityNameSnakeCase'] = Str::snake($entity['name']) . '_image';
-        $replaces['tableNameWithPrefix'] = 'ps_' . Str::snake($this->config->getModuleName()) . '_' . Str::snake($entity['name']) . '_image';
+        $replaces['EntityName'] = $EntityName.'Image';
+        $replaces['entityName'] = Str::camel($entity['name']).'Image';
+        $replaces['entityNameSnakeCase'] = Str::snake($entity['name']).'_image';
+        $replaces['tableNameWithPrefix'] = 'ps_'.Str::snake($this->config->getModuleName()).'_'.Str::snake($entity['name']).'_image';
 
-        $parentClass = $ModuleName . $EntityName;
+        $parentClass = $ModuleName.$EntityName;
         $moduleName = Str::snake($this->config->getModuleName());
         $entityName = Str::camel($entity['name']);
 
@@ -556,7 +558,7 @@ class Entity implements ModuleSubInterface
         $EntityName = Str::ucfirst($entity['name']);
 
         $imageEntity = [
-            'name' => $EntityName . 'Image',
+            'name' => $EntityName.'Image',
             'fields' => [
                 ['name' => 'legend', 'type' => 'string', 'isMultilang' => true],
                 ['name' => 'alt', 'type' => 'string', 'isMultilang' => true],
@@ -566,12 +568,12 @@ class Entity implements ModuleSubInterface
         $stub = new Stub;
         $stub->setFrom($this->getEntityLangStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName($ModuleName . $EntityName . 'ImageLang');
+        $stub->setName($ModuleName.$EntityName.'ImageLang');
         $stub->setExt('php');
 
         $replaces = $this->getBasicReplaces($entity);
-        $replaces['EntityName'] = $EntityName . 'Image';
-        $replaces['entityName'] = Str::camel($entity['name']) . 'Image';
+        $replaces['EntityName'] = $EntityName.'Image';
+        $replaces['entityName'] = Str::camel($entity['name']).'Image';
 
         $properties = [];
         $properties[] = $this->generateProperty(['name' => 'legend', 'type' => 'string']);
@@ -596,7 +598,7 @@ class Entity implements ModuleSubInterface
     protected function generateRelationProperty(array $relation): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $targetClass = $ModuleName . Str::ucfirst($relation['targetEntity']);
+        $targetClass = $ModuleName.Str::ucfirst($relation['targetEntity']);
         $fieldName = $relation['fieldName'];
         $targetModuleName = Str::snake($this->config->getModuleName());
         $targetEntityName = Str::camel($relation['targetEntity']);
@@ -611,7 +613,7 @@ class Entity implements ModuleSubInterface
 
         // many_to_many
         $moduleName = Str::snake($this->config->getModuleName());
-        $joinTable = 'ps_' . $moduleName . '_' . Str::snake($fieldName);
+        $joinTable = 'ps_'.$moduleName.'_'.Str::snake($fieldName);
 
         return "/**
      * @ORM\ManyToMany(targetEntity=\"{$targetClass}\")
@@ -623,7 +625,7 @@ class Entity implements ModuleSubInterface
     protected function generateRelationGetter(array $relation): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $targetClass = $ModuleName . Str::ucfirst($relation['targetEntity']);
+        $targetClass = $ModuleName.Str::ucfirst($relation['targetEntity']);
         $fieldName = $relation['fieldName'];
         $capitalizedName = Str::ucfirst(Str::camel($fieldName));
 
@@ -643,7 +645,7 @@ class Entity implements ModuleSubInterface
     protected function generateRelationSetter(array $relation): string
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
-        $targetClass = $ModuleName . Str::ucfirst($relation['targetEntity']);
+        $targetClass = $ModuleName.Str::ucfirst($relation['targetEntity']);
         $fieldName = $relation['fieldName'];
         $capitalizedName = Str::ucfirst(Str::camel($fieldName));
 
@@ -675,7 +677,7 @@ class Entity implements ModuleSubInterface
     {
         $ModuleName = Str::ucfirst($this->config->getModuleName());
         $EntityName = Str::ucfirst($entity['name']);
-        $parentClass = $ModuleName . $EntityName;
+        $parentClass = $ModuleName.$EntityName;
 
         return "public function setParent({$parentClass} \$parent): self
     {

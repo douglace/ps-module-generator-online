@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V9\Module\Src\ValueObject;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class EntityId implements ModuleSubInterface
 {
@@ -29,25 +29,26 @@ class EntityId implements ModuleSubInterface
 
     public function getEntityIdStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getStubPath());
         $stub->setTo($this->getModulePath());
-        $stub->setName(Str::ucfirst($entity['name']) . 'Id');
+        $stub->setName(Str::ucfirst($entity['name']).'Id');
         $stub->setExt('php');
         $stub->setReplaces($this->getEntityIdReplaces($entity));
         $stub->setConditions($this->getEntityIdConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
     private function getStubPath(): string
     {
-        return $this->config->getStubPath() . 'src/ValueObject/EntityId.stub';
+        return $this->config->getStubPath().'src/ValueObject/EntityId.stub';
     }
 
     public function getModulePath(): string
     {
-        return $this->config->getModulePath() . '/src/ValueObject';
+        return $this->config->getModulePath().'/src/ValueObject';
     }
 
     private function getEntityIdReplaces(array $entity): array
@@ -61,7 +62,7 @@ class EntityId implements ModuleSubInterface
             'AuthorName' => $AuthorName,
             'ModuleName' => $ModuleName,
             'EntityName' => $EntityName,
-            'entityName' => $entityName
+            'entityName' => $entityName,
         ];
     }
 

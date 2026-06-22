@@ -1,13 +1,29 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "openintech/ps-module-generator-online",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Application web (Laravel + React/Inertia) pour générer des modules PrestaShop complets via une interface graphique ou en CLI.",
     "keywords": [
+        "prestashop",
+        "module",
+        "generator",
         "laravel",
-        "framework"
+        "react",
+        "inertia"
     ],
     "license": "MIT",
+    "homepage": "https://github.com/douglace/ps-module-generator-online",
+    "support": {
+        "issues": "https://github.com/douglace/ps-module-generator-online/issues",
+        "source": "https://github.com/douglace/ps-module-generator-online"
+    },
+    "authors": [
+        {
+            "name": "OpenInTech",
+            "email": "contact@openintech.com",
+            "homepage": "https://github.com/douglace"
+        }
+    ],
     "repositories": [
         {
             "type": "path",

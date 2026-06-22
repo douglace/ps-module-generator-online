@@ -2,10 +2,10 @@
 
 namespace OpenInTech\PrestashopModuleGenerator\Scaffold\V8\Module\Views\Templates\Admin;
 
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
-use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
-use OpenInTech\PrestashopModuleGenerator\Stub;
 use Illuminate\Support\Str;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleSubInterface;
+use OpenInTech\PrestashopModuleGenerator\Scaffold\ModuleTrait;
+use OpenInTech\PrestashopModuleGenerator\Stub;
 
 class Create implements ModuleSubInterface
 {
@@ -39,14 +39,15 @@ class Create implements ModuleSubInterface
      */
     public function getEntityCreateStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityCreateStubPath());
         $stub->setTo($this->getTemplatesPath());
-        $stub->setName(Str::lower($entity['name']) . '_create.html');
+        $stub->setName(Str::lower($entity['name']).'_create.html');
         $stub->setExt('twig');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions([]);
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -55,14 +56,15 @@ class Create implements ModuleSubInterface
      */
     public function getEntityFormStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityFormStubPath());
         $stub->setTo($this->getTemplatesPath());
-        $stub->setName(Str::lower($entity['name']) . '.form.html');
+        $stub->setName(Str::lower($entity['name']).'.form.html');
         $stub->setExt('twig');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions($this->getFormConditions($entity));
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -71,17 +73,18 @@ class Create implements ModuleSubInterface
      */
     public function getEntityUploadImageStub(array $entity): Stub
     {
-        $stub = new Stub();
+        $stub = new Stub;
         $stub->setFrom($this->getEntityUploadImageStubPath());
         $stub->setTo($this->getTemplatesPath());
-        $stub->setName(Str::lower($entity['name']) . '_upload_image.html');
+        $stub->setName(Str::lower($entity['name']).'_upload_image.html');
         $stub->setExt('twig');
         $stub->setReplaces($this->getEntityReplaces($entity));
         $stub->setConditions([
-            'hasImage' => $this->hasImageField($entity)
+            'hasImage' => $this->hasImageField($entity),
         ]);
         // Génère toujours le fichier, même si pas de champ image détecté
         $stub->setCanGenerate(true);
+
         return $stub;
     }
 
@@ -101,7 +104,7 @@ class Create implements ModuleSubInterface
      */
     protected function getEntityCreateStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/entity_create.html.stub';
+        return $this->config->getStubPath().'views/templates/admin/entity_create.html.stub';
     }
 
     /**
@@ -109,7 +112,7 @@ class Create implements ModuleSubInterface
      */
     protected function getEntityFormStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/entity.form.html.stub';
+        return $this->config->getStubPath().'views/templates/admin/entity.form.html.stub';
     }
 
     /**
@@ -117,7 +120,7 @@ class Create implements ModuleSubInterface
      */
     protected function getEntityUploadImageStubPath(): string
     {
-        return $this->config->getStubPath() . 'views/templates/admin/entity_upload_image.html.stub';
+        return $this->config->getStubPath().'views/templates/admin/entity_upload_image.html.stub';
     }
 
     /**
@@ -125,7 +128,7 @@ class Create implements ModuleSubInterface
      */
     protected function getTemplatesPath(): string
     {
-        return $this->config->getModulePath() . '/views/templates/admin';
+        return $this->config->getModulePath().'/views/templates/admin';
     }
 
     /**
@@ -171,14 +174,12 @@ class Create implements ModuleSubInterface
         ];
     }
 
-    
-
     /**
      * Vérifie si l'entité a des champs multilingues
      */
     protected function hasMultilangField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -196,7 +197,7 @@ class Create implements ModuleSubInterface
      */
     protected function hasPositionField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 
@@ -214,7 +215,7 @@ class Create implements ModuleSubInterface
      */
     protected function hasActiveField(array $entity): bool
     {
-        if (!isset($entity['fields']) || !is_array($entity['fields'])) {
+        if (! isset($entity['fields']) || ! is_array($entity['fields'])) {
             return false;
         }
 

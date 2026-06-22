@@ -22,23 +22,23 @@
 **Symptôme** : après mise en place de la connexion DB, la page renvoyait `500 Server Error` **sans aucune ligne dans `storage/logs/laravel.log`**. En activant `APP_DEBUG=true`, la réponse révélait : `exception occurred while attempting to log: The stream or file ".../storage/logs/laravel.log" could not be opened in append mode: Permission denied`. Une fois ce point corrigé, la vraie erreur apparaissait : `No application encryption key has been specified`.
 
 **Cause** : double piège en cascade.
-1. En lançant des commandes `php artisan ...` **en SSH en tant que `vexi`** (le compte de déploiement), les fichiers `storage/logs/laravel.log` et `bootstrap/cache/*` ont été (re)créés avec le propriétaire `vexi:vexi`. Or **PHP-FPM tourne en tant que `ps-generator`** (l'utilisateur du virtual server). FPM ne pouvait donc plus écrire dans `storage/logs` → exception au moment de logguer, qui **masquait l'erreur réelle** et produisait un 500 « muet » (rien dans le log, justement parce que le log était inaccessible).
+1. En lançant des commandes `php artisan ...` **en SSH en tant que `deploy-user`** (le compte de déploiement), les fichiers `storage/logs/laravel.log` et `bootstrap/cache/*` ont été (re)créés avec le propriétaire `deploy-user:deploy-user`. Or **PHP-FPM tourne en tant que `app-site`** (l'utilisateur du virtual server). FPM ne pouvait donc plus écrire dans `storage/logs` → exception au moment de logguer, qui **masquait l'erreur réelle** et produisait un 500 « muet » (rien dans le log, justement parce que le log était inaccessible).
 2. L'erreur réelle masquée : `APP_KEY` vide. Lors d'une réécriture du `.env`, la préservation de `APP_KEY` via `KEY=$(grep ^APP_KEY= .env)` avait capturé une ligne vide.
 
 **Correction** :
-- `sudo chown -R ps-generator:ps-generator storage bootstrap/cache` (rendre les fichiers à l'utilisateur FPM).
-- Régénérer la clé **en tant que `ps-generator`** : `sudo -u ps-generator bash -c 'cd .../public_html && php artisan key:generate --force'` (et non en tant que `vexi`, sinon on recrée des fichiers `vexi`).
-- Le `change_permission.sh` du déploiement fait déjà ce `chown` après rsync ; le problème ne venait que des commandes manuelles lancées en `vexi`.
+- `sudo chown -R app-site:app-site storage bootstrap/cache` (rendre les fichiers à l'utilisateur FPM).
+- Régénérer la clé **en tant que `app-site`** : `sudo -u app-site bash -c 'cd .../public_html && php artisan key:generate --force'` (et non en tant que `deploy-user`, sinon on recrée des fichiers `deploy-user`).
+- Le `change_permission.sh` du déploiement fait déjà ce `chown` après rsync ; le problème ne venait que des commandes manuelles lancées en `deploy-user`.
 
-**Pour la prochaine fois** : « 500 sans ligne de log », « could not be opened in append mode », « Permission denied storage/logs ». Toujours exécuter les commandes artisan **en tant que l'utilisateur FPM du virtual server** (`sudo -u ps-generator`), jamais en `vexi`. Un 500 sans log = soupçonner d'abord les permissions de `storage/`.
+**Pour la prochaine fois** : « 500 sans ligne de log », « could not be opened in append mode », « Permission denied storage/logs ». Toujours exécuter les commandes artisan **en tant que l'utilisateur FPM du virtual server** (`sudo -u app-site`), jamais en `deploy-user`. Un 500 sans log = soupçonner d'abord les permissions de `storage/`.
 
-## 2026-06-19 — PostgreSQL Virtualmin : le login a un tiret (`ps-generator`) mais le nom de base a un underscore (`ps_generator`)
+## 2026-06-19 — PostgreSQL Virtualmin : le login a un tiret (`app-site`) mais le nom de base a un underscore (`app_site`)
 
-**Symptôme** : `SQLSTATE[08006] FATAL: password authentication failed for user "ps_generator"` malgré le bon mot de passe. En `sudo -u postgres psql`, `ALTER USER ps_generator ...` renvoyait `role "ps_generator" does not exist`.
+**Symptôme** : `SQLSTATE[08006] FATAL: password authentication failed for user "app_site"` malgré le bon mot de passe. En `sudo -u postgres psql`, `ALTER USER app_site ...` renvoyait `role "app_site" does not exist`.
 
-**Cause** : Virtualmin crée le **rôle de login** PostgreSQL avec le nom système du virtual server, **tiret compris** (`ps-generator`), mais le **nom de la base** ne peut pas contenir de tiret donc il est converti en underscore (`ps_generator`). On avait donc mis `DB_USERNAME=ps_generator` (underscore) au lieu de `ps-generator` (tiret). Piège supplémentaire : avec l'auth `md5/scram`, PostgreSQL renvoie « password authentication failed » même quand c'est en réalité le **rôle qui n'existe pas** — le message ne distingue pas les deux cas.
+**Cause** : Virtualmin crée le **rôle de login** PostgreSQL avec le nom système du virtual server, **tiret compris** (`app-site`), mais le **nom de la base** ne peut pas contenir de tiret donc il est converti en underscore (`app_site`). On avait donc mis `DB_USERNAME=app_site` (underscore) au lieu de `app-site` (tiret). Piège supplémentaire : avec l'auth `md5/scram`, PostgreSQL renvoie « password authentication failed » même quand c'est en réalité le **rôle qui n'existe pas** — le message ne distingue pas les deux cas.
 
-**Correction** : `.env` → `DB_USERNAME=ps-generator` (tiret), `DB_DATABASE=ps_generator` (underscore). Vérifier les noms réels via `sudo -u postgres psql -tAc "SELECT rolname FROM pg_roles"` et `... pg_database`.
+**Correction** : `.env` → `DB_USERNAME=app-site` (tiret), `DB_DATABASE=app_site` (underscore). Vérifier les noms réels via `sudo -u postgres psql -tAc "SELECT rolname FROM pg_roles"` et `... pg_database`.
 
 **Pour la prochaine fois** : « password authentication failed » Virtualmin + PostgreSQL → vérifier d'abord que le **rôle existe** (tiret vs underscore) avant de soupçonner le mot de passe. Login = nom système (tiret), base = nom converti (underscore).
 
