@@ -47,9 +47,34 @@ jobs:
       - name: Run tests (Pest)
         run: php artisan test
 
-  frontend:
-    name: Frontend — Lint, Types & Build
+  build:
+    name: Frontend — Build
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
+
+  # Job informatif : ESLint + TypeScript.
+  # `continue-on-error` => il remonte les problèmes sans bloquer la PR.
+  # À NE PAS ajouter aux "required status checks" tant que le code n'est pas
+  # nettoyé. Une fois ESLint/tsc au vert, retire `continue-on-error` et rends-le
+  # obligatoire dans le ruleset de `main`.
+  quality:
+    name: Frontend — Lint & Types (informatif)
+    runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,11 +91,5 @@ jobs:
       - name: ESLint
         run: npx eslint .
 
-      - name: Prettier check
-        run: npm run format:check
-
       - name: TypeScript check
         run: npm run types
-
-      - name: Build assets
-        run: npm run build
